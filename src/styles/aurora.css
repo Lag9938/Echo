@@ -39,10 +39,7 @@ body.light-theme.echo-layout-glass .topbar-icon-btn {
 
 /* Topo: os textos e ícones do tema escuro eram brancos; sobre vidro claro somem */
 body.light-theme .brand-name {
-  background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent-color) 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
+  color: var(--text-primary) !important;
 }
 body.light-theme .topbar-server-initials {
   color: var(--text-primary) !important;
@@ -597,12 +594,6 @@ body.light-theme .member-status-text.custom {
 
 /* ── Barra do topo, como no design ── */
 /* Marca: átomo coral solto, sem o disco escuro */
-body.light-theme .brand-mark-atom {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: var(--accent-text) !important;
-}
 body.light-theme .brand-name {
   font-weight: 800;
   font-size: 18px;

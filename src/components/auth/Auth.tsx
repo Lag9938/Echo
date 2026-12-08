@@ -1,23 +1,34 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Brand } from '../navigation/Brand'
 import { WindowControls } from '../navigation/WindowControls'
-import { EchoAtomLogo } from '../icons'
 import { PASSWORD_RECOVERY_URL } from '../../lib/passwordRecovery'
 import { authErrorMessage } from '../../lib/authMessages'
+import { AuthBat, type BatEyes } from './AuthBat'
 
 type AuthMode = 'login' | 'signup' | 'recover'
 
-const TITLES: Record<AuthMode, string> = {
-  login: 'Bem-vindo de volta',
-  signup: 'Crie sua conta',
-  recover: 'Recuperar conta'
-}
-
-const SUBTITLES: Record<AuthMode, string> = {
-  login: 'Converse, crie e encontre sua comunidade.',
-  signup: 'Converse, crie e encontre sua comunidade.',
-  recover: 'Informe o e-mail da sua conta e enviaremos um link para criar uma senha nova.'
+const COPY: Record<AuthMode, { title: string; subtitle: string; submit: string; switchLead: string; switchLabel: string }> = {
+  login: {
+    title: 'Chega mais.',
+    subtitle: 'Entre para ver quem está na call.',
+    submit: 'Entrar',
+    switchLead: 'Primeira vez aqui?',
+    switchLabel: 'Criar conta'
+  },
+  signup: {
+    title: 'Puxa uma cadeira.',
+    subtitle: 'Crie sua conta e junte a turma.',
+    submit: 'Criar conta',
+    switchLead: 'Já tem uma conta?',
+    switchLabel: 'Entrar'
+  },
+  recover: {
+    title: 'Acontece.',
+    subtitle: 'Informe o e-mail da sua conta e enviaremos um link para criar uma senha nova.',
+    submit: 'Enviar link',
+    switchLead: 'Lembrou a senha?',
+    switchLabel: 'Voltar'
+  }
 }
 
 export function Auth() {
@@ -25,13 +36,19 @@ export function Auth() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [typing, setTyping] = useState<'text' | 'password' | null>(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  // Coral para quem chega pela primeira vez; escuro só para quem já usa o app no tema escuro
+  const [dark] = useState(() => localStorage.getItem('echo-theme') === 'aurora-dark')
 
   const goTo = (next: AuthMode, nextNotice = '') => {
     setMode(next)
     setNotice(nextNotice)
     setPassword('')
+    setShowPassword(false)
+    setTyping(null)
   }
 
   async function submit(event: FormEvent) {
@@ -58,54 +75,75 @@ export function Auth() {
     setBusy(false)
   }
 
-  const submitLabel =
-    mode === 'login' ? 'Entrar no Echo' :
-    mode === 'signup' ? 'Criar conta' :
-    'Enviar link de recuperação'
+  const copy = COPY[mode]
+  const eyes: BatEyes = typing === 'password' && !showPassword ? 'shut' : typing ? 'open' : 'wink'
+  const watch = (field: 'text' | 'password') => ({ onFocus: () => setTyping(field), onBlur: () => setTyping(null) })
 
   return (
-    <main className="auth-page">
+    <main className={`auth-page ${dark ? 'is-dark' : 'is-light'}`}>
       <header className="auth-titlebar">
-        <div className="auth-titlebar-drag">
-          <div className="auth-titlebar-brand">
-            <EchoAtomLogo size={14} />
-            <span>Echo</span>
-          </div>
-        </div>
+        <div className="auth-titlebar-drag" />
         <WindowControls isQuitOnClose />
       </header>
 
-      <div className="auth-bg-blob auth-bg-blob-1"></div>
-      <div className="auth-bg-blob auth-bg-blob-2"></div>
-      <div className="auth-bg-blob auth-bg-blob-3"></div>
+      <aside className="auth-brand">
+        <AuthBat eyes={eyes} />
+        <div className="auth-lockup">
+          <span className="auth-wordmark">echo</span>
+          <span className="auth-tagline">fala que a turma ouve</span>
+        </div>
+      </aside>
 
-      <section className="auth-card">
-        <Brand />
-        <h1>{TITLES[mode]}</h1>
-        <p>{SUBTITLES[mode]}</p>
-        <form onSubmit={submit}>
-          {mode === 'signup' && <label>Seu nome<input value={name} onChange={(e) => setName(e.target.value)} minLength={2} required /></label>}
-          <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-          {mode !== 'recover' && (
-            <label>Senha<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required /></label>
-          )}
-          {mode === 'login' && (
-            <button type="button" className="auth-forgot" onClick={() => goTo('recover')}>
-              Esqueci minha senha
+      <section className="auth-panel">
+        <div className="auth-box">
+          <h1>{copy.title}</h1>
+          <p>{copy.subtitle}</p>
+          <form onSubmit={submit}>
+            {mode === 'signup' && (
+              <label className="auth-field">
+                Como te chamam?
+                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} required {...watch('text')} />
+              </label>
+            )}
+            <label className="auth-field">
+              E-mail
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required {...watch('text')} />
+            </label>
+            {mode !== 'recover' && (
+              <div className="auth-field">
+                <label htmlFor="auth-password">Senha</label>
+                <div className="auth-password">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    minLength={6}
+                    required
+                    {...watch('password')}
+                  />
+                  <button type="button" className="auth-reveal" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>
+                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+              </div>
+            )}
+            {mode === 'login' && (
+              <button type="button" className="auth-forgot" onClick={() => goTo('recover')}>
+                Esqueci minha senha
+              </button>
+            )}
+            {notice && <div className="auth-notice" role="status">{notice}</div>}
+            <button className="auth-submit" disabled={busy}>{busy ? 'Aguarde…' : copy.submit}</button>
+          </form>
+          <div className="auth-switch-row">
+            <span>{copy.switchLead}</span>
+            <button type="button" className="auth-switch" onClick={() => goTo(mode === 'login' ? 'signup' : 'login')}>
+              {copy.switchLabel}
             </button>
-          )}
-          {notice && <div className="auth-notice">{notice}</div>}
-          <button className="auth-submit" disabled={busy}>{busy ? 'Aguarde…' : submitLabel}</button>
-        </form>
-        {mode === 'recover' ? (
-          <button className="auth-switch" onClick={() => goTo('login')}>
-            Voltar para o login
-          </button>
-        ) : (
-          <button className="auth-switch" onClick={() => goTo(mode === 'login' ? 'signup' : 'login')}>
-            {mode === 'login' ? 'Ainda não tem conta? Criar agora' : 'Já tenho uma conta'}
-          </button>
-        )}
+          </div>
+        </div>
       </section>
     </main>
   )

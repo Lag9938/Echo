@@ -76,12 +76,12 @@ const props: any = {
 describe('TextChannelView', () => {
   it('renderiza com uma chamada em andamento (faixa) sem quebrar', () => {
     const { container } = render(<TextChannelView {...props} />)
-    expect(container.querySelector('.call-strip')).toBeTruthy()
+    expect(container.querySelector('.call-pill')).toBeTruthy()
     expect(container.textContent).toContain('na call')
   })
 
   it('renderiza sem ninguém em chamada', () => {
     const { container } = render(<TextChannelView {...props} spaceVoiceUsers={{}} participants={[]} activeVoiceChannelId={null} />)
-    expect(container.querySelector('.call-strip')).toBeNull()
+    expect(container.querySelector('.call-pill')).toBeNull()
   })
 })

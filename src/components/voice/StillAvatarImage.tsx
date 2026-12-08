@@ -22,10 +22,11 @@ interface StillAvatarImageProps {
  */
 export function StillAvatarImage({ src, alt = '', className, maxSize = 256, blurPx = 0, fallback = 'image' }: StillAvatarImageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [failed, setFailed] = useState(false)
+  // Guarda QUAL imagem falhou: ao trocar de foto, a tela (canvas) já está de volta antes de desenhar a nova
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = failedSrc === src
 
   useEffect(() => {
-    setFailed(false)
     let cancelled = false
     const img = new Image()
     img.decoding = 'async'
@@ -38,11 +39,13 @@ export function StillAvatarImage({ src, alt = '', className, maxSize = 256, blur
       canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
       if (blurPx > 0) ctx.filter = `blur(${blurPx}px) saturate(1.2)`
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      // Solta o GIF (e seus quadros) assim que o primeiro foi desenhado
+      // Solta o GIF (e seus quadros) assim que o primeiro foi desenhado. Os dois avisos saem ANTES: esvaziar o
+      // src dispara "erro", que trocava a tela pronta por um <img> comum (a foto piscava ou sumia na chamada)
       img.onload = null
+      img.onerror = null
       img.src = ''
     }
-    img.onerror = () => { if (!cancelled) setFailed(true) }
+    img.onerror = () => { if (!cancelled) setFailedSrc(src) }
     img.src = src
     return () => {
       cancelled = true

@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { copyToClipboard } from '../../lib/clipboard'
 import { useSpaceInviteLink } from '../../hooks/useSpaceInviteLink'
 import { useVoiceStore } from '../../stores/useVoiceStore'
-import { SearchIcon, CloseXIcon, CheckIcon, CopyIcon, KeyIcon, MessageSquareIcon, UsersIcon } from '../icons'
+import { SearchIcon, CloseXIcon, CheckIcon, CopyIcon, KeyIcon, MessageSquareIcon } from '../icons'
+import { BatMascot, HeadsetBat } from '../icons/EchoLogo'
+import { avatarColor } from '../../views/friends/avatarColor'
 import type { Channel, Space, FriendshipRequest } from '../../types'
 
 export interface ChannelInviteModalProps {
@@ -28,8 +30,8 @@ function useUsersInRoom(channelId: string): Set<string> {
 }
 
 /**
- * Convidar para uma chamada (ou canal de texto), no mesmo estilo da janela de convidar para o espaço: amigos
- * primeiro (com busca e o estado de cada um: na chamada, online, offline) e o link compacto embaixo.
+ * Convidar para uma chamada (ou canal de texto): o cabeçalho roxo com o morcego de fone, os amigos separados em
+ * quem está online e quem está dormindo, e o link embaixo.
  */
 export function ChannelInviteModal({
   channel,
@@ -98,136 +100,113 @@ export function ChannelInviteModal({
   const acceptedFriends = friendships.filter(f => f.status === 'accepted')
   const query = searchQuery.trim().toLowerCase()
   const filteredFriends = acceptedFriends.filter(f => (f.user.display_name || '').toLowerCase().includes(query))
+  const isAwake = (id: string) => inRoom.has(id) || Boolean(onlineUsers?.has(id))
   // Quem já está na sala vai para o fim: os primeiros da lista são os que dá para chamar
-  const sortedFriends = [...filteredFriends].sort((a, b) => Number(inRoom.has(a.user.id)) - Number(inRoom.has(b.user.id)))
+  const awake = filteredFriends.filter(f => isAwake(f.user.id)).sort((a, b) => Number(inRoom.has(a.user.id)) - Number(inRoom.has(b.user.id)))
+  const asleep = filteredFriends.filter(f => !isAwake(f.user.id))
   const inRoomCount = inRoom.size
+
+  const subtitle = isVoice
+    ? `${channel.name}${inRoomCount > 0 ? ` · ${inRoomCount} na call` : ''}`
+    : `#${channel.name} · ${space.name}`
+
+  const row = (friend: FriendshipRequest, sleeping: boolean) => {
+    const isInRoom = inRoom.has(friend.user.id)
+    const name = friend.user.display_name || 'Amigo'
+    return (
+      <div key={friend.id} className={`call-invite-friend${sleeping ? ' is-asleep' : ''}`}>
+        <span className="call-invite-avatar" style={friend.user.avatar_url ? undefined : { background: avatarColor(name) }} aria-hidden="true">
+          {friend.user.avatar_url ? <img src={friend.user.avatar_url} alt="" /> : name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="call-invite-who">
+          <span className="call-invite-name">{name}</span>
+          {!sleeping && <small>{isInRoom ? (isVoice ? 'Na call' : 'Na sala') : 'Online'}</small>}
+        </span>
+        {isInRoom && isVoice ? (
+          <span className="call-invite-in">já está aí</span>
+        ) : invitedFriends[friend.user.id] ? (
+          <span className="call-invite-sent"><CheckIcon style={{ width: '12px', height: '12px' }} /> Enviado</span>
+        ) : (
+          <button type="button" className="call-invite-act" disabled={!inviteReady} onClick={() => handleInviteFriend(friend)}>
+            {isVoice ? 'Chamar' : 'Convidar'}
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const linkLabel = copiedLink
+    ? 'Copiado'
+    : inviteReady
+      ? (isVoice ? 'Copiar link da call' : 'Copiar link do canal')
+      : inviteLoading ? 'Gerando link…' : 'Link indisponível'
 
   return (
     <div className="invite-backdrop" onClick={onClose}>
       <div
-        className="invite-modal invite-cozy"
+        className="call-invite"
         role="dialog"
         aria-modal="true"
         aria-label={isVoice ? `Chamar amigos para ${channel.name}` : `Convidar amigos para #${channel.name}`}
         onClick={e => e.stopPropagation()}
       >
-        <header className="invite-header">
-          <div className={`invite-space-icon invite-room-icon ${isVoice ? 'voice' : 'text'}`} aria-hidden="true">
-            {isVoice ? '🔈' : '#'}
+        <header className="call-invite-header">
+          <div className="call-invite-titles">
+            <h3>Chama a galera</h3>
+            <p>{subtitle}</p>
           </div>
-          <div className="invite-title">
-            <h3>{isVoice ? `Chamar para ${channel.name}` : `Convidar para #${channel.name}`}</h3>
-            <p>
-              {space.name}
-              {isVoice && inRoomCount > 0 ? ` · ${inRoomCount} na chamada` : ''}
-            </p>
-          </div>
-          <button type="button" className="invite-close" onClick={onClose} aria-label="Fechar">
+          <HeadsetBat className="call-invite-bat" accent="#A78BFA" />
+          <button type="button" className="call-invite-close" onClick={onClose} aria-label="Fechar">
             <CloseXIcon style={{ width: '14px', height: '14px' }} />
           </button>
         </header>
 
-        {acceptedFriends.length > 0 && (
-          <div className="invite-search">
-            <SearchIcon className="invite-search-icon" style={{ width: '14px', height: '14px' }} />
-            <input
-              type="text"
-              placeholder="Buscar amigos"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            />
-            {searchQuery && (
-              <button type="button" className="invite-search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">✕</button>
-            )}
-          </div>
-        )}
+        <div className="call-invite-body">
+          {acceptedFriends.length > 0 && (
+            <label className="call-invite-search">
+              <SearchIcon style={{ width: '15px', height: '15px' }} />
+              <input type="text" placeholder="Buscar amigo" aria-label="Buscar amigo" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+            </label>
+          )}
 
-        <section className="invite-section invite-friends-section">
-          <span className="invite-label">Amigos · {acceptedFriends.length}</span>
-          <div className="invite-friends-list">
+          <div className="call-invite-list">
             {acceptedFriends.length === 0 ? (
-              <div className="invite-empty">
-                <div className="invite-empty-icon"><UsersIcon style={{ width: '20px', height: '20px' }} /></div>
-                <strong>Nenhum amigo adicionado ainda</strong>
-                <span>Mande o link abaixo para chamar alguém.</span>
-              </div>
-            ) : sortedFriends.length === 0 ? (
-              <div className="invite-empty-small">Nenhum amigo encontrado para "{searchQuery}".</div>
+              <p className="call-invite-empty"><strong>Nenhum amigo adicionado ainda</strong>Mande o link abaixo para chamar alguém.</p>
+            ) : filteredFriends.length === 0 ? (
+              <p className="call-invite-empty">Nenhum amigo encontrado para "{searchQuery}".</p>
             ) : (
-              sortedFriends.map(friend => {
-                const isOnline = Boolean(onlineUsers?.has(friend.user.id))
-                const isInRoom = inRoom.has(friend.user.id)
-                const wasInvited = invitedFriends[friend.user.id]
-                return (
-                  <div key={friend.id} className="invite-friend">
-                    <div className="invite-friend-main">
-                      <div className="invite-avatar">
-                        {friend.user.avatar_url ? (
-                          <img src={friend.user.avatar_url} alt={friend.user.display_name} />
-                        ) : (
-                          friend.user.display_name.slice(0, 1).toUpperCase()
-                        )}
-                        <span className={`invite-presence ${isOnline || isInRoom ? 'online' : 'offline'}`} />
-                      </div>
-                      <div className="invite-friend-text">
-                        <span className="invite-friend-name">{friend.user.display_name}</span>
-                        <span className={`invite-friend-sub ${isOnline || isInRoom ? 'online' : ''}`}>
-                          {/* "Na chamada" já aparece à direita: aqui fica só o status */}
-                          {isOnline || isInRoom ? 'Online' : 'Offline'}
-                        </span>
-                      </div>
-                    </div>
-                    {isInRoom && isVoice ? (
-                      <span className="invite-act in">Na chamada</span>
-                    ) : wasInvited ? (
-                      <span className="invite-act sent"><CheckIcon style={{ width: '12px', height: '12px' }} /> Enviado</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="invite-act"
-                        disabled={!inviteReady}
-                        onClick={() => handleInviteFriend(friend)}
-                      >
-                        {isVoice ? 'Chamar' : 'Convidar'}
-                      </button>
-                    )}
-                  </div>
-                )
-              })
+              <>
+                {awake.length > 0 && (
+                  <>
+                    <h4><BatMascot size={24} awake face="#FF6B52" ear="#1B1524" />Online <small>{awake.length}</small></h4>
+                    {awake.map(f => row(f, false))}
+                  </>
+                )}
+                {asleep.length > 0 && (
+                  <>
+                    <h4><BatMascot size={24} sleeping face="#6E6282" ear="#3D3350" />Dormindo <small>{asleep.length}</small></h4>
+                    {asleep.map(f => row(f, true))}
+                  </>
+                )}
+              </>
             )}
           </div>
-        </section>
+        </div>
 
-        <section className="invite-share">
-          <div className="invite-share-top">
-            <b>{isVoice ? 'Ou mande o link da chamada' : 'Ou mande o link do canal'}</b>
-            <span>abre direto no Echo</span>
-          </div>
-          <div className="invite-link-box">
-            <input
-              readOnly
-              value={inviteLoading ? 'Gerando link de convite...' : (inviteLink || inviteError || 'Não foi possível gerar o link de convite.')}
-              onClick={e => (e.target as HTMLInputElement).select()}
-              aria-label="Link de convite"
-            />
-            <button
-              type="button"
-              className={`invite-primary-btn${copiedLink ? ' done' : ''}`}
-              onClick={handleCopyLink}
-              disabled={!inviteReady}
-            >
-              {copiedLink ? <><CheckIcon style={{ width: '13px', height: '13px' }} /><span>Copiado</span></> : <><CopyIcon style={{ width: '13px', height: '13px' }} /><span>Copiar</span></>}
-            </button>
-          </div>
-          <div className="invite-secondary-row">
-            <button type="button" className={`invite-secondary-btn${copiedCode ? ' done' : ''}`} onClick={handleCopyCode} disabled={!inviteCode}>
-              {copiedCode ? <><CheckIcon style={{ width: '13px', height: '13px' }} /><span>Código copiado</span></> : <><KeyIcon style={{ width: '13px', height: '13px' }} /><span>{inviteCode ?? '...'}</span></>}
-            </button>
-            <button type="button" className={`invite-secondary-btn${copiedMessage ? ' done' : ''}`} onClick={handleCopyMessage} disabled={!inviteReady}>
-              {copiedMessage ? <><CheckIcon style={{ width: '13px', height: '13px' }} /><span>Mensagem copiada</span></> : <><MessageSquareIcon style={{ width: '13px', height: '13px' }} /><span>Mensagem pronta</span></>}
-            </button>
-          </div>
-        </section>
+        <footer className="call-invite-footer">
+          {inviteError && !inviteReady && <p role="alert">{inviteError}</p>}
+          <button type="button" className="call-invite-link" onClick={handleCopyLink} disabled={!inviteReady}>
+            {copiedLink ? <CheckIcon style={{ width: '14px', height: '14px' }} /> : <CopyIcon style={{ width: '14px', height: '14px' }} />}
+            <span>{linkLabel}</span>
+          </button>
+          <button type="button" className="call-invite-extra" onClick={handleCopyCode} disabled={!inviteCode} title={inviteCode ? `Copiar o código ${inviteCode}` : 'Código'}>
+            {copiedCode ? <CheckIcon style={{ width: '14px', height: '14px' }} /> : <KeyIcon style={{ width: '14px', height: '14px' }} />}
+            <span>Código</span>
+          </button>
+          <button type="button" className="call-invite-extra" onClick={handleCopyMessage} disabled={!inviteReady} title="Copiar mensagem pronta" aria-label="Copiar mensagem pronta">
+            {copiedMessage ? <CheckIcon style={{ width: '14px', height: '14px' }} /> : <MessageSquareIcon style={{ width: '14px', height: '14px' }} />}
+          </button>
+        </footer>
       </div>
     </div>
   )

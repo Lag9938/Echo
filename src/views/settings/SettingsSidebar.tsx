@@ -55,7 +55,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
     <aside className="settings-sidebar">
       <div className="settings-sidebar-scrollable">
         <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 14px 8px 14px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>Configurações</span>
+          <span className="ajustes-title">Ajustes</span>
           <button 
             type="button" 
             onClick={() => setPage('Servidores')} 

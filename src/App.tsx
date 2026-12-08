@@ -77,6 +77,7 @@ import { useEchoInviteLinks } from './hooks/useEchoInviteLinks'
 import { useEchoNotificationNavigation } from './hooks/useEchoNotificationNavigation'
 import { useEchoDMActions } from './hooks/useEchoDMActions'
 import { buildPresencePayload } from './lib/presencePayload'
+import { ownsSpaceKey } from './lib/profileBadge'
 import { planThreadReplyNotice, type ThreadReplyNotice } from './lib/threads'
 import { emitNotice, onNotice } from './lib/realtimeNotices'
 import { useEchoSpaceEvents } from './hooks/useEchoSpaceEvents'
@@ -1623,6 +1624,15 @@ function Echo({ user }: { user: User }) {
     return spaces.some(s => s.creator_id === user.id)
   }, [spaces, user.id])
 
+  // Anota se a pessoa é dona de algum espaço (decide a coroa) e reenvia a presença quando isso muda
+  useEffect(() => {
+    if (spaces.length === 0) return
+    const key = ownsSpaceKey(user.id)
+    if (localStorage.getItem(key) === String(isServerOwner)) return
+    localStorage.setItem(key, String(isServerOwner))
+    window.dispatchEvent(new Event('echo-profile-updated'))
+  }, [spaces.length, isServerOwner, user.id])
+
   // Ações da tela de mensagens diretas
   const {
     handleOpenDM,
@@ -1897,8 +1907,11 @@ function Echo({ user }: { user: User }) {
     showToast('Mensagem encaminhada', `Enviada para ${dest.kind === 'channel' ? `#${dest.name}` : dest.name}`, 'info')
   }, [sendDirectMessage, sendGroupMessage, postChannelMessage, showToast])
 
+  // A tela inicial mostra a chamada no próprio topo: nela o painel flutuante só repetiria os botões
+  const homeShowsCall = page === 'Amigos' && !selectedDMUserId && !selectedGroupId && friendTab !== 'pending'
+
   return (
-    <main className="echo-app">
+    <main className={`echo-app ${page === 'Amigos' ? 'is-home' : ''} ${page === 'Servidores' ? 'is-chat' : ''}`}>
       <UpdateBanner
         updateStatus={updateStatus}
         updateVersion={updateVersion}
@@ -1966,7 +1979,7 @@ function Echo({ user }: { user: User }) {
         activeVoiceChannelId,
         page,
         selectedChannelId: selectedChannel?.id
-      }) && (
+      }) && !homeShowsCall && (
         <FloatingCallPanel
           channelName={activeVoiceChannel.name}
           spaceName={spaces.find(s => s.id === activeVoiceChannel.space_id)?.name}
@@ -2321,6 +2334,18 @@ function Echo({ user }: { user: User }) {
         <ErrorBoundary name="Amigos">
           <Suspense fallback={<div className="loading-screen"><div className="loader" /><span>Carregando amigos…</span></div>}>
             <FriendsView
+            voiceCall={isConnected && activeVoiceChannel ? {
+              channelName: activeVoiceChannel.name,
+              spaceName: spaces.find(sp => sp.id === activeVoiceChannel.space_id)?.name,
+              onReturn: () => {
+                setExpandedSpace(activeVoiceChannel.space_id)
+                setSelectedChannel(activeVoiceChannel)
+                setPage('Servidores')
+              },
+              onToggleMute: handleToggleMute,
+              onToggleDeafen: handleToggleDeafen,
+              onLeave: handleLeaveVoice
+            } : null}
             setPage={setPage}
             friendTab={friendTab}
             setFriendTab={setFriendTab}

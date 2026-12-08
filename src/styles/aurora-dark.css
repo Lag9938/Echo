@@ -2640,10 +2640,7 @@ body.theme-aurora-dark.echo-layout-glass .topbar-icon-btn {
   border-color: var(--glass-card-edge) !important;
 }
 body.theme-aurora-dark .brand-name {
-  background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent-color) 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
+  color: var(--text-primary) !important;
 }
 body.theme-aurora-dark .topbar-server-initials {
   color: var(--text-primary) !important;
@@ -3101,12 +3098,6 @@ body.theme-aurora-dark .member-status-text.status-dnd {
 }
 body.theme-aurora-dark .member-status-text.custom {
   color: var(--text-secondary) !important;
-}
-body.theme-aurora-dark .brand-mark-atom {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: var(--accent-text) !important;
 }
 body.theme-aurora-dark .brand-name {
   font-weight: 800;

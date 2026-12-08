@@ -71,6 +71,6 @@ describe('CallStrip', () => {
         onJoin={vi.fn()}
       />
     )
-    expect(container.textContent).toContain('2 pessoas na call')
+    expect(container.textContent).toContain('2 na call em Call')
   })
 })

@@ -1,3 +1,4 @@
+import { ownBadge } from './profileBadge'
 // O "pacote de presença" que cada app publica no canal global: quem é a pessoa, o status, o jogo, os
 // cosméticos e em que chamada está. O track() do Supabase SUBSTITUI o pacote inteiro (não junta com o
 // anterior), então todo lugar que publica precisa mandar o pacote completo. Antes havia seis cópias dessa
@@ -91,7 +92,6 @@ export function buildPresencePayload(input: PresencePayloadInput): PresencePaylo
   const game = invisible ? null : safePresenceGame(input.game ?? null)
 
   const banner = safePresenceBannerUrl(input.bannerUrl || read(`echo-banner-custom-${uid}`) || read('echo-banner-custom'))
-  const showBadge = read(`echo-show-badge-${uid}`) !== 'false'
 
   const payload: PresencePayload = {
     user_id: uid,
@@ -105,7 +105,7 @@ export function buildPresencePayload(input: PresencePayloadInput): PresencePaylo
     profile_effect: read(`echo-profile-effect-${uid}`) || read('echo-profile-effect') || input.profileEffect || '',
     name_effect: read(`echo-name-effect-${uid}`) || input.nameEffect || 'resonance_cyan',
     name_font: read(`echo-name-font-${uid}`) || input.nameFont || '',
-    badge: showBadge ? (read(`echo-badge-${uid}`) || 'owner') : 'none',
+    badge: ownBadge(uid, storage),
     banner_custom: banner,
     banner_preset: input.bannerPreset || read(`echo-banner-preset-${uid}`) || read('echo-banner-preset') || 'synthwave',
     banner_url: banner,

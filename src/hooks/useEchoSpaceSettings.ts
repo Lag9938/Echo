@@ -444,7 +444,7 @@ export function useEchoSpaceSettings({
       if ((window as any).electronAPI?.showNotification) {
         (window as any).electronAPI.showNotification({ title, body, data })
       } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        const notif = new Notification(title, { body, icon: '/favicon.ico' })
+        const notif = new Notification(title, { body, icon: `${import.meta.env.BASE_URL}echo-icon.png` })
         if (data) {
           notif.onclick = () => {
             window.focus()

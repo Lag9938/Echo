@@ -3,7 +3,7 @@
   "description": "Comunidades e conversas em tempo real.",
   "author": "Echo Lobby",
   "private": true,
-  "version": "0.62.9",
+  "version": "0.70.0",
   "main": "electron-main.js",
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "livekit:dev": "tools\\livekit\\livekit-server.exe --dev",
     "build": "tsc -b && vite build",
     "dist": "npm run build && electron-builder --win",
-    "store:package": "powershell -ExecutionPolicy Bypass -File scripts/generate-store-assets.ps1 && npm run build && electron-builder --win dir --x64 && node scripts/create-store-package.cjs",
+    "icons": "electron scripts/generate-icons.cjs",
+    "store:package": "npm run icons && npm run build && electron-builder --win dir --x64 && node scripts/create-store-package.cjs",
     "lint": "oxlint",
     "audit:css": "node scripts/audit-css.mjs",
     "test": "vitest run",
@@ -26,6 +27,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0",
+    "@fontsource/bricolage-grotesque": "^5.3.1",
     "@fontsource/caveat": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/dancing-script": "^5.3.0",
@@ -84,7 +86,7 @@
     ],
     "win": {
       "target": "nsis",
-      "icon": "assets/echo-icon.png",
+      "icon": "assets/echo-icon.ico",
       "signtoolOptions": {
         "sign": "./noop-sign.cjs"
       }

@@ -1,0 +1,240 @@
+/* ── Sala de voz em roda (sem câmeras ligadas) e barra de controles com o nome de cada botão ── */
+.roda {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--sala-text, var(--text-primary));
+}
+.roda-stage { position: relative; flex: 1; min-height: 0; container-type: size; }
+.roda-circle {
+  position: absolute;
+  left: 15%;
+  top: 15%;
+  width: 70%;
+  height: 70%;
+  box-sizing: border-box;
+  border: 2px dashed var(--sala-line, rgba(127, 127, 127, 0.3));
+  border-radius: 50%;
+}
+.roda-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 34%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.roda-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(72px, 30cqmin, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #a78bfa;
+}
+.roda-disc svg { width: 80%; height: auto; }
+.roda-caption { font-size: 13px; color: var(--sala-soft, var(--text-muted)); }
+
+.roda-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 140px;
+  cursor: pointer;
+  text-align: center;
+}
+.roda-stage > .roda-seat { position: absolute; transform: translate(-50%, -50%); }
+.roda-face { position: relative; padding: 4px; border: 4px solid transparent; border-radius: 50%; }
+.roda-seat.speaking .roda-face { border-color: #a78bfa; }
+.roda-seat:focus-visible { outline: none; }
+.roda-seat:focus-visible .roda-face { border-color: var(--sala-text, var(--text-primary)); }
+.roda-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(44px, 17cqmin, 104px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #1b1524;
+  font-size: clamp(18px, 6cqmin, 40px);
+  font-weight: 800;
+}
+.roda-photo > canvas,
+.roda-photo > img { width: 100%; height: 100%; object-fit: cover; }
+.roda-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ff5d6c;
+  color: #1b1524;
+}
+.roda-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.roda-note { font-size: 12px; color: var(--sala-soft, var(--text-muted)); }
+.roda-seat.speaking .roda-note { color: #a78bfa; font-weight: 700; }
+body.light-theme .roda-seat.speaking .roda-note { color: #5b3fc4; }
+html body .roda .roda-watch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 20px;
+  background: #ff5d6c;
+  color: #1b1524;
+  font: 800 11px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.roda-bot { position: absolute; right: 12px; bottom: 8px; width: 220px; height: 170px; display: flex; }
+.roda-bot > .participant-card { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
+
+/* Câmera dentro do círculo (um pouco maior que a foto) */
+.roda-stage .roda-seat.has-camera .roda-photo { width: clamp(60px, 21cqmin, 180px); background: #000; }
+.roda-photo video { width: 100%; height: 100%; object-fit: cover; }
+html body .roda .roda-expand {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff6ef;
+  color: #1b1524;
+  font-size: 15px;
+  cursor: pointer;
+}
+.roda-rest .roda-expand { width: 20px !important; height: 20px !important; font-size: 11px !important; }
+.roda-expanded {
+  position: absolute;
+  inset: 8px 16px;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #000;
+  color: #fff6ef;
+}
+html body .roda .roda-expanded video { width: 100%; height: 100%; object-fit: contain !important; border-radius: 0 !important; }
+.roda-expanded > span {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: rgba(23, 19, 31, 0.88);
+  font-size: 13px;
+  font-weight: 700;
+}
+html body .roda .roda-expanded > button {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #a78bfa;
+  color: #1b1524;
+  font: 700 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Plateia: quem não coube na roda */
+.roda-rest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 8px 4px;
+  flex-shrink: 0;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 10px 16px;
+  border-top: 1px solid var(--sala-line, rgba(127, 127, 127, 0.3));
+}
+.roda-rest .roda-seat { width: 86px; gap: 2px; }
+.roda-rest .roda-face { padding: 2px; border-width: 3px; }
+.roda-rest .roda-photo { width: 42px; font-size: 17px; }
+.roda-rest .roda-badge { width: 20px; height: 20px; }
+.roda-rest .roda-name { font-size: 12px; }
+.roda-rest .roda-note { display: none; }
+
+@media (max-width: 760px) {
+  .roda-bot { position: static; align-self: center; margin: 0 auto 8px; }
+  .roda-center { display: none; }
+}
+
+/* ── Barra de controles: cada botão com o nome embaixo ── */
+.control-label { display: block; font: 700 11px Inter, system-ui, sans-serif; line-height: 1; white-space: nowrap; }
+html body .echo-app.is-chat .voice-controls-bar .voice-controls-capsule.voice-controls-capsule {
+  flex-wrap: wrap;
+  justify-content: center;
+  height: auto !important;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html body .echo-app.is-chat .voice-controls-bar .voice-dock-cluster.voice-dock-cluster {
+  gap: 6px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  min-width: 72px !important;
+  height: 60px !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--sala-panel) !important;
+  color: var(--sala-text) !important;
+  box-shadow: none !important;
+}
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:hover { filter: brightness(1.15); }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn svg { color: currentColor !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.muted,
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.muted:hover { background: color-mix(in srgb, #ff5d6c 24%, var(--sala-panel)) !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.ai-btn.active,
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.sharing { background: #a78bfa !important; color: #1b1524 !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.leave-btn {
+  min-width: 96px !important;
+  background: #ff5d6c !important;
+  color: #1b1524 !important;
+}
+html body .echo-app.is-chat .voice-controls-bar .control-btn-active-dot { display: none; }
+
+@media (max-width: 1100px) {
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn { min-width: 52px !important; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.leave-btn { min-width: 100px !important; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn:not(.leave-btn) .control-label { display: none; }
+}

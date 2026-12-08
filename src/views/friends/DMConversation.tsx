@@ -1,7 +1,9 @@
 import { memo, useState, useEffect, useRef } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type { DirectMessage } from '../../types'
-import { AvatarDecoration } from '../../components/AvatarDecoration'
+import { DmAvatar, DmBanner } from './dmParts'
+import { startsGroup, messageTime } from './dmGrouping'
+import { avatarColor } from './avatarColor'
 import { ModernVoiceNotePlayer } from '../../components/chat/ModernVoiceNotePlayer'
 import { ChatLinkEmbed } from '../../components/chat/ChatLinkEmbed'
 import { StickerPicker } from '../../components/StickerPicker'
@@ -21,7 +23,6 @@ import {
 } from '../../lib/messageActions'
 import { useFileDrop } from '../../hooks/useFileDrop'
 import {
-  PanelLeftIcon,
   UserPlusIcon,
   PhoneIcon,
   BanIcon,
@@ -289,91 +290,48 @@ export const DMConversation = memo(function DMConversation({
   directMessages.forEach((m, i) => messageIndexById.set(m.id, i))
 
   return (
-    <section className="dm-full-chat file-drop-host" {...dropProps}>
+    <section className="dm-full-chat dm-sala file-drop-host" {...dropProps}>
       {isDragging && (
         <div className="file-drop-overlay">
           Solte para enviar
           <span>Até 25 MB por arquivo</span>
         </div>
       )}
-      {/* Header */}
-      <div className="dm-full-header">
-        <div className="dm-full-header-left">
-          {!showSidebar && (
-            <button
-              type="button"
-              className="dm-back-to-friends-btn dm-show-sidebar-btn"
-              onClick={() => setShowSidebar(true)}
-              title="Mostrar barra de conversas"
-              style={{ marginRight: '6px' }}
-            >
-              <PanelLeftIcon style={{ width: '15px', height: '15px' }} />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className="dm-back-to-friends-btn"
-            onClick={onCloseDM}
-            title="Voltar para a lista de amigos"
-          >
-            ←
-          </button>
-
-          <div className="dm-header-avatar-wrap">
-            <div className="friend-avatar" style={{ width: 36, height: 36, fontSize: 15, position: 'relative' }}>
-              {dmUser.avatar_url ? (
-                <img src={dmUser.avatar_url} alt={dmUser.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }} />
-              ) : (
-                dmUser.display_name.slice(0, 1).toUpperCase()
-              )}
-              {dmUser.avatar_decoration && dmUser.avatar_decoration !== 'none' && (
-                <AvatarDecoration decorationId={dmUser.avatar_decoration} />
-              )}
-            </div>
-            <span className={`online-indicator ${onlineUsers.has(dmUser.id) ? 'online' : 'offline'}`} />
-          </div>
-
-          <div className="dm-header-user-meta">
-            <div className="dm-header-title-row">
-              <span className="dm-header-username">{dmUser.display_name}</span>
-              {!dmUser.isFriend && (
-                <span className="dm-non-friend-badge">Membro do Servidor</span>
-              )}
-            </div>
-            <span className="dm-header-sub">
-              {dmUser.status || (onlineUsers.has(dmUser.id) ? 'Online' : 'Offline')}
-            </span>
-          </div>
-        </div>
-
-        <div className="dm-full-header-actions">
+      <DmBanner
+        avatar={<DmAvatar className="dm-banner-avatar" name={dmUser.display_name} url={dmUser.avatar_url} decoration={dmUser.avatar_decoration} />}
+        title={dmUser.display_name}
+        subtitle={dmUser.status || (onlineUsers.has(dmUser.id) ? 'Online' : 'Offline')}
+        tag={dmUser.isFriend ? undefined : 'Membro do Servidor'}
+        showSidebar={showSidebar}
+        onShowSidebar={() => setShowSidebar(true)}
+        onClose={onCloseDM}
+      >
           {!dmUser.isFriend && onAddFriend && (
             <button
               type="button"
-              className="dm-header-add-friend-btn"
+              className="dm-banner-btn"
               onClick={() => onAddFriend(dmUser.id, dmUser.display_name)}
               title="Adicionar à lista de amigos"
             >
-              <UserPlusIcon style={{ width: '14px', height: '14px' }} />
+              <UserPlusIcon style={{ width: 15, height: 15 }} />
               <span>Adicionar Amigo</span>
             </button>
           )}
 
           <button
             type="button"
-            className="dm-header-action-btn call dm-header-call-primary"
+            className="dm-banner-call dm-header-call-primary"
             onClick={() => onStartCall && onStartCall(dmUser.id, dmUser.display_name, dmUser.avatar_url)}
             title="Iniciar Chamada de Voz 1x1"
           >
-            <PhoneIcon style={{ width: '15px', height: '15px' }} />
+            <PhoneIcon style={{ width: 16, height: 16 }} />
             <span>Chamar</span>
           </button>
 
           <div className="dm-header-more" ref={moreMenuRef}>
             <button
               type="button"
-              className="dm-header-action-btn dm-header-more-btn"
+              className="dm-banner-btn dm-header-more-btn"
               onClick={() => setShowMoreMenu(v => !v)}
               aria-haspopup="menu"
               aria-expanded={showMoreMenu}
@@ -418,8 +376,7 @@ export const DMConversation = memo(function DMConversation({
               </div>
             )}
           </div>
-        </div>
-      </div>
+      </DmBanner>
 
       {/* Active 1x1 Call Bar (if call is ongoing with this user or in general) */}
       {activeDirectCall && (activeDirectCall.targetUserId === dmUser.id || activeDirectCall.targetUserId === user.id) && (
@@ -464,42 +421,9 @@ export const DMConversation = memo(function DMConversation({
 
       {/* Messages Feed */}
       <div className="dm-full-messages-list" ref={dmMessagesContainerRef}>
-        <div className="dm-welcome-hero">
-          <div className="friend-avatar" style={{ width: 72, height: 72, fontSize: 28, position: 'relative' }}>
-            {dmUser.avatar_url ? (
-              <img src={dmUser.avatar_url} alt={dmUser.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }} />
-            ) : (
-              dmUser.display_name.slice(0, 1).toUpperCase()
-            )}
-            {dmUser.avatar_decoration && dmUser.avatar_decoration !== 'none' && (
-              <AvatarDecoration decorationId={dmUser.avatar_decoration} />
-            )}
-          </div>
-          <h2 className="dm-welcome-name">{dmUser.display_name}</h2>
-          <div className="dm-welcome-tags">
-            <span className={`dm-welcome-tag ${dmUser.isFriend ? 'is-friend' : ''}`}>
-              {dmUser.isFriend ? 'Amigo' : 'Membro do servidor'}
-            </span>
-            {dmUser.status && /jogando/i.test(dmUser.status) && (
-              <span className="dm-welcome-tag is-playing">{dmUser.status}</span>
-            )}
-          </div>
-          <p className="dm-welcome-sub">
-            Este é o início da sua conversa privada com <strong>{dmUser.display_name}</strong>.
-          </p>
-          {!dmUser.isFriend && onAddFriend && (
-            <div style={{ marginTop: '10px' }}>
-              <button
-                type="button"
-                className="dm-welcome-add-btn"
-                onClick={() => onAddFriend(dmUser.id, dmUser.display_name)}
-              >
-                <UserPlusIcon style={{ width: '14px', height: '14px' }} />
-                <span>Adicionar Amigo</span>
-              </button>
-            </div>
-          )}
-        </div>
+        <p className="dm-start">
+          Este é o início da sua conversa privada com <strong>{dmUser.display_name}</strong>.
+        </p>
 
         {/* Direct Messages Stream */}
         <div
@@ -507,13 +431,13 @@ export const DMConversation = memo(function DMConversation({
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '12px',
+            gap: '2px',
             width: '100%',
             padding: '0 4px 16px 4px',
             boxSizing: 'border-box'
           }}
         >
-          {withDayDividers(directMessages).map((entry) => {
+          {withDayDividers(directMessages).map((entry, entryIndex, entries) => {
             if (entry.kind === 'day') return <ChatDateDivider key={entry.key} date={entry.date} />
             const msg = entry.message
             const msgIndex = messageIndexById.get(msg.id) ?? -1
@@ -544,13 +468,21 @@ export const DMConversation = memo(function DMConversation({
             const replyAuthorAvatar = repliedOriginal ? getAuthorAvatar(repliedOriginal) : undefined
             const replySnippet = replyQuoteText ? getMessageSnippetLabel(repliedOriginal, parsedReply?.snippet || '') : ''
             const reactions = messageReactions[msg.id] || {}
+            const previous = entries[entryIndex - 1]
+            const isStart = startsGroup(previous?.kind === 'day' ? undefined : previous?.message, msg, Boolean(replyQuoteText))
+            const authorName = getAuthorName(msg)
 
             return (
               <div
                 key={msg.id}
                 data-message-id={msg.id}
-                className={`dm-message-row ${isSent ? 'dm-sent' : 'dm-received'}`}
+                className={`dm-message-row ${isSent ? 'dm-sent' : 'dm-received'} ${isStart ? 'is-start' : ''}`}
               >
+                {isStart ? (
+                  <DmAvatar className="dm-msg-avatar" name={authorName} url={getAuthorAvatar(msg)} />
+                ) : (
+                  <span className="dm-msg-gutter" aria-hidden="true">{messageTime(msg.created_at)}</span>
+                )}
                 <div className="dm-message-container">
                   {/* Barra de ações por mensagem: Responder, Reagir, Encaminhar, Copiar, Salvar e Excluir */}
                   <div className="dm-actions-toolbar" role="toolbar" aria-label="Ações da mensagem">
@@ -645,6 +577,12 @@ export const DMConversation = memo(function DMConversation({
 
                   {/* Content Column (Stacked vertically) */}
                   <div className="dm-message-content">
+                    {isStart && (
+                      <div className="dm-msg-head">
+                        <strong style={isSent ? undefined : { ['--dm-name' as string]: avatarColor(authorName) }}>{authorName}</strong>
+                        <time dateTime={msg.created_at}>{messageTime(msg.created_at)}</time>
+                      </div>
+                    )}
                     {/* Citação de resposta no topo da mensagem */}
                     {replyQuoteText && (
                       <div

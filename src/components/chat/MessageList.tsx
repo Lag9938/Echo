@@ -1,3 +1,4 @@
+import { ownBadge } from '../../lib/profileBadge'
 import React, { memo, useMemo, useRef, useCallback, useEffect } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { roleInk } from '../../lib/accentContrast'
@@ -908,7 +909,7 @@ export const MessageList = memo(function MessageList({
       const authorClanTagColor = localStorage.getItem(`echo-clan-tag-color-${message.author_id}`) || (message.author_id === user.id ? localStorage.getItem(`echo-clan-tag-color-${user.id}`) : '#00f2fe') || '#00f2fe'
       const isSelf = message.author_id === user.id
       const authorBadge = isSelf
-        ? (localStorage.getItem(`echo-show-badge-${user.id}`) !== 'false' ? (localStorage.getItem(`echo-badge-${user.id}`) || 'owner') : 'none')
+        ? ownBadge(user.id, localStorage)
         : (presenceData[message.author_id]?.badge || localStorage.getItem(`echo-badge-${message.author_id}`) || null)
 
       const authorMember = isSelf ? undefined : spaceMembers.find(m => (m?.user?.id === message.author_id || m?.id === message.author_id))

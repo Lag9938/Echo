@@ -10,6 +10,7 @@ import { MessageComposer } from '../components/chat/MessageComposer'
 import { useChatDraftStore } from '../stores/useChatDraftStore'
 import { StreamTile } from '../components/streaming/StreamTile'
 import { StillAvatarImage } from '../components/voice/StillAvatarImage'
+import { VoiceRoda } from '../components/voice/VoiceRoda'
 import { StreamBarPeople, type StreamBarPerson } from '../components/streaming/StreamBarPeople'
 import {
   BrainIcon,
@@ -23,7 +24,6 @@ import {
   MusicIcon,
   PinIcon,
   PipIcon,
-  PlayIcon,
   ScreenIcon,
   SearchIcon,
   SoundboardIcon,
@@ -965,8 +965,39 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                 </div>
                                 )}
                               </div>
+                            ) : callMembersList.some(m => !isMusicBotIdentity(m.userId)) ? (
+                              <VoiceRoda
+                                people={callMembersList.filter(m => !isMusicBotIdentity(m.userId))}
+                                myId={user.id}
+                                renderCamera={(p) => <CameraVideoTile stream={p.cameraStream!} mirrored={p.userId === user.id} />}
+                                nameStyle={(id) => nameFontStyle(resolveNameFontId(id, user.id, myNameFont, presenceData))}
+                                onWatch={(id) => {
+                                  setSelectedScreenSharerUserId(id)
+                                  setIsWatchingStreams(true)
+                                  setScreenShareViewMode('focus')
+                                }}
+                                onSelect={(p) => {
+                                  if (p.isScreenSharing || (p.screenStream && p.screenStream.getVideoTracks().length > 0)) {
+                                    setSelectedScreenSharerUserId(p.userId)
+                                    setIsWatchingStreams(true)
+                                    setScreenShareViewMode('focus')
+                                  } else if (p.userId !== user.id) {
+                                    setVolumeControlUser(p)
+                                  }
+                                }}
+                                bot={callMembersList.filter(m => isMusicBotIdentity(m.userId)).map(p => (
+                                  <MusicBotParticipantCard
+                                    key={p.userId}
+                                    participant={p}
+                                    channelId={selectedChannel.id}
+                                    userId={user.id}
+                                    onOpenModal={() => setShowMusicBotModal(true)}
+                                    onOpenAvatarPicker={() => setIsMusicBotAvatarPickerOpen(true)}
+                                  />
+                                ))[0]}
+                              />
                             ) : (
-                              <div className={`participants-grid ${callMembersList.some(m => m.isCameraOn && m.cameraStream) ? 'has-cameras' : ''}`}>
+                              <div className="participants-grid">
                                 {(() => {
                                   const displayList = callMembersList
 
@@ -1027,118 +1058,16 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                     )
                                   }
 
-                                  return displayList.map(p => {
-                                    if (isMusicBotIdentity(p.userId)) {
-                                      return (
-                                        <MusicBotParticipantCard
-                                          key={p.userId}
-                                          participant={p}
-                                          channelId={selectedChannel.id}
-                                          userId={user.id}
-                                          onOpenModal={() => setShowMusicBotModal(true)}
-                                          onOpenAvatarPicker={() => setIsMusicBotAvatarPickerOpen(true)}
-                                        />
-                                      )
-                                    }
-                                    const isSharer = Boolean(p.isScreenSharing || (p.screenStream && p.screenStream.getVideoTracks().length > 0))
-                                  const hasCam = Boolean(p.isCameraOn && p.cameraStream)
-                                  return (
-                                    <div
+                                  return displayList.map(p => (
+                                    <MusicBotParticipantCard
                                       key={p.userId}
-                                      className={`participant-card ${p.isSpeaking ? 'speaking' : ''} ${isSharer ? 'has-live-screen' : ''} ${hasCam ? 'has-camera' : ''} ${p.isMuted ? 'is-muted' : ''}`}
-                                      onClick={() => {
-                                        if (isSharer) {
-                                          setSelectedScreenSharerUserId(p.userId)
-                                          setIsWatchingStreams(true)
-                                          setScreenShareViewMode('focus')
-                                        } else if (p.userId !== user.id) {
-                                          setVolumeControlUser(p)
-                                        }
-                                      }}
-                                      style={{
-                                        cursor: 'pointer',
-                                        position: 'relative'
-                                      }}
-                                      title={isSharer ? `Clique para assistir a tela de ${p.displayName}` : (p.userId !== user.id ? "Ajustar volume de áudio" : "")}
-                                    >
-                                      {/* Fundo desfocado do cartão: a foto da pessoa parada, pequena (sem foto, a cor de destaque) */}
-                                      {!hasCam && (p.avatarUrl
-                                        ? <StillAvatarImage src={p.avatarUrl} className="participant-card-backdrop" maxSize={48} blurPx={4} fallback="none" />
-                                        : <span className="participant-card-backdrop" aria-hidden="true" />)}
-                                      {/* Estado claro de relance: selo vermelho no canto (ensurdecido vale mais que mutado). Com
-                                          câmera ligada, o selo da própria câmera já mostra. */}
-                                      {!hasCam && (p.isDeafened || p.isMuted) && (
-                                        <span
-                                          className={`participant-state-badge ${p.isDeafened ? 'is-deafened' : 'is-muted'}`}
-                                          role="img"
-                                          aria-label={p.isDeafened ? `${p.displayName} está sem áudio (ensurdecido)` : `${p.displayName} está com o microfone desligado`}
-                                          title={p.isDeafened ? 'Sem áudio (ensurdecido)' : 'Microfone desligado'}
-                                        >
-                                          {p.isDeafened ? <HeadphonesOffIcon style={{ width: 14, height: 14 }} /> : <MicOffIcon style={{ width: 14, height: 14 }} />}
-                                        </span>
-                                      )}
-                                      {isSharer && (
-                                        <div className="participant-live-badge">
-                                          <span className="live-dot-pulse" /> AO VIVO
-                                        </div>
-                                      )}
-                                      {hasCam && p.cameraStream && (
-                                        <>
-                                          <div className="participant-card-video">
-                                            <CameraVideoTile stream={p.cameraStream} mirrored={p.userId === user.id} />
-                                          </div>
-                                          {(p.isDeafened || p.isMuted) && (
-                                            <div className="participant-camera-status">
-                                              {p.isMuted && <MicOffIcon style={{ width: '13px', height: '13px' }} />}
-                                              {p.isDeafened && <HeadphonesOffIcon style={{ width: '13px', height: '13px' }} />}
-                                            </div>
-                                          )}
-                                        </>
-                                      )}
-                                      <div
-                                        className="participant-avatar-large"
-                                        style={hasCam ? { display: 'none' } : { position: 'relative' }}
-                                      >
-                                        {p.avatarUrl ? (
-                                          <StillAvatarImage src={p.avatarUrl} alt={p.displayName} className="round-avatar-img-large" />
-                                        ) : (
-                                          <span className="avatar-initial-large">
-                                            {p.displayName.slice(0, 1).toUpperCase()}
-                                          </span>
-                                        )}
-                                        {/* Sem decoração de avatar no cartão da chamada: é animação (às vezes vídeo) a mais
-                                            para cada pessoa na sala, e a chamada é onde o processador mais precisa sobrar */}
-                                      </div>
-                                      <div className="participant-card-bottom-info">
-                                        <span className="participant-name">
-                                          {/* Mutado/ensurdecido ficam no rótulo do nome (com câmera, o selo do topo já mostra) */}
-                                          {!hasCam && p.isMuted && <MicOffIcon className="participant-name-state" />}
-                                          {!hasCam && p.isDeafened && <HeadphonesOffIcon className="participant-name-state" />}
-                                          <span className="participant-name-text" style={nameFontStyle(resolveNameFontId(p.userId, user.id, myNameFont, presenceData))}>
-                                            {p.displayName}
-                                            {p.userId === user.id && " (Você)"}
-                                          </span>
-                                        </span>
-                                        {isSharer && (
-                                          <button
-                                            type="button"
-                                            className="watch-stream-badge-btn"
-                                            onClick={(e) => {
-                                              e.stopPropagation()
-                                              setSelectedScreenSharerUserId(p.userId)
-                                              setIsWatchingStreams(true)
-                                              setScreenShareViewMode('focus')
-                                            }}
-                                            title={`Assistir transmissão de ${p.displayName}`}
-                                          >
-                                            <PlayIcon style={{ width: "12px", height: "12px" }} />
-                                            <span>Assistir</span>
-                                          </button>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )
-                                })
+                                      participant={p}
+                                      channelId={selectedChannel.id}
+                                      userId={user.id}
+                                      onOpenModal={() => setShowMusicBotModal(true)}
+                                      onOpenAvatarPicker={() => setIsMusicBotAvatarPickerOpen(true)}
+                                    />
+                                  ))
                               })()}
                               </div>
                             )}
@@ -1165,6 +1094,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       title={isMuted ? "Desmutar microfone" : "Mutar microfone"}
                                     >
                                       {isMuted ? <MicOffIcon style={{ width: 20, height: 20 }} /> : <MicIcon style={{ width: 20, height: 20 }} />}
+                                      <span className="control-label">{isMuted ? 'No mudo' : 'Microfone'}</span>
                                     </button>
 
                                     <button
@@ -1173,6 +1103,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       title={isDeafened ? "Desensurdecer" : "Ensurdecer (Silenciar chamada)"}
                                     >
                                       {isDeafened ? <HeadphonesOffIcon style={{ width: 20, height: 20 }} /> : <HeadphonesIcon style={{ width: 20, height: 20 }} />}
+                                      <span className="control-label">{isDeafened ? 'Sem áudio' : 'Fone'}</span>
                                     </button>
                                   </div>
 
@@ -1184,6 +1115,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                     title={isAiDenoiseEnabled ? "Supressão de Ruído Echo AI: ATIVADA (Clique para desligar)" : "Supressão de Ruído Echo AI: DESATIVADA (Clique para ligar)"}
                                   >
                                     <BrainIcon style={{ width: 20, height: 20 }} />
+                                    <span className="control-label">Sem ruído</span>
                                     {isAiDenoiseEnabled && <span className="control-btn-active-dot" />}
                                   </button>
 
@@ -1200,6 +1132,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       ) : (
                                         <VideoCallIcon style={{ width: 20, height: 20 }} />
                                       )}
+                                      <span className="control-label">Câmera</span>
                                     </button>
 
                                     <div className="screen-control-wrapper" style={{ position: 'relative' }}>
@@ -1215,6 +1148,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                         title={localScreenStream ? "Opções de Transmissão" : "Transmitir Tela"}
                                       >
                                         <ScreenIcon style={{ width: 20, height: 20 }} />
+                                        <span className="control-label">{localScreenStream ? 'Transmitindo' : 'Mostrar tela'}</span>
                                       </button>
                                       {showScreenMenu && localScreenStream && (
                                         <div className="screen-share-dropdown">
@@ -1276,6 +1210,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       title="Mesa de Efeitos Sonoros (Soundboard)"
                                     >
                                       <SoundboardIcon style={{ width: 20, height: 20 }} />
+                                      <span className="control-label">Efeitos</span>
                                     </button>
 
                                     <button
@@ -1284,6 +1219,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       title="Bot de Música"
                                     >
                                       <MusicIcon style={{ width: 20, height: 20 }} />
+                                      <span className="control-label">Música</span>
                                     </button>
                                   </div>
 
@@ -1297,6 +1233,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.8 19.8 0 0 1-3.12-8.69A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
                                       <line x1="22" y1="2" x2="2" y2="22"/>
                                     </svg>
+                                    <span className="control-label">Sair da call</span>
                                   </button>
                                 </div>
                               </div>

@@ -1,0 +1,591 @@
+/* Ajustes: menu à esquerda e, no perfil, o crachá ao vivo à direita (ver docs da prévia "Crachá ao vivo") */
+body .echo-app .settings-workspace {
+  --aj-bg: #17131f;
+  --aj-panel: #201a2a;
+  --aj-line: #342c42;
+  --aj-text: #fff6ef;
+  --aj-soft: #bdb4cb;
+  --aj-violet: #a78bfa;
+  --aj-ink: #1b1524;
+  background: var(--aj-bg) !important;
+  color: var(--aj-text);
+}
+body.light-theme .echo-app .settings-workspace {
+  --aj-bg: #fff6ef;
+  --aj-panel: #ffffff;
+  --aj-line: #eadfd6;
+  --aj-text: #1b1524;
+  --aj-soft: #5f5368;
+}
+
+/* Menu */
+body .echo-app .settings-workspace .settings-sidebar {
+  background: var(--aj-bg) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--aj-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body .echo-app .settings-workspace .settings-sidebar .sidebar-header .ajustes-title {
+  color: var(--aj-text) !important;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+}
+body .echo-app .settings-workspace .settings-menu-category {
+  color: var(--aj-soft) !important;
+  font-size: 12px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--aj-text) !important;
+  font-weight: 700;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item:hover {
+  background: var(--aj-panel) !important;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active {
+  background: var(--aj-violet) !important;
+  color: var(--aj-ink) !important;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active :is(span, svg.menu-icon) {
+  color: var(--aj-ink) !important;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item::before {
+  display: none !important;
+}
+
+body .echo-app .settings-workspace .settings-content {
+  background: var(--aj-bg) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Perfil */
+body .echo-app .settings-workspace .echo-profile-page.cracha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 28px;
+  width: 100%;
+  max-width: 1120px !important;
+  box-sizing: border-box;
+  padding: 24px 28px;
+  container-type: inline-size;
+}
+.cracha-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.cracha-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+body .echo-app .settings-workspace .cracha-title {
+  margin: 0;
+  color: var(--aj-text) !important;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.cracha-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.cracha-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cracha-field > span {
+  color: var(--aj-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+.cracha-field small {
+  margin-left: 6px;
+  font-weight: 500;
+}
+body .echo-app .settings-workspace .cracha-form :is(input:not([type='checkbox']), textarea) {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 1px solid var(--aj-line) !important;
+  border-radius: 14px;
+  background: var(--aj-panel) !important;
+  color: var(--aj-text) !important;
+  font: 500 14px Inter, system-ui, sans-serif;
+  box-shadow: none;
+}
+body .echo-app .settings-workspace .cracha-form textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+body .echo-app .settings-workspace .cracha-form :is(input, textarea):focus-visible {
+  outline: 2px solid var(--aj-violet);
+  outline-offset: 1px;
+}
+.cracha-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cracha-social svg {
+  flex: none;
+  position: static !important;
+  width: 18px;
+  height: 18px;
+}
+.cracha-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body .echo-app .settings-workspace .cracha-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--aj-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--aj-text);
+  font: 700 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+body .echo-app .settings-workspace .cracha-chip.active {
+  border-color: var(--aj-violet);
+  background: var(--aj-violet);
+  color: var(--aj-ink);
+}
+body .echo-app .settings-workspace .cracha-chip.locked {
+  color: var(--aj-soft);
+  border-style: dashed;
+}
+.cracha-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cracha-check input {
+  accent-color: #a78bfa;
+}
+.cracha-save {
+  position: sticky;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--aj-line);
+  border-radius: 18px;
+  background: var(--aj-panel);
+  font-size: 13px;
+  font-weight: 700;
+}
+.cracha-save > span {
+  margin-right: auto;
+}
+body .echo-app .settings-workspace :is(.cracha-discard, .cracha-save-btn) {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--aj-text);
+  font: 800 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+body .echo-app .settings-workspace .cracha-save-btn {
+  background: var(--aj-violet);
+  color: var(--aj-ink);
+}
+
+/* Crachá */
+.cracha-side {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cracha-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--aj-soft);
+  font-size: 13px;
+}
+.cracha-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--aj-line);
+  border-radius: 26px;
+  background: var(--aj-panel);
+}
+.cracha-cover {
+  height: 110px;
+  background-color: #2b3a5c;
+  background-size: cover;
+  background-position: center;
+}
+.cracha-card-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: -46px;
+  padding: 0 20px 20px;
+}
+.cracha-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  box-sizing: border-box;
+  border: 6px solid var(--aj-panel);
+  border-radius: 50%;
+  background: #a78bfa;
+  color: #1b1524;
+  font-size: 34px;
+  font-weight: 800;
+}
+.cracha-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.cracha-status-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--aj-panel);
+}
+.cracha-name {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.cracha-pronouns {
+  color: var(--aj-soft);
+  font-size: 13px;
+}
+.cracha-badge {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #a78bfa;
+  color: #1b1524;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cracha-activity,
+.cracha-bio {
+  margin: 8px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.cracha-bio {
+  color: var(--aj-soft);
+}
+.cracha-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cracha-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aj-soft);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Janela estreita: o crachá vai para cima do formulário */
+@container (max-width: 720px) {
+  .cracha-row { grid-template-columns: minmax(0, 1fr); }
+  .cracha-form { grid-column: 1 / -1; grid-row: 2; }
+  .cracha-side { grid-column: 1 / -1; grid-row: 1; position: static; max-width: 360px; }
+}
+
+/* Outras seções: mesmo fundo, cartões e roxo do perfil */
+body .echo-app .settings-workspace .settings-content {
+  --accent-color: var(--aj-violet);
+  --accent-fill: var(--aj-violet);
+  --accent-fill-top: var(--aj-violet);
+  --accent-text: var(--aj-violet);
+  --bg-secondary: var(--aj-panel);
+  --bg-tertiary: var(--aj-bg);
+  --border-color: var(--aj-line);
+}
+body.light-theme .echo-app .settings-workspace .settings-content {
+  --accent-text: #6d28d9;
+}
+body .echo-app .settings-workspace .settings-content :is(.echo-audio-card, .echo-audio-card.echo-audio-card, .echo-motion-card, .performance-mode-card, .echo-audio-hotkeys-card, .settings-content-card .settings-card) {
+  border: 1px solid var(--aj-line) !important;
+  border-radius: 22px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body .echo-app .settings-workspace .settings-content :is(h2, h3) {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+body .echo-app .settings-workspace .settings-content .mic-test-btn.mic-test-btn:not(.testing) {
+  border: 0 !important;
+  background: var(--aj-violet) !important;
+  color: var(--aj-ink) !important;
+  box-shadow: none !important;
+}
+body .echo-app .settings-workspace .settings-content .mic-test-btn:not(.testing) .mic-test-dot {
+  background: var(--aj-ink) !important;
+}
+
+/* Foto e capa: clique para trocar; o aviso aparece ao passar o mouse ou focar */
+body .echo-app .settings-workspace button.cracha-cover {
+  display: block;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+body .echo-app .settings-workspace button.cracha-avatar {
+  z-index: 3;
+  padding: 0;
+  cursor: pointer;
+}
+.cracha-card-body {
+  z-index: 2;
+  pointer-events: none;
+}
+.cracha-card-body > :is(.cracha-avatar, .cracha-links) {
+  pointer-events: auto;
+}
+.cracha-hover {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 19, 31, 0.66);
+  color: #fff6ef;
+  font: 800 13px Inter, system-ui, sans-serif;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.cracha-avatar .cracha-hover {
+  border-radius: 50%;
+  font-size: 11px;
+}
+:is(.cracha-cover, .cracha-avatar):is(:hover, :focus-visible) .cracha-hover {
+  opacity: 1;
+}
+.cracha-cover-sticker {
+  position: absolute;
+  top: 78px;
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  padding: 5px;
+  border-radius: 50%;
+  background: #fff6ef;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+/* Álbum de figurinhas */
+.cracha-album {
+  padding: 18px 20px;
+  border-radius: 28px;
+  background: #a78bfa;
+  color: #1b1524;
+}
+.cracha-album header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+body .echo-app .settings-workspace .cracha-album h3 {
+  margin: 0;
+  color: #1b1524 !important;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.cracha-album header > span {
+  font-size: 13px;
+  font-weight: 700;
+}
+body .echo-app .settings-workspace .cracha-album-hide {
+  margin-left: auto;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(27, 21, 36, 0.14);
+  color: #1b1524;
+  font: 800 12px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.cracha-album ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+body .echo-app .settings-workspace .cracha-sticker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #1b1524;
+  cursor: pointer;
+  transform: rotate(-5deg);
+  transition: transform 0.15s ease;
+}
+.cracha-album li:nth-child(even) .cracha-sticker.cracha-sticker {
+  transform: rotate(4deg);
+}
+body .echo-app .settings-workspace .cracha-album li .cracha-sticker:is(:hover, :focus-visible) {
+  transform: rotate(0) scale(1.06);
+}
+.cracha-sticker-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff6ef;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.cracha-sticker.locked .cracha-sticker-art {
+  border: 3px dashed rgba(27, 21, 36, 0.45);
+  background: transparent;
+  box-shadow: none;
+}
+.cracha-sticker.locked .badge-medal {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.cracha-sticker-lock {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 14px;
+  height: 14px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #1b1524;
+  color: #fff6ef;
+}
+.cracha-sticker.in-use .cracha-sticker-art {
+  box-shadow: 0 0 0 4px #1b1524, 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.cracha-sticker strong {
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+.cracha-sticker small {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.cracha-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+}
+.cracha-collection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--aj-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cracha-collection > div {
+  display: flex;
+  gap: 8px;
+}
+
+/* Bichos prontos */
+body .echo-app .settings-workspace .cracha-animals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+body .echo-app .settings-workspace .cracha-animals .echo-quick-avatar-btn {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+body .echo-app .settings-workspace .cracha-animals .echo-quick-avatar-btn:is(:hover, :focus-visible, .selected) {
+  border-color: #a78bfa;
+}
+body .echo-app .settings-workspace .cracha-animals img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}

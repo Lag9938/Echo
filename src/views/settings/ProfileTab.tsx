@@ -1,27 +1,24 @@
 import { useState, useRef, useEffect, memo } from 'react'
 import { supabase } from '../../lib/supabase'
+import { ANIMAL_AVATARS, animalAvatarFile } from '../../lib/animalAvatars'
 import { AvatarDecoration } from '../../components/AvatarDecoration'
 import { ProfileEffect } from '../../components/ProfileEffect'
 import { PhotoAdjustModal } from '../../components/modals/PhotoAdjustModal'
 import { gifUploadProblem, prepareImageUpload } from '../../lib/imageUpload'
 import { StatusGlyph } from '../../components/StatusGlyph'
+import { BadgeMedal, BADGE_COLORS } from '../../components/BadgeMedal'
+import { BatMascot } from '../../components/icons/EchoLogo'
 import {
   BadgeCrownIcon,
   BadgeFounderIcon,
   BadgeStreamerIcon,
   BadgeVeteranIcon,
   BadgeVipIcon,
-  CameraIcon,
-  FolderIcon,
   KickIcon,
   LockIcon,
-  PaletteIcon,
-  SaveIcon,
   SteamIcon,
   TwitchIcon,
-  YoutubeIcon,
-  SparklesIcon,
-  UserIcon
+  YoutubeIcon
 } from '../../components/icons'
 
 export interface ProfileTabProps {
@@ -73,7 +70,6 @@ export const ProfileTab = memo(function ProfileTab({
   // Nesta tela 'invisible' se chama 'offline'
   const appPresence: 'online' | 'idle' | 'dnd' | 'offline' = presenceStatus === 'invisible' ? 'offline' : presenceStatus
   // Profile settings state & Echo Player Identity
-  const [profileSubTab, setProfileSubTab] = useState<'identity' | 'appearance' | 'badges'>('identity')
   const [localDisplayName, setLocalDisplayName] = useState(currentDisplayName)
   const [localAvatarUrl, setLocalAvatarUrl] = useState(currentAvatarUrl)
   const [localCustomStatus, setLocalCustomStatus] = useState(customStatus)
@@ -81,7 +77,7 @@ export const ProfileTab = memo(function ProfileTab({
   const [localPronouns, setLocalPronouns] = useState(() => localStorage.getItem(`echo-pronouns-${userId}`) || 'ele/dele')
   const [localBannerPreset, setLocalBannerPreset] = useState(() => localStorage.getItem(`echo-banner-preset-${userId}`) || 'synthwave')
   const [localBannerCustom, setLocalBannerCustom] = useState(() => localStorage.getItem(`echo-banner-custom-${userId}`) || '')
-  const [localBadge, setLocalBadge] = useState(() => localStorage.getItem(`echo-badge-${userId}`) || 'owner')
+  const [localBadge, setLocalBadge] = useState(() => localStorage.getItem(`echo-badge-${userId}`) || (isServerOwner ? 'owner' : 'none'))
   const [localPresenceStatus, setLocalPresenceStatus] = useState<'online' | 'idle' | 'dnd' | 'offline'>(appPresence)
   const [localShowBadge, setLocalShowBadge] = useState<boolean>(() => localStorage.getItem(`echo-show-badge-${userId}`) !== 'false')
   
@@ -95,6 +91,7 @@ export const ProfileTab = memo(function ProfileTab({
   const [savingProfile, setSavingProfile] = useState(false)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const [uploadingBanner, setUploadingBanner] = useState(false)
+  const [pickedAnimal, setPickedAnimal] = useState('')
   const [devUnlockBadges, setDevUnlockBadges] = useState(false)
   const [profileSavedToast, setProfileSavedToast] = useState(false)
   const [photoAdjustConfig, setPhotoAdjustConfig] = useState<{ file: File; type: 'avatar' | 'banner' } | null>(null)
@@ -206,7 +203,7 @@ export const ProfileTab = memo(function ProfileTab({
     pronouns: localStorage.getItem(`echo-pronouns-${userId}`) || 'ele/dele',
     bannerPreset: localStorage.getItem(`echo-banner-preset-${userId}`) || 'synthwave',
     bannerCustom: localStorage.getItem(`echo-banner-custom-${userId}`) || '',
-    badge: localStorage.getItem(`echo-badge-${userId}`) || 'owner',
+    badge: localStorage.getItem(`echo-badge-${userId}`) || (isServerOwner ? 'owner' : 'none'),
     presenceStatus: appPresence,
     showBadge: localStorage.getItem(`echo-show-badge-${userId}`) !== 'false',
     cardFinish: (localStorage.getItem(`echo-card-finish-${userId}`) as any) || 'none',
@@ -352,15 +349,15 @@ export const ProfileTab = memo(function ProfileTab({
   }
 
 
-  // Public/free avatars gallery
-  const defaultAvatars = [
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo1',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo2',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo3',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo4',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo5',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Robot-Echo6'
-  ]
+  // Avatar pronto: o desenho vira um PNG e segue o mesmo caminho de uma foto enviada (salva na hora)
+  async function handleAnimalAvatar(id: string, src: string) {
+    try {
+      setPickedAnimal(id)
+      await handleAvatarUpload(await animalAvatarFile(id, src))
+    } catch (err: any) {
+      alert('Não foi possível trocar a foto: ' + (err?.message || 'erro desconhecido'))
+    }
+  }
 
   async function handleSaveProfile(e?: React.FormEvent) {
     if (e) e.preventDefault()
@@ -426,583 +423,271 @@ export const ProfileTab = memo(function ProfileTab({
     }
   }
 
+  // Texto curto de "como liberar" que cabe embaixo da figurinha
+  const shortRequirement: Record<string, string> = {
+    owner: 'Crie um espaço',
+    vip: 'Assine o Echo Pass',
+    early: 'Conta de 2026',
+    gamer: '7 dias de conta',
+    podcaster: 'Parceria ao vivo'
+  }
+  const stickers = badgesList.filter(b => b.id !== 'none').map(b => ({ ...b, short: shortRequirement[b.id] }))
+  const collection = stickers.filter(b => b.unlocked)
+  const badge = localShowBadge ? stickers.find(b => b.id === localBadge && b.unlocked) : undefined
+  const socials = [
+    { id: 'steam', label: 'Steam', value: localSocialSteam, set: setLocalSocialSteam, Icon: SteamIcon, hint: 'Steam (username ou url)', url: (v: string) => `https://steamcommunity.com/id/${v}` },
+    { id: 'twitch', label: 'Twitch', value: localSocialTwitch, set: setLocalSocialTwitch, Icon: TwitchIcon, hint: 'Twitch (username)', url: (v: string) => `https://twitch.tv/${v}` },
+    { id: 'youtube', label: 'YouTube', value: localSocialYoutube, set: setLocalSocialYoutube, Icon: YoutubeIcon, hint: 'YouTube (@canal ou url)', url: (v: string) => `https://youtube.com/@${v.replace('@', '')}` },
+    { id: 'kick', label: 'Kick', value: localSocialKick, set: setLocalSocialKick, Icon: KickIcon, hint: 'Kick (username)', url: (v: string) => `https://kick.com/${v}` }
+  ]
+
   return (
-          <div className="settings-container echo-profile-page" style={{ maxWidth: '960px' }}>
-            {/* Permanent hidden file inputs for Avatar and Banner */}
-            <input 
-              ref={avatarFileInputRef}
-              type="file" 
-              accept="image/*" 
-              style={{ display: 'none' }} 
-              onChange={(e) => { 
-                const f = e.target.files?.[0]
-                if (f) setPhotoAdjustConfig({ file: f, type: 'avatar' })
-                e.target.value = '' 
-              }} 
-            />
-            <input 
-              ref={bannerFileInputRef}
-              type="file" 
-              accept="image/*" 
-              style={{ display: 'none' }} 
-              onChange={(e) => { 
-                const f = e.target.files?.[0]
-                if (f) setPhotoAdjustConfig({ file: f, type: 'banner' })
-                e.target.value = '' 
-              }} 
-            />
+    <div className="settings-container echo-profile-page cracha">
+      {/* Permanent hidden file inputs for Avatar and Banner */}
+      <input
+        ref={avatarFileInputRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) setPhotoAdjustConfig({ file: f, type: 'avatar' })
+          e.target.value = ''
+        }}
+      />
+      <input
+        ref={bannerFileInputRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) setPhotoAdjustConfig({ file: f, type: 'banner' })
+          e.target.value = ''
+        }}
+      />
 
-            <div className="profile-studio-header">
-              <div>
-                <h2>
-                  <span>Meu Perfil</span>
-                </h2>
-                <p style={{ margin: '4px 0 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
-                  Personalize sua identidade, capa e presença no Echo com visualização em tempo real.
-                </p>
-              </div>
-
-              {profileSavedToast && (
-                <div className="profile-saved-toast">
-                  <span>✓</span> Perfil salvo com sucesso!
-                </div>
-              )}
+      <div className="cracha-form">
+        <div className="cracha-head">
+          <h2 className="cracha-title">Meu perfil</h2>
+          {profileSavedToast && (
+            <div className="profile-saved-toast">
+              <span>✓</span> Perfil salvo com sucesso!
             </div>
+          )}
+        </div>
 
-            {/* Top: Echo Identity Hero (Inspirado no prestígio de perfil da Steam com acabamento moderno do Echo) */}
-            <div className={`echo-hero-showcase finish-${localCardFinish}`} style={{ position: 'relative' }}>
-              <ProfileEffect effectId={profileEffect} />
-              {/* Panoramic Profile Banner */}
-              <div 
-                className={`echo-hero-banner ${!localBannerCustom ? `texture-${localBannerPreset}` : ''}`}
-                style={localBannerCustom ? { backgroundImage: `url(${localBannerCustom})` } : undefined}
-                onClick={() => bannerFileInputRef.current?.click()}
-                title="Clique para escolher uma imagem de capa do computador"
-              >
-                <div className="echo-hero-banner-overlay" />
-                <button 
-                  type="button" 
-                  className="echo-hero-banner-edit-btn"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    bannerFileInputRef.current?.click()
-                  }}
-                >
-                  <CameraIcon style={{ width: '14px', height: '14px' }} />
-                  <span>Alterar Capa</span>
-                </button>
-              </div>
-
-              {/* Profile Card Main Info Section */}
-              <div className="echo-hero-info-section">
-                <div className="echo-hero-avatar-wrap">
-                  <div 
-                    className={`echo-hero-avatar-squircle`}
-                    onClick={() => avatarFileInputRef.current?.click()}
-                    title="Clique para trocar foto de perfil"
-                    style={{ position: 'relative', borderRadius: '50%' }}
+        <section className="cracha-album" aria-label="Álbum de insígnias">
+          <header>
+            <h3>Álbum de insígnias</h3>
+            <span>{collection.length} de {stickers.length} coladas</span>
+            {badge && (
+              <button type="button" className="cracha-album-hide" onClick={() => setLocalShowBadge(false)}>
+                Não mostrar nenhuma
+              </button>
+            )}
+          </header>
+          <ul>
+            {stickers.map(b => {
+              const inUse = badge?.id === b.id
+              return (
+                <li key={b.id}>
+                  <button
+                    type="button"
+                    className={`cracha-sticker ${b.unlocked ? '' : 'locked'} ${inUse ? 'in-use' : ''}`}
+                    aria-pressed={inUse}
+                    title={b.unlocked ? b.desc : `Bloqueada. ${b.requirement}`}
+                    onClick={() => {
+                      if (!b.unlocked) {
+                        alert(`Insígnia Bloqueada!\n\nCritério: ${b.requirement}\n\nVocê pode habilitar o "Modo Demonstração" abaixo para testar todas as insígnias localmente.`)
+                        return
+                      }
+                      setLocalBadge(b.id)
+                      setLocalShowBadge(true)
+                    }}
                   >
-                    <div className="echo-hero-avatar-inner" style={{ borderRadius: '50%' }}>
-                      {localAvatarUrl ? (
-                        <img src={localAvatarUrl} alt="Avatar" style={{ borderRadius: '50%' }} />
-                      ) : (
-                        localDisplayName.slice(0, 1).toUpperCase()
-                      )}
-                    </div>
-                    {avatarDecoration && avatarDecoration !== 'none' && (
-                      <AvatarDecoration decorationId={avatarDecoration} />
-                    )}
-                    <div className="echo-hero-avatar-overlay" style={{ borderRadius: '50%' }}>
-                      <CameraIcon style={{ width: '22px', height: '22px' }} />
-                    </div>
-                    <span className={`echo-hero-status-dot status-${localPresenceStatus}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}>
-                      <StatusGlyph status={localPresenceStatus} size={15} withGlow />
+                    <span className="cracha-sticker-art">
+                      <BadgeMedal id={b.id} size={b.unlocked ? 72 : 58} />
+                      {!b.unlocked && <LockIcon className="cracha-sticker-lock" />}
                     </span>
-                  </div>
-                </div>
-
-                <div className="echo-hero-details">
-                  <div className="echo-hero-identity-row">
-                    <div className="echo-hero-name-block">
-                      <div className="echo-hero-display-name">
-                        <span>{localDisplayName || 'Jogador'}</span>
-                        {localPronouns && <span className="echo-hero-pronoun-tag">{localPronouns}</span>}
-                      </div>
-                      <div className="echo-hero-handle">
-                        @{localDisplayName.toLowerCase().replace(/\s+/g, '_') || 'echo_user'}
-                      </div>
-                    </div>
-
-                    {/* Community Badges (Prestige Showcase - Sem nível) */}
-                    <div className="echo-hero-prestige-block">
-                      {localShowBadge && localBadge !== 'none' && (
-                        <div className={`echo-prestige-badge badge-${localBadge}`}>
-                          {localBadge === 'owner' && <><BadgeCrownIcon style={{ width: '15px', height: '15px' }} /> <span>Líder de Espaço</span></>}
-                          {localBadge === 'vip' && <><BadgeVipIcon style={{ width: '15px', height: '15px' }} /> <span>Echo VIP</span></>}
-                          {localBadge === 'early' && <><BadgeFounderIcon style={{ width: '15px', height: '15px' }} /> <span>Fundador 2026</span></>}
-                          {localBadge === 'gamer' && <><BadgeVeteranIcon style={{ width: '15px', height: '15px' }} /> <span>Membro Veterano</span></>}
-                          {localBadge === 'podcaster' && <><BadgeStreamerIcon style={{ width: '15px', height: '15px' }} /> <span>Streamer Oficial</span></>}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Status / Activity Quote */}
-                  {localCustomStatus && (
-                    <div className="echo-hero-status-quote">
-                      <span className="echo-status-wave">〰️</span>
-                      <span className="echo-status-text">{localCustomStatus}</span>
-                    </div>
-                  )}
-
-                  {/* Bio Preview */}
-                  {localBio && (
-                    <p className="echo-hero-bio-snippet">
-                      {localBio}
-                    </p>
-                  )}
-
-                  {/* Connected Socials Showcase */}
-                  {(localSocialSteam || localSocialTwitch || localSocialYoutube || localSocialKick) && (
-                    <div className="echo-hero-socials-row">
-                      {localSocialSteam && (
-                        <a 
-                          href={localSocialSteam.startsWith('http') ? localSocialSteam : `https://steamcommunity.com/id/${localSocialSteam}`} 
-                          target="_blank" 
-                          rel="noreferrer" 
-                          className="echo-social-link-btn steam" 
-                          title={`Steam: ${localSocialSteam}`}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <SteamIcon style={{ width: '13px', height: '13px' }} />
-                          <span>Steam</span>
-                        </a>
-                      )}
-                      {localSocialTwitch && (
-                        <a 
-                          href={localSocialTwitch.startsWith('http') ? localSocialTwitch : `https://twitch.tv/${localSocialTwitch}`} 
-                          target="_blank" 
-                          rel="noreferrer" 
-                          className="echo-social-link-btn twitch" 
-                          title={`Twitch: ${localSocialTwitch}`}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <TwitchIcon style={{ width: '13px', height: '13px' }} />
-                          <span>Twitch</span>
-                        </a>
-                      )}
-                      {localSocialYoutube && (
-                        <a 
-                          href={localSocialYoutube.startsWith('http') ? localSocialYoutube : `https://youtube.com/@${localSocialYoutube.replace('@', '')}`} 
-                          target="_blank" 
-                          rel="noreferrer" 
-                          className="echo-social-link-btn youtube" 
-                          title={`YouTube: ${localSocialYoutube}`}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <YoutubeIcon style={{ width: '13px', height: '13px' }} />
-                          <span>YouTube</span>
-                        </a>
-                      )}
-                      {localSocialKick && (
-                        <a 
-                          href={localSocialKick.startsWith('http') ? localSocialKick : `https://kick.com/${localSocialKick}`} 
-                          target="_blank" 
-                          rel="noreferrer" 
-                          className="echo-social-link-btn kick" 
-                          title={`Kick: ${localSocialKick}`}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <KickIcon style={{ width: '13px', height: '13px' }} />
-                          <span>Kick</span>
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Modular Customization Controls (Ergonomia limpa do Discord) */}
-            <div className="echo-editor-card">
-              <div className="echo-editor-nav">
-                <button
-                  type="button"
-                  className={`echo-editor-tab-btn ${profileSubTab === 'identity' ? 'active' : ''}`}
-                  onClick={() => setProfileSubTab('identity')}
-                >
-                  <UserIcon style={{ width: '16px', height: '16px' }} />
-                  <span>Identidade & Presença</span>
-                </button>
-                <button
-                  type="button"
-                  className={`echo-editor-tab-btn ${profileSubTab === 'appearance' ? 'active' : ''}`}
-                  onClick={() => setProfileSubTab('appearance')}
-                >
-                  <PaletteIcon style={{ width: '16px', height: '16px' }} />
-                  <span>Estilo Visual (Avatar & Capa)</span>
-                </button>
-                <button
-                  type="button"
-                  className={`echo-editor-tab-btn ${profileSubTab === 'badges' ? 'active' : ''}`}
-                  onClick={() => setProfileSubTab('badges')}
-                >
-                  <SparklesIcon style={{ width: '16px', height: '16px' }} />
-                  <span>Insígnias da Comunidade</span>
-                </button>
-              </div>
-
-              {/* Tab 1: Identidade & Presença */}
-              {profileSubTab === 'identity' && (
-                <div className="echo-editor-tab-body">
-                  <div className="echo-form-row two-cols">
-                    <div className="echo-input-group">
-                      <label className="echo-input-label">NOME DE EXIBIÇÃO</label>
-                      <input 
-                        value={localDisplayName} 
-                        onChange={(e) => setLocalDisplayName(e.target.value)} 
-                        placeholder="Como você quer ser chamado"
-                        required 
-                        minLength={2}
-                        maxLength={40}
-                        className="echo-text-input"
-                      />
-                      <span className="echo-input-desc">Este é o nome visível em todas as conversas e canais.</span>
-                    </div>
-
-                    <div className="echo-input-group">
-                      <label className="echo-input-label">PRONOMES</label>
-                      <input 
-                        value={localPronouns} 
-                        onChange={(e) => setLocalPronouns(e.target.value)} 
-                        placeholder="ex: ele/dele, ela/dela"
-                        maxLength={20}
-                        className="echo-text-input"
-                      />
-                      <span className="echo-input-desc">Opcional. Exibido ao lado do seu nome.</span>
-                    </div>
-                  </div>
-
-                  <div className="echo-input-group">
-                    <label className="echo-input-label">STATUS DE PRESENÇA</label>
-                    <div className="echo-presence-picker">
-                      {[
-                        { id: 'online', label: 'Disponível', desc: 'Visível e pronto para conversar', color: '#10b981' },
-                        { id: 'idle', label: 'Ausente', desc: 'Inativo ou afastado do teclado', color: '#f59e0b' },
-                        { id: 'dnd', label: 'Não Perturbe', desc: 'Silencia notificações sonoras', color: '#ef4444' },
-                        { id: 'offline', label: 'Invisível', desc: 'Aparece desconectado para os outros', color: '#6b7280' }
-                      ].map(st => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          className={`echo-presence-option ${localPresenceStatus === st.id ? 'active' : ''}`}
-                          onClick={() => setLocalPresenceStatus(st.id as any)}
-                        >
-                          <span className="echo-presence-dot" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', boxShadow: 'none' }}>
-                            <StatusGlyph status={st.id === 'offline' ? 'invisible' : st.id} size={18} withGlow={localPresenceStatus === st.id} />
-                          </span>
-                          <div className="echo-presence-text">
-                            <strong>{st.label}</strong>
-                            <span>{st.desc}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="echo-input-group">
-                    <label className="echo-input-label">MENSAGEM DE ATIVIDADE (STATUS PERSONALIZADO)</label>
-                    <input 
-                      value={localCustomStatus} 
-                      onChange={(e) => setLocalCustomStatus(e.target.value)} 
-                      placeholder="Ex: Jogando ranked, ouvindo lofi, criando conteúdo..."
-                      maxLength={100}
-                      className="echo-text-input"
-                    />
-                    <span className="echo-input-desc">Uma frase curta exibida no balão [ 〰️ ] abaixo do seu nome no perfil. Deixe em branco se preferir não exibir nenhum status.</span>
-                  </div>
-
-                  <div className="echo-input-group">
-                    <div className="echo-label-with-counter">
-                      <label className="echo-input-label">SOBRE MIM (BIOGRAFIA)</label>
-                      <span className="echo-char-counter">{localBio.length}/200</span>
-                    </div>
-                    <textarea 
-                      value={localBio} 
-                      onChange={(e) => setLocalBio(e.target.value.slice(0, 200))} 
-                      placeholder="Conte um pouco sobre você, seus interesses, jogos ou estilo..."
-                      className="echo-textarea-input"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Tab 2: Estilo Visual (Avatar & Capa) */}
-              {profileSubTab === 'appearance' && (
-                <div className="echo-editor-tab-body">
-                  {/* Foto de Perfil */}
-                  <div className="echo-appearance-block">
-                    <label className="echo-input-label">FOTO DE PERFIL (AVATAR)</label>
-                    <div className="echo-avatar-uploader-row">
-                      <div 
-                        className="echo-avatar-uploader-thumb" 
-                        onClick={() => avatarFileInputRef.current?.click()}
-                        title="Clique para trocar imagem"
-                      >
-                        {localAvatarUrl ? (
-                          <img src={localAvatarUrl} alt="Avatar" />
-                        ) : (
-                          localDisplayName.slice(0, 1).toUpperCase()
-                        )}
-                        <div className="echo-avatar-thumb-overlay">
-                          <CameraIcon style={{ width: '18px', height: '18px' }} />
-                        </div>
-                      </div>
-
-                      <div className="echo-avatar-uploader-controls">
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <input 
-                            value={localAvatarUrl} 
-                            onChange={(e) => setLocalAvatarUrl(e.target.value)} 
-                            placeholder="Insira a URL de uma imagem (.png, .jpg, .gif)"
-                            className="echo-text-input"
-                            style={{ flex: 1 }}
-                          />
-                          <button 
-                            type="button" 
-                            className="echo-btn-secondary" 
-                            onClick={() => avatarFileInputRef.current?.click()}
-                            disabled={uploadingAvatar}
-                          >
-                            <CameraIcon style={{ width: '14px', height: '14px' }} />
-                            <span>{uploadingAvatar ? 'Enviando...' : 'Fazer Upload'}</span>
-                          </button>
-                        </div>
-
-                        <div>
-                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                            Ou selecione um avatar rápido:
-                          </span>
-                          <div className="echo-quick-avatars-row">
-                            {defaultAvatars.map((url, idx) => (
-                              <button 
-                                key={idx}
-                                type="button" 
-                                onClick={() => setLocalAvatarUrl(url)}
-                                className={`echo-quick-avatar-btn ${localAvatarUrl === url ? 'selected' : ''}`}
-                                title={`Avatar ${idx + 1}`}
-                              >
-                                <img src={url} alt={`Avatar ${idx + 1}`} />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-
-
-                  {/* Capa do Perfil (Banner) */}
-                  <div className="echo-appearance-block">
-                    <div className="echo-label-with-counter">
-                      <label className="echo-input-label">CAPA DO PERFIL (BANNER PANORÂMICO)</label>
-                      <span className="echo-input-desc">Escolha uma imagem do seu computador ou cole um link</span>
-                    </div>
-                    <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
-                      <input 
-                        value={localBannerCustom} 
-                        onChange={(e) => setLocalBannerCustom(e.target.value)} 
-                        placeholder="Ou cole a URL de um banner customizado (.png, .jpg, .gif)"
-                        className="echo-text-input"
-                        style={{ flex: 1 }}
-                      />
-                      <button 
-                        type="button" 
-                        className="echo-btn-secondary" 
-                        onClick={() => bannerFileInputRef.current?.click()}
-                        disabled={uploadingBanner}
-                      >
-                        <FolderIcon style={{ width: '14px', height: '14px' }} />
-                        <span>{uploadingBanner ? 'Carregando...' : 'Escolher do Computador'}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Vitrine de Redes Sociais Conectadas */}
-                  <div className="echo-appearance-block">
-                    <div className="echo-label-with-counter">
-                      <label className="echo-input-label">REDES SOCIAIS & PLATAFORMAS CONECTADAS</label>
-                      <span className="echo-input-desc">Links rápidos de exibição no seu cartão do perfil</span>
-                    </div>
-                    <div className="echo-socials-inputs-grid">
-                      <div className="echo-social-input-field">
-                        <SteamIcon className="echo-social-input-icon is-steam" />
-                        <input 
-                          value={localSocialSteam} 
-                          onChange={(e) => setLocalSocialSteam(e.target.value)} 
-                          placeholder="Steam (username ou url)"
-                          className="echo-text-input"
-                         
-                        />
-                      </div>
-                      <div className="echo-social-input-field">
-                        <TwitchIcon className="echo-social-input-icon is-twitch" />
-                        <input 
-                          value={localSocialTwitch} 
-                          onChange={(e) => setLocalSocialTwitch(e.target.value)} 
-                          placeholder="Twitch (username)"
-                          className="echo-text-input"
-                         
-                        />
-                      </div>
-                      <div className="echo-social-input-field">
-                        <YoutubeIcon className="echo-social-input-icon is-youtube" />
-                        <input 
-                          value={localSocialYoutube} 
-                          onChange={(e) => setLocalSocialYoutube(e.target.value)} 
-                          placeholder="YouTube (@canal ou url)"
-                          className="echo-text-input"
-                         
-                        />
-                      </div>
-                      <div className="echo-social-input-field">
-                        <KickIcon className="echo-social-input-icon is-kick" />
-                        <input 
-                          value={localSocialKick} 
-                          onChange={(e) => setLocalSocialKick(e.target.value)} 
-                          placeholder="Kick (username)"
-                          className="echo-text-input"
-                         
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Tab 3: Insígnias da Comunidade */}
-              {profileSubTab === 'badges' && (
-                <div className="echo-editor-tab-body">
-                  <div className="echo-toggle-card">
-                    <div className="echo-toggle-card-info">
-                      <strong>Exibir Insígnia em Destaque</strong>
-                      <span>Mostra sua insígnia de honra ao lado do seu nome no perfil e na lista de membros.</span>
-                    </div>
-                    <label className="echo-switch">
-                      <input 
-                        type="checkbox" 
-                        checked={localShowBadge} 
-                        onChange={(e) => setLocalShowBadge(e.target.checked)} 
-                      />
-                      <span className="echo-slider" />
-                    </label>
-                  </div>
-
-                  <div className="echo-input-group" style={{ opacity: localShowBadge ? 1 : 0.45, pointerEvents: localShowBadge ? 'auto' : 'none' }}>
-                    <label className="echo-input-label">ESCOLHA SUA INSÍGNIA DE DESTAQUE</label>
-                    <div className="echo-badges-selection-grid">
-                      {badgesList.map(b => (
-                        <div
-                          key={b.id}
-                          className={`echo-badge-choice-card ${localBadge === b.id ? 'active' : ''} ${!b.unlocked ? 'locked' : ''}`}
-                          onClick={() => {
-                            if (b.unlocked) {
-                              setLocalBadge(b.id)
-                            } else {
-                              alert(`Insígnia Bloqueada!\n\nCritério: ${b.requirement}\n\nVocê pode habilitar o "Modo Demonstração" abaixo para testar todas as insígnias localmente.`)
-                            }
-                          }}
-                        >
-                          <div className={`echo-badge-crest-box crest-${b.id}`}>
-                            {b.icon}
-                          </div>
-                          <div className="echo-badge-choice-meta">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-                              <strong>{b.label}</strong>
-                              {b.unlocked ? (
-                                <span className="echo-badge-status-pill unlocked">✓ Desbloqueado</span>
-                              ) : (
-                                <span className="echo-badge-status-pill locked">
-                                  <LockIcon style={{ width: '10px', height: '10px', display: 'inline', marginRight: '3px' }} />
-                                  Bloqueado
-                                </span>
-                              )}
-                            </div>
-                            <span>{b.desc}</span>
-                            {!b.unlocked && (
-                              <span style={{ fontSize: '11px', color: '#f87171', marginTop: '2px' }}>
-                                Requisito: {b.requirement}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Local testing toggle for unlocking all badges */}
-                    <div style={{ marginTop: '16px', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.08)', border: '1px dashed rgba(99, 102, 241, 0.3)', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <strong style={{ fontSize: '12.5px', color: 'var(--text-primary)', display: 'block' }}>🛠️ Modo Demonstração (Liberar Todas para Teste Local)</strong>
-                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Ative para desbloquear e testar qualquer insígnia sem restrição de requisitos.</span>
-                      </div>
-                      <label className="echo-switch">
-                        <input 
-                          type="checkbox" 
-                          checked={devUnlockBadges} 
-                          onChange={(e) => setDevUnlockBadges(e.target.checked)} 
-                        />
-                        <span className="echo-slider" />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Floating Save Bar (Slide up when changes are detected) */}
-            {hasChanges && (
-              <div className="profile-floating-save-bar">
-                <div className="floating-bar-info">
-                  <span className="floating-bar-alert-dot" />
-                  <span>Você tem alterações não salvas no seu perfil!</span>
-                </div>
-                <div className="floating-bar-actions">
-                  <button 
-                    type="button" 
-                    className="floating-discard-btn" 
-                    onClick={handleDiscardChanges}
-                    disabled={savingProfile}
-                  >
-                    Redefinir
+                    <strong>{b.label}</strong>
+                    <small>{inUse ? 'em uso ✓' : b.unlocked ? 'usar' : b.short}</small>
                   </button>
-                  <button 
-                    type="button" 
-                    className="floating-save-btn" 
-                    onClick={() => handleSaveProfile()}
-                    disabled={savingProfile}
-                  >
-                    <SaveIcon style={{ width: '16px', height: '16px' }} />
-                    <span>{savingProfile ? 'Salvando...' : 'Salvar Alterações'}</span>
-                  </button>
-                </div>
+                </li>
+              )
+            })}
+          </ul>
+          <label className="cracha-check">
+            <input type="checkbox" checked={devUnlockBadges} onChange={(e) => setDevUnlockBadges(e.target.checked)} />
+            Modo Demonstração (liberar todas para teste local)
+          </label>
+        </section>
+
+        <div className="cracha-row">
+          <label className="cracha-field">
+            <span>Nome de exibição</span>
+            <input value={localDisplayName} onChange={(e) => setLocalDisplayName(e.target.value)} placeholder="Como você quer ser chamado" required minLength={2} maxLength={40} />
+          </label>
+          <label className="cracha-field">
+            <span>Pronomes</span>
+            <input value={localPronouns} onChange={(e) => setLocalPronouns(e.target.value)} placeholder="ex: ele/dele, ela/dela" maxLength={20} />
+          </label>
+        </div>
+
+        <div className="cracha-field" role="group" aria-label="Status">
+          <span>Status</span>
+          <div className="cracha-chips">
+            {([
+              { id: 'online', label: 'Disponível', desc: 'Visível e pronto para conversar' },
+              { id: 'idle', label: 'Ausente', desc: 'Inativo ou afastado do teclado' },
+              { id: 'dnd', label: 'Não Perturbe', desc: 'Silencia notificações sonoras' },
+              { id: 'offline', label: 'Invisível', desc: 'Aparece desconectado para os outros' }
+            ] as const).map(st => (
+              <button key={st.id} type="button" className={`cracha-chip ${localPresenceStatus === st.id ? 'active' : ''}`} aria-pressed={localPresenceStatus === st.id} title={st.desc} onClick={() => setLocalPresenceStatus(st.id)}>
+                <StatusGlyph status={st.id === 'offline' ? 'invisible' : st.id} size={14} />
+                {st.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="cracha-field">
+          <span>Mensagem de atividade</span>
+          <input value={localCustomStatus} onChange={(e) => setLocalCustomStatus(e.target.value)} placeholder="Ex: Jogando ranked, ouvindo lofi, criando conteúdo..." maxLength={100} />
+        </label>
+
+        <label className="cracha-field">
+          <span>Sobre mim <small>{localBio.length}/200</small></span>
+          <textarea value={localBio} onChange={(e) => setLocalBio(e.target.value.slice(0, 200))} placeholder="Conte um pouco sobre você, seus interesses, jogos ou estilo..." />
+        </label>
+
+        <div className="cracha-field">
+          <span>Redes e plataformas</span>
+          <div className="cracha-row">
+            {socials.map(({ id, value, set, Icon, hint }) => (
+              <label key={id} className="cracha-social">
+                <Icon className={`echo-social-input-icon is-${id}`} />
+                <input value={value} onChange={(e) => set(e.target.value)} placeholder={hint} aria-label={hint} />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="cracha-field">
+          <span>Foto por link ou avatar pronto</span>
+          <input value={localAvatarUrl} onChange={(e) => setLocalAvatarUrl(e.target.value)} placeholder="Insira a URL de uma imagem (.png, .jpg, .gif)" aria-label="Endereço da foto" />
+          <div className="echo-quick-avatars-row cracha-animals">
+            {ANIMAL_AVATARS.map(animal => (
+              <button
+                key={animal.id}
+                type="button"
+                onClick={() => handleAnimalAvatar(animal.id, animal.src)}
+                disabled={uploadingAvatar}
+                className={`echo-quick-avatar-btn ${pickedAnimal === animal.id ? 'selected' : ''}`}
+                title={animal.label}
+              >
+                <img src={animal.src} alt={animal.label} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="cracha-field">
+          <span>Capa por link</span>
+          <input value={localBannerCustom} onChange={(e) => setLocalBannerCustom(e.target.value)} placeholder="Ou cole a URL de um banner customizado (.png, .jpg, .gif)" />
+        </label>
+
+        {/* Floating Save Bar (Slide up when changes are detected) */}
+        {hasChanges && (
+          <div className="cracha-save">
+            <span>Você tem alterações não salvas.</span>
+            <button type="button" className="cracha-discard" onClick={handleDiscardChanges} disabled={savingProfile}>Redefinir</button>
+            <button type="button" className="cracha-save-btn" onClick={() => handleSaveProfile()} disabled={savingProfile}>
+              {savingProfile ? 'Salvando...' : 'Salvar alterações'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <aside className="cracha-side" aria-label="Prévia do seu perfil">
+        <p className="cracha-hint">
+          <BatMascot size={28} awake face="#FF6B52" ear="#1B1524" />
+          Assim a galera te vê
+        </p>
+        <div className={`cracha-card finish-${localCardFinish}`}>
+          <ProfileEffect effectId={profileEffect} />
+          <button
+            type="button"
+            className={`cracha-cover ${!localBannerCustom ? `texture-${localBannerPreset}` : ''}`}
+            style={localBannerCustom ? { backgroundImage: `url(${localBannerCustom})` } : undefined}
+            onClick={() => bannerFileInputRef.current?.click()}
+            disabled={uploadingBanner}
+            aria-label="Trocar capa"
+          >
+            <span className="cracha-hover">{uploadingBanner ? 'Carregando...' : 'Trocar capa'}</span>
+          </button>
+          {badge && (
+            <span className="cracha-cover-sticker" aria-hidden="true">
+              <BadgeMedal id={badge.id} size={70} />
+            </span>
+          )}
+          <div className="cracha-card-body">
+            <button type="button" className="cracha-avatar" onClick={() => avatarFileInputRef.current?.click()} disabled={uploadingAvatar} aria-label="Trocar foto">
+              {localAvatarUrl ? <img src={localAvatarUrl} alt="Avatar" /> : localDisplayName.slice(0, 1).toUpperCase()}
+              {avatarDecoration && avatarDecoration !== 'none' && <AvatarDecoration decorationId={avatarDecoration} />}
+              <span className="cracha-status-dot">
+                <StatusGlyph status={localPresenceStatus} size={16} />
+              </span>
+              <span className="cracha-hover">{uploadingAvatar ? 'Enviando...' : 'Trocar foto'}</span>
+            </button>
+            <strong className="cracha-name">{localDisplayName || 'Jogador'}</strong>
+            {localPronouns && <span className="cracha-pronouns">{localPronouns}</span>}
+            {badge && (
+              <span className="cracha-badge" style={{ background: BADGE_COLORS[badge.id] }}>
+                <BadgeMedal id={badge.id} size={22} color="#FFF6EF" />
+                {badge.label}
+              </span>
+            )}
+            {localCustomStatus && <p className="cracha-activity">{localCustomStatus}</p>}
+            {localBio && <p className="cracha-bio">{localBio}</p>}
+            {socials.some(s => s.value) && (
+              <div className="cracha-links">
+                {socials.filter(s => s.value).map(({ id, label, value, Icon, url }) => (
+                  <a key={id} href={value.startsWith('http') ? value : url(value)} target="_blank" rel="noreferrer" title={`${label}: ${value}`}>
+                    <Icon style={{ width: 13, height: 13 }} />
+                    {label}
+                  </a>
+                ))}
               </div>
             )}
-
-            <PhotoAdjustModal
-              isOpen={Boolean(photoAdjustConfig)}
-              file={photoAdjustConfig?.file ?? null}
-              type={photoAdjustConfig?.type ?? 'avatar'}
-              onClose={() => setPhotoAdjustConfig(null)}
-              onConfirm={(processedFile) => {
-                if (photoAdjustConfig?.type === 'avatar') {
-                  handleAvatarUpload(processedFile)
-                } else if (photoAdjustConfig?.type === 'banner') {
-                  handleBannerUpload(processedFile)
-                }
-                setPhotoAdjustConfig(null)
-              }}
-            />
           </div>
+        </div>
+        {collection.length > 0 && (
+          <div className="cracha-collection">
+            <span>Sua coleção · só você vê</span>
+            <div>
+              {collection.map(b => (
+                <span key={b.id} title={b.label}><BadgeMedal id={b.id} size={34} /></span>
+              ))}
+            </div>
+          </div>
+        )}
+      </aside>
+
+      <PhotoAdjustModal
+        isOpen={Boolean(photoAdjustConfig)}
+        file={photoAdjustConfig?.file ?? null}
+        type={photoAdjustConfig?.type ?? 'avatar'}
+        onClose={() => setPhotoAdjustConfig(null)}
+        onConfirm={(processedFile) => {
+          if (photoAdjustConfig?.type === 'avatar') {
+            handleAvatarUpload(processedFile)
+          } else if (photoAdjustConfig?.type === 'banner') {
+            handleBannerUpload(processedFile)
+          }
+          setPhotoAdjustConfig(null)
+        }}
+      />
+    </div>
   )
 })

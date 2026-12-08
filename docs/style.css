@@ -1,6 +1,6 @@
 /* ==========================================================================
    ECHO — Estilos da Landing Page Oficial (Ultra-Otimizado & Silky Smooth)
-   Identidade: Clean Monolith & Echo Atom Edition (Windows Nativo)
+   Identidade: Clean Monolith Edition (Windows Nativo)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
@@ -108,34 +108,21 @@ header {
   user-select: none;
 }
 
-.brand-mark-atom {
-  position: relative;
+.brand-mark {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #2a2f42 0%, #151824 100%);
-  border: 1px solid rgba(0, 242, 254, 0.45);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 0 12px rgba(0, 242, 254, 0.25);
-  color: var(--accent-cyan);
   flex-shrink: 0;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
-.brand:hover .brand-mark-atom {
-  transform: rotate(30deg) scale(1.06);
-  border-color: rgba(0, 242, 254, 0.8);
+.brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.06);
 }
 
 .brand-name {
-  font-weight: 750;
+  font-weight: 800;
   font-size: 21px;
-  letter-spacing: -0.6px;
-  background: linear-gradient(135deg, #ffffff 45%, var(--accent-cyan) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.9px;
+  color: #fff;
 }
 
 .nav-links {

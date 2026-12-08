@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckIcon, DownloadIcon, EchoAtomLogo } from '../icons'
+import { CheckIcon, DownloadIcon, EchoLogo } from '../icons'
 
 export interface UpdateBannerProps {
   updateStatus: 'idle' | 'downloading' | 'ready' | string
@@ -67,7 +67,7 @@ export function UpdateBanner({ updateStatus, updateVersion, updateProgress, onRe
             <div className="update-applying-orbit" aria-hidden="true">
               <span className="update-applying-ring" />
               <span className="update-applying-ring is-outer" />
-              <EchoAtomLogo size={34} />
+              <EchoLogo size={44} />
             </div>
             <h3>Atualizando o Echo</h3>
             <p>Aplicando a versão {updateVersion} em segundo plano…</p>

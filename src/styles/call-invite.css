@@ -1,0 +1,169 @@
+/* ── Janela "Chama a galera": cabeçalho roxo com o morcego de fone, Online, Dormindo e o link ── */
+.call-invite {
+  --ci-bg: #17131f;
+  --ci-panel: #201a2a;
+  --ci-line: #342c42;
+  --ci-text: #fff6ef;
+  --ci-soft: #bdb4cb;
+  --ci-accent-text: #b9a2ff;
+  --ci-solid: #fff6ef;
+  --ci-on-solid: #1b1524;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-height: min(640px, calc(100vh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--ci-line);
+  border-radius: 24px;
+  background: var(--ci-bg);
+  color: var(--ci-text);
+  font-family: Inter, system-ui, sans-serif;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+body.light-theme .call-invite {
+  --ci-bg: #fff6ef;
+  --ci-panel: #ffffff;
+  --ci-line: #e8dcd3;
+  --ci-text: #1b1524;
+  --ci-soft: #6c6078;
+  --ci-accent-text: #5b3fc4;
+  --ci-solid: #1b1524;
+  --ci-on-solid: #fff6ef;
+}
+
+.call-invite-header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: 108px;
+  box-sizing: border-box;
+  padding: 20px 14px 0 20px;
+  overflow: hidden;
+  background: #a78bfa;
+  color: #1b1524;
+}
+.call-invite-titles { position: relative; z-index: 1; min-width: 0; max-width: calc(100% - 150px); }
+html body .call-invite .call-invite-titles h3 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: #1b1524 !important;
+}
+html body .call-invite .call-invite-titles p { margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: #1b1524 !important; }
+.call-invite-bat { position: absolute; right: 52px; bottom: 0; transform: rotate(7deg); pointer-events: none; }
+html body .call-invite button { font-family: Inter, system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+html body .call-invite button:disabled { opacity: 0.55; cursor: default; }
+html body .call-invite button:focus-visible { outline: 2px solid var(--ci-accent-text); outline-offset: 2px; }
+html body .call-invite .call-invite-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #1b1524;
+}
+html body .call-invite .call-invite-close:hover { background: rgba(27, 21, 36, 0.12); }
+
+.call-invite-body { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; padding: 16px 14px 8px 20px; }
+.call-invite-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 42px;
+  margin-right: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--ci-line);
+  border-radius: 14px;
+  color: var(--ci-soft);
+}
+.call-invite-search:focus-within { border-color: var(--ci-accent-text); }
+html body .call-invite .call-invite-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ci-text) !important;
+  font: 500 14px Inter, system-ui, sans-serif;
+}
+.call-invite-list { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+html body .call-invite .call-invite-list h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: 8px 0 4px;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  color: var(--ci-text) !important;
+}
+.call-invite-list h4 small { font: 500 13px Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--ci-soft); }
+.call-invite-friend { display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 46px; }
+.call-invite-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #1b1524;
+  font-size: 15px;
+  font-weight: 800;
+}
+.call-invite-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.call-invite-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.call-invite-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--ci-text); }
+.call-invite-who small { font-size: 12px; color: var(--ci-soft); }
+.call-invite-friend.is-asleep .call-invite-name { font-weight: 500; color: var(--ci-soft); }
+html body .call-invite .call-invite-act {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: #a78bfa;
+  color: #1b1524;
+  font-size: 13px;
+  font-weight: 700;
+}
+html body .call-invite .is-asleep .call-invite-act { border-color: var(--ci-line); background: transparent; color: var(--ci-text); }
+html body .call-invite .is-asleep .call-invite-act:hover:not(:disabled) { border-color: #a78bfa; }
+.call-invite-in,
+.call-invite-sent { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--ci-accent-text); }
+.call-invite-empty { display: flex; flex-direction: column; gap: 4px; margin: 20px 0; text-align: center; font-size: 13px; color: var(--ci-soft); }
+
+.call-invite-footer { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; padding: 14px 20px; border-top: 1px solid var(--ci-line); }
+.call-invite-footer p { width: 100%; margin: 0; font-size: 12px; color: var(--ci-soft); }
+html body .call-invite .call-invite-link,
+html body .call-invite .call-invite-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+html body .call-invite .call-invite-link { flex: 1; background: var(--ci-solid); color: var(--ci-on-solid); }
+html body .call-invite .call-invite-extra { background: var(--ci-panel); color: var(--ci-text); }

@@ -108,28 +108,6 @@ export function ArrowUpIcon({ className, style }: { className?: string; style?: 
   )
 }
 
-export function EchoAtomLogo({ className, style, size = 22 }: { className?: string; style?: React.CSSProperties; size?: number }) {
-  return (
-    <svg 
-      className={className} 
-      style={style}
-      width={size} 
-      height={size} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle cx="12" cy="12" r="1.9" fill="currentColor" />
-      <ellipse cx="12" cy="12" rx="9.3" ry="3.5" transform="rotate(30 12 12)" stroke="currentColor" strokeWidth="1.6" />
-      <ellipse cx="12" cy="12" rx="9.3" ry="3.5" transform="rotate(90 12 12)" stroke="currentColor" strokeWidth="1.6" />
-      <ellipse cx="12" cy="12" rx="9.3" ry="3.5" transform="rotate(150 12 12)" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="20.0" cy="7.4" r="1.3" fill="currentColor" />
-      <circle cx="12.0" cy="2.7" r="1.3" fill="currentColor" />
-      <circle cx="4.0" cy="7.4" r="1.3" fill="currentColor" />
-    </svg>
-  )
-}
-
 export function ChevronDownIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg className={className} style={style} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

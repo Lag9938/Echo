@@ -31,7 +31,7 @@ describe('buildPresencePayload', () => {
       profile_effect: '',
       name_effect: 'resonance_cyan',
       name_font: '',
-      badge: 'owner',
+      badge: 'none',
       banner_custom: '',
       banner_preset: 'synthwave',
       banner_url: '',
@@ -125,10 +125,17 @@ describe('buildPresencePayload', () => {
     expect(buildPresencePayload(base({ voiceChannelId: '' })).voice_channel_id).toBeNull()
   })
 
+  it('a coroa de dono só vai para quem é dono de um espaço', () => {
+    const owner = { [`echo-owns-space-${ME}`]: 'true' }
+    expect(buildPresencePayload(base({ storage: fakeStorage(owner) })).badge).toBe('owner')
+    expect(buildPresencePayload(base({ storage: fakeStorage({ [`echo-badge-${ME}`]: 'owner' }) })).badge).toBe('none')
+    expect(buildPresencePayload(base({ storage: fakeStorage({ ...owner, [`echo-badge-${ME}`]: 'owner' }) })).badge).toBe('owner')
+  })
+
   it('armazenamento indisponível não derruba: cai nos padrões', () => {
     const broken = { getItem: () => { throw new Error('bloqueado') } }
     const payload = buildPresencePayload(base({ storage: broken, avatarDecoration: 'crystal_wings' }))
     expect(payload.avatar_decoration).toBe('crystal_wings')
-    expect(payload.badge).toBe('owner')
+    expect(payload.badge).toBe('none')
   })
 })

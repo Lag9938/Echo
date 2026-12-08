@@ -769,6 +769,13 @@ export const TextChannelView = memo(function TextChannelView(props: TextChannelV
         />
 
         <MembersSidebar
+          sideCall={callSummary ? {
+            channelName: callSummary.channelName,
+            people: callSummary.people,
+            isInCall: activeVoiceChannelId === callSummary.channelId,
+            detail: callSummary.activityText,
+            onJoin: () => handleJoinFromStrip(callSummary.channelId)
+          } : null}
           isVisible={membersPeek.visible}
           isPeek={membersPeek.peek}
           onPeekEnter={membersPeek.panelProps.onMouseEnter}

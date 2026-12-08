@@ -1,3 +1,4 @@
+import { ownBadge } from '../../lib/profileBadge'
 import React from 'react'
 import { roleInk } from '../../lib/accentContrast'
 import { ProfileEffect } from '../ProfileEffect'
@@ -98,7 +99,7 @@ export function HoveredMemberPopover({
   const pronouns = hoveredMemberPopover.pronouns || (hoveredMemberPopover.user as any)?.pronouns || null
 
   const memberBadge = isCurrentUser
-    ? (localStorage.getItem(`echo-show-badge-${currentUserId}`) !== 'false' ? (localStorage.getItem(`echo-badge-${currentUserId}`) || (isCreator ? 'owner' : 'early')) : 'none')
+    ? ownBadge(currentUserId || '', localStorage, isCreator)
     : (hoveredMemberPopover.badge || (presenceData[targetUserId] as any)?.badge || localStorage.getItem(`echo-badge-${targetUserId}`) || (isCreator ? 'owner' : null))
 
   const status = hoveredMemberPopover.userPresenceStatus || 'offline'

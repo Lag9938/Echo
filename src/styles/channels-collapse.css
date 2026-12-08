@@ -366,3 +366,14 @@ body .channels-sidebar.channels-sidebar.is-peek.is-peek {
 .channels-collapse-btn:hover svg {
   transform: translateX(-2px);
 }
+
+/* A busca de canais só ocupa espaço quando está em uso (continua focável: não usa display: none) */
+body .channels-sidebar .channels-search-wrap:not(:focus-within):not(.has-query) {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+  opacity: 0;
+}

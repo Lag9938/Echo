@@ -53,7 +53,7 @@ describe('Tela de login', () => {
 
   it('cria conta com o nome informado e avisa para fazer login', async () => {
     const { container } = render(<Auth />)
-    fireEvent.click(screen.getByText('Ainda não tem conta? Criar agora'))
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
     type(container, 'input:not([type])', 'Ana')
     type(container, 'input[type=email]', 'ana@exemplo.test')
     type(container, 'input[type=password]', 'segredo-1')
@@ -71,7 +71,7 @@ describe('Tela de login', () => {
     const { container } = render(<Auth />)
     fireEvent.click(screen.getByText('Esqueci minha senha'))
 
-    expect(screen.getByText('Recuperar conta')).toBeTruthy()
+    expect(screen.getByText('Acontece.')).toBeTruthy()
     expect(container.querySelector('input[type=password]')).toBeNull()
 
     type(container, 'input[type=email]', '  ana@exemplo.test ')
@@ -81,7 +81,7 @@ describe('Tela de login', () => {
       redirectTo: 'https://lag9938.github.io/Echo/recuperar/'
     }))
     expect(await screen.findByText(/Se existir uma conta com esse e-mail/)).toBeTruthy()
-    expect(screen.getByText('Bem-vindo de volta')).toBeTruthy()
+    expect(screen.getByText('Chega mais.')).toBeTruthy()
     expect(auth.signInWithPassword).not.toHaveBeenCalled()
   })
 
@@ -93,7 +93,7 @@ describe('Tela de login', () => {
     submit(container)
 
     expect(await screen.findByText(/Muitas tentativas em pouco tempo/)).toBeTruthy()
-    expect(screen.getByText('Recuperar conta')).toBeTruthy()
+    expect(screen.getByText('Acontece.')).toBeTruthy()
   })
 
   it('falha de rede não derruba a tela: mostra aviso e libera o botão de novo', async () => {

@@ -11,8 +11,12 @@ import { useEffect } from 'react'
 export const KEYBOARD_CLICKABLE_SELECTOR = [
   '.friend-card-modern',
   '.dm-list-item',
+  '.conv-row',
+  '.sala-card',
+  '.sala-sleeper',
   '.stream-strip-card',
   '.participant-card',
+  '.roda-seat',
   '.echo-transmit-card',
   '.density-card',
   '.dm-media-card',

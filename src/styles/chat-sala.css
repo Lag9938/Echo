@@ -1,0 +1,285 @@
+/* ── Tela do servidor no estilo Sala: barra do servidor, conversa, caixa de mensagem e a coluna com a
+   call, Online e Dormindo. Os seletores repetidos servem para ganhar das regras antigas dos temas. ── */
+
+/* ── Cartão da call e títulos com morcego (a coluna direita também aparece na tela de voz) ── */
+.side-call {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin: 14px 14px 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 22px;
+  background: #ff6b52;
+  color: #1b1524;
+}
+.side-call-bat { position: absolute; right: -6px; top: 8px; transform: rotate(10deg); pointer-events: none; }
+.side-call-titles { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: calc(100% - 66px); font-size: 12px; font-weight: 700; }
+.side-call-titles > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-call-titles strong { font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
+.side-call-people { display: flex; gap: 6px; }
+.side-call-people > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid #1b1524;
+  border-radius: 50%;
+  background: #fff6ef;
+  font-size: 13px;
+  font-weight: 800;
+}
+.side-call-people img { width: 100%; height: 100%; object-fit: cover; }
+.side-call button { height: 42px; border: 0; border-radius: 12px; background: #1b1524; color: #fff6ef; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; }
+.side-call button:focus-visible { outline: 3px solid #1b1524; outline-offset: 2px; }
+
+body .members-sidebar .side-mood,
+body .members-sidebar .members-group-section.offline .members-group-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+body .members-sidebar .side-mood,
+body .members-sidebar .members-group-section.offline .members-group-title {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 18px !important;
+  letter-spacing: -0.03em !important;
+  text-transform: none !important;
+  color: var(--sala-text, var(--text-primary)) !important;
+}
+body .members-sidebar .side-mood { margin: 6px 6px 8px; }
+body .members-sidebar .side-mood small,
+body .members-sidebar .members-group-section.offline small { font: 500 13px Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--sala-soft, var(--text-muted)); }
+body .members-sidebar .members-group-section.offline .members-group-chevron { display: none; }
+
+/* Com o cartão na coluna, a pílula de cima só repetiria a call (em tela estreita a coluna some: a pílula volta) */
+@media (min-width: 761px) {
+  .chat-workspace-wrapper:has(.members-sidebar:not(.is-peek) .side-call) .call-pill { display: none; }
+}
+
+.typing-bat { vertical-align: middle; margin-right: 6px; }
+
+/* ── Daqui para baixo, só na tela do servidor (canais de texto e salas de voz) ── */
+html body .echo-app.is-chat .topbar {
+  background: var(--sala-bg) !important;
+  border-bottom: 1px solid var(--sala-line) !important;
+  box-shadow: none !important;
+}
+html body .echo-app.is-chat,
+html body .echo-app.is-chat .main-content { background: var(--sala-bg) !important; }
+
+/* Painéis encostados, separados só por uma linha */
+html body .echo-app.is-chat .channels-sidebar.channels-sidebar,
+html body .echo-app.is-chat .main-content.main-content,
+html body .echo-app.is-chat .members-sidebar.members-sidebar:not(.is-peek) {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html body .echo-app.is-chat .channels-sidebar.channels-sidebar { background: var(--sala-bg) !important; border-right: 1px solid var(--sala-line) !important; }
+html body .echo-app.is-chat .members-sidebar.members-sidebar:not(.is-peek) { background: var(--sala-bg) !important; border-left: 1px solid var(--sala-line) !important; }
+
+/* ── Barra do servidor ── */
+html body .echo-app.is-chat .server-header-card {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+html body .echo-app.is-chat .server-header-card:hover { background-color: var(--sala-panel) !important; }
+html body .echo-app.is-chat .server-title {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 19px !important;
+  letter-spacing: -0.03em !important;
+}
+html body .echo-app.is-chat .channels-sidebar .category-name {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--sala-soft) !important;
+}
+html body .echo-app.is-chat .channels-sidebar .channel-group-text .category-channels-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+html body .echo-app.is-chat .channels-sidebar .channels-tree .channel-item.channel-item.channel-item {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+html body .echo-app.is-chat .channels-sidebar .channels-tree .channel-item.channel-item.channel-item:hover,
+html body .echo-app.is-chat .channels-sidebar .channels-tree .channel-item.channel-item.channel-item.active {
+  background: var(--sala-panel) !important;
+}
+html body .echo-app.is-chat .channels-sidebar .channel-group-text .channel-item.active svg { color: var(--sala-coral) !important; }
+html body .echo-app.is-chat .channels-sidebar .voice-channel-node {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .echo-app.is-chat .channels-sidebar .voice-channel-node.has-users { background: var(--sala-panel) !important; }
+html body .echo-app.is-chat .channels-sidebar .channel-unread-dot { background: var(--sala-coral) !important; box-shadow: none !important; }
+html body .echo-app.is-chat .channels-sidebar .profile-footer-card.profile-footer-card.profile-footer-card {
+  background: var(--sala-panel) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+}
+
+/* ── Cabeçalho do canal ── */
+html body .echo-app.is-chat .main-content .content-header {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .echo-app.is-chat .content-header h1 {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 28px !important;
+  letter-spacing: -0.03em !important;
+}
+html body .echo-app.is-chat .content-header h1 .header-icon,
+html body .echo-app.is-chat .content-header h1 .header-icon svg { color: var(--sala-coral) !important; }
+html body .echo-app.is-chat .content-header .channel-topic-header-text { color: var(--sala-soft) !important; }
+
+/* ── Mensagens: todas à esquerda, sem balões ── */
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card {
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  padding: 3px 24px !important;
+  border-radius: 0 !important;
+}
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card:hover { background: color-mix(in srgb, var(--sala-panel) 55%, transparent) !important; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card:not(.msg-consecutive) { margin-top: 12px; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card .msg-body.msg-body {
+  flex: 1 1 auto !important;
+  align-items: flex-start !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--sala-text) !important;
+}
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card .msg-body.msg-body p { color: var(--sala-text) !important; font-size: 15px; line-height: 1.55; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card .msg-meta time { color: var(--sala-soft) !important; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card .msg-avatar { width: 42px !important; height: 42px !important; margin-top: 2px; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card .msg-consecutive-gutter { width: 42px !important; justify-content: center !important; }
+html body.theme-aurora.theme-aurora.theme-aurora .echo-app.is-chat .msg-card.msg-card.msg-card.mention-highlight { background: color-mix(in srgb, var(--sala-coral) 12%, transparent) !important; }
+html body .echo-app.is-chat .reaction-pill {
+  background: var(--sala-panel) !important;
+  border: 1px solid var(--sala-line) !important;
+  border-radius: 20px !important;
+}
+html body .echo-app.is-chat .reaction-pill.reacted { border-color: var(--sala-coral) !important; }
+html body .echo-app.is-chat .chat-date-line { background: var(--sala-line) !important; }
+html body .echo-app.is-chat .chat-date-pill { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--sala-soft) !important; }
+
+/* ── Caixa de mensagem ── */
+html body .echo-app.is-chat .composer.composer.composer {
+  background: var(--sala-panel) !important;
+  border: 1px solid var(--sala-line) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html body .echo-app.is-chat .composer.composer.composer:focus-within { border-color: var(--sala-coral) !important; }
+html body .echo-app.is-chat .composer.composer.composer > input:not([type="file"]) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--sala-text) !important;
+  font-size: 15px;
+}
+html body .echo-app.is-chat .composer.composer.composer .composer-action-btn { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--sala-soft) !important; }
+html body .echo-app.is-chat .composer.composer.composer .composer-action-btn:hover { background: var(--sala-line) !important; color: var(--sala-text) !important; }
+html body .echo-app.is-chat .composer.composer.composer .send-btn {
+  background: var(--sala-coral) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: var(--sala-ink) !important;
+}
+html body .echo-app.is-chat .composer.composer.composer .send-btn:disabled { opacity: 0.55; }
+
+/* ── Coluna direita ── */
+html body .echo-app.is-chat .members-sidebar .members-sidebar-top { background: transparent !important; border: 0 !important; }
+html body .echo-app.is-chat .members-sidebar .member-card.calm:hover { background: var(--sala-panel) !important; }
+
+/* O nome do servidor ganha o espaço do ícone (que já aparece na barra de cima) */
+html body .echo-app.is-chat .server-header-card .server-avatar-squircle { display: none !important; }
+html body .echo-app.is-chat .server-header-card .server-header-info > div { justify-content: flex-start !important; min-width: 0; }
+html body .echo-app.is-chat .server-header-card .server-title { flex: 0 1 auto; min-width: 0; text-align: left; }
+html body .echo-app.is-chat .server-header-card .server-header-info { align-items: flex-start; text-align: left; }
+html body .echo-app.is-chat .channels-sidebar .voice-channel-node.has-users .voice-item svg { color: var(--sala-coral) !important; }
+
+/* Nome de sala comprido quebra em duas linhas no cartão da call */
+.side-call-titles strong { white-space: normal !important; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+html body .echo-app.is-chat .server-header-card .server-header-info > div { max-width: 100%; width: 100%; }
+html body .echo-app.is-chat .server-header-card .server-title { font-size: 17px !important; }
+html body.theme-aurora.theme-aurora .echo-app.is-chat .server-header-card.server-header-card:not(.has-banner) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* ── Pílula da call no topo do chat (quando a coluna com o cartão está fechada) ── */
+.call-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  margin: 10px auto 4px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--sala-coral, #ff6b52);
+  border-radius: 30px;
+  background: var(--sala-panel, var(--bg-secondary));
+  color: var(--sala-text, var(--text-primary));
+}
+.call-pill svg { flex-shrink: 0; }
+.call-pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+html body .call-pill button {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 16px;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: #ff6b52 !important;
+  color: #1b1524 !important;
+  box-shadow: none !important;
+  font: 700 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+html body .call-pill button:focus-visible { outline: 2px solid var(--sala-text, #ff6b52); outline-offset: 2px; }
+
+/* Morcego nos títulos da lista, como o Online e o Dormindo da coluna da direita */
+body .channels-sidebar .channel-category-header svg.title-bat.title-bat { width: 24px !important; height: 23px !important; flex-shrink: 0; opacity: 1 !important; }
+html body .echo-app.is-chat .channels-sidebar .channel-category-header { display: flex; align-items: center; gap: 8px; }
+html body .echo-app.is-chat .channels-sidebar .channel-category-header .category-name {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.03em !important;
+  color: var(--sala-text) !important;
+}

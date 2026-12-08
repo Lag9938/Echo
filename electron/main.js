@@ -37,7 +37,9 @@ const rootDir = path.resolve(__dirname, '..')
 if (process.platform === 'win32') {
   // Precisa ser igual ao appId do electron-builder (package.json): é o que liga as notificações do Windows
   // ao atalho instalado. Com IDs diferentes o Windows pode não exibir os avisos ou agrupá-los à parte.
-  app.setAppUserModelId('com.echo.app')
+  // No desenvolvimento o ID é outro: com o mesmo, a barra de tarefas usa o ícone do atalho do Echo instalado
+  // no computador, e não o de assets/.
+  app.setAppUserModelId(app.isPackaged ? 'com.echo.app' : 'com.echo.app.dev')
 }
 
 if (smokeFile) {

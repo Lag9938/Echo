@@ -1,0 +1,371 @@
+/* ── Sala: a tela inicial ─────────────────────────────────────────
+   Cores próprias (noite arroxeada no escuro, papel no claro) e o coral da marca. */
+@import '@fontsource/bricolage-grotesque/800.css';
+
+.echo-app .friends-workspace.sala,
+.echo-app.is-home,
+.echo-app.is-chat {
+  --sala-bg: #17131f;
+  --sala-panel: #201a2a;
+  --sala-line: #342c42;
+  --sala-text: #fff6ef;
+  --sala-soft: #bdb4cb;
+  --sala-solid: #fff6ef;
+  --sala-on-solid: #1b1524;
+  --sala-coral: #ff6b52;
+  --sala-ink: #1b1524;
+}
+body.light-theme .echo-app .friends-workspace.sala,
+body.light-theme .echo-app.is-home,
+body.light-theme .echo-app.is-chat {
+  --sala-bg: #fff6ef;
+  --sala-panel: #f5e6da;
+  --sala-line: #e8d6c9;
+  --sala-text: #1b1524;
+  --sala-soft: #5f5368;
+  --sala-solid: #1b1524;
+  --sala-on-solid: #fff6ef;
+}
+
+.brand-name,
+.sala-hello h1,
+.sala-title,
+.sala-empty h2,
+.sala-call-titles strong,
+.conv-home {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+
+body .echo-app.is-home .topbar {
+  background: var(--sala-bg) !important;
+  border-bottom: 1px solid var(--sala-line) !important;
+  box-shadow: none !important;
+}
+body .echo-app .friends-workspace.sala { background: var(--sala-bg) !important; }
+body .echo-app .friends-workspace.sala .friends-sidebar {
+  background: var(--sala-bg) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--sala-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--sala-text);
+}
+body .echo-app .friends-workspace.sala .friends-content.sala-home {
+  background: var(--sala-bg) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--sala-text);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Barra "Conversas" ── */
+.sala .conv-head { display: flex; align-items: center; gap: 2px; padding: 14px 12px 8px 14px; }
+.sala .conv-home {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--sala-text);
+  font-size: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+.sala .conv-badge,
+.sala-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--sala-coral);
+  color: var(--sala-ink);
+  font: 800 11px Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+  flex-shrink: 0;
+}
+.sala .conv-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sala-soft);
+  cursor: pointer;
+}
+.sala .conv-tool:hover { background: var(--sala-panel); color: var(--sala-text); }
+/* o botão de recolher só aparece quando o mouse está na barra */
+.sala .conv-collapse { opacity: 0; }
+.sala .friends-sidebar:hover .conv-collapse,
+.sala .conv-collapse:focus-visible { opacity: 1; }
+.sala .conv-search {
+  margin: 0 14px 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sala-line);
+  border-radius: 10px;
+  background: var(--sala-panel);
+  color: var(--sala-text);
+  font: inherit;
+  font-size: 13px;
+}
+.sala .conv-label { padding: 10px 10px 4px; font-size: 12px; font-weight: 700; color: var(--sala-soft); }
+.sala .conv-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--sala-text);
+}
+.sala .conv-row:hover,
+.sala .conv-row.active { background: var(--sala-panel); }
+.sala .conv-row .dm-item-avatar-wrapper { width: 32px; height: 32px; flex-shrink: 0; position: relative; }
+.sala .conv-row .dm-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sala .conv-row .dm-item-name { font-size: 14px; font-weight: 700; color: var(--sala-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sala .conv-row.is-asleep .dm-item-name { font-weight: 500; color: var(--sala-soft); }
+/* Fotos com as cores originais: sem transparência e sem o degradê do tema por trás. O mesmo recuo em todas as linhas */
+body .echo-app .friends-workspace.sala .conv-row .friend-avatar:has(img) { background: transparent !important; box-shadow: none !important; }
+body .echo-app .friends-workspace.sala .dm-item-avatar-wrapper { margin-right: 4px; }
+.sala .conv-row .dm-unread-badge { background: var(--sala-coral); color: var(--sala-ink); }
+
+/* ── Conteúdo ── */
+.sala-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.sala-scroll > * { flex-shrink: 0; }
+.sala-header { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+.sala-hello { flex: 1; min-width: 240px; }
+.sala-hello h1 { margin: 0; font-size: 44px; line-height: 1.08; color: var(--sala-text); }
+.sala-hello p { margin: 6px 0 0; font-size: 15px; color: var(--sala-soft); }
+.sala-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sala-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sala-panel);
+  color: var(--sala-text);
+  font: 700 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.sala-btn.primary { background: var(--sala-solid); color: var(--sala-on-solid); }
+.sala-btn.square { width: 44px; padding: 0; }
+.sala-btn:hover { filter: brightness(1.08); }
+
+.sala-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 22px;
+  color: var(--sala-text);
+}
+.sala-title-asleep { color: var(--sala-soft); }
+.sala-title small { font: 500 14px Inter, system-ui, sans-serif; letter-spacing: 0; }
+
+/* ── Chamada ── */
+.sala-call {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 28px;
+  background: var(--sala-coral);
+  color: var(--sala-ink);
+}
+.sala-call-bat { position: absolute; right: 56px; top: 14px; transform: rotate(8deg); pointer-events: none; }
+.sala-call-titles { position: relative; display: flex; flex-direction: column; align-items: flex-start; font-weight: 600; font-size: 14px; max-width: calc(100% - 250px); }
+.sala-call-titles strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 44px; line-height: 1.15; }
+.sala-call-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sala-call-people { display: flex; gap: 8px; margin-right: 12px; }
+.sala-call-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid var(--sala-ink);
+  border-radius: 50%;
+  background: #fff6ef;
+  font-weight: 800;
+}
+.sala-call-avatar.is-speaking { border-color: #fff; }
+.sala-call-avatar img,
+.sala-call-avatar canvas { width: 100%; height: 100%; object-fit: cover; }
+.sala-call-return,
+.sala-call-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.sala-call-return { padding: 0 18px; background: var(--sala-ink); color: #fff6ef; font: 700 14px Inter, system-ui, sans-serif; }
+.sala-call-btn { width: 44px; background: #ffd9d2; color: var(--sala-ink); }
+.sala-call-btn.is-off { background: var(--sala-ink); color: #ff9d8c; }
+.sala-call-btn.is-leave { background: #8f1d2c; color: #fff; }
+.sala-call button:focus-visible { outline: 3px solid var(--sala-ink); outline-offset: 2px; }
+
+/* ── Cartões de quem está acordado ── */
+.sala-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.sala-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--sala-panel);
+  cursor: pointer;
+}
+.sala-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--sala-line);
+  color: var(--sala-text);
+  font-weight: 800;
+}
+.sala-avatar:has(> img) { background: transparent; }
+.sala-avatar > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.sala-card .sala-avatar { width: 64px; height: 64px; font-size: 26px; }
+.sala-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sala-card-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; color: var(--sala-text); }
+.sala-card-line { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--sala-soft); }
+.sala-game {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.sala-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sala-card-actions { display: flex; gap: 10px; }
+.sala-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sala-line);
+  color: var(--sala-text);
+  cursor: pointer;
+}
+.sala-icon-btn.call { background: var(--sala-coral); color: var(--sala-ink); }
+.sala-icon-btn:hover { filter: brightness(1.1); }
+
+.sala-more {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--sala-line);
+  border-radius: 10px;
+  background: var(--sala-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+.sala-more button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sala-soft);
+  cursor: pointer;
+}
+.sala-more button:hover { background: var(--sala-panel); color: var(--sala-text); }
+.sala-card:hover .sala-more,
+.sala-card:focus-within .sala-more,
+.sala-sleeper:hover .sala-more,
+.sala-sleeper:focus-within .sala-more { opacity: 1; pointer-events: auto; }
+
+/* ── Dormindo ── */
+.sala-sleepers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.sala-sleeper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--sala-line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.sala-sleeper:hover { background: var(--sala-panel); }
+.sala-sleeper .sala-avatar { width: 32px; height: 32px; font-size: 13px; }
+.sala-sleeper-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sala-soft); font-size: 14px; }
+
+.sala-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 16px; text-align: center; color: var(--sala-soft); }
+.sala-empty h2 { margin: 6px 0 0; font-size: 26px; color: var(--sala-text); }
+.sala-empty p { margin: 0 0 8px; }
+
+@media (max-width: 760px) {
+  .sala-scroll { padding: 20px 16px 24px; }
+  .sala-hello h1 { font-size: 32px; }
+  .sala-call { padding: 20px; }
+  .sala-call-bat { display: none; }
+  .sala-call-titles { max-width: 100%; }
+  .sala-card { flex-wrap: wrap; }
+}
+
+/* Cartão do próprio perfil, no pé da barra */
+body .echo-app .friends-workspace.sala .sidebar-profile-footer { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body .echo-app .friends-workspace.sala .sidebar-profile-footer .profile-footer-card {
+  background: var(--sala-panel) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}

@@ -90,6 +90,14 @@
 @import './styles/name-fonts.css';
 @import './styles/aurora-calm.css';
 
+/* Tela inicial (Sala): depois dos temas, para valer sobre eles */
+@import './styles/sala.css';
+@import './styles/chat-sala.css';
+@import './styles/call-invite.css';
+@import './styles/voice-roda.css';
+@import './styles/dm-faixa.css';
+@import './styles/ajustes.css';
+
 /* 8. Acessibilidade: foco visível, movimento reduzido e contraste (por último, vale sobre tudo) */
 @import './styles/accessibility.css';
 @import './styles/lite-mode.css';

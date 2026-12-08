@@ -1,3 +1,4 @@
+import { ownBadge } from '../../lib/profileBadge'
 import React from 'react'
 import { roleInk } from '../../lib/accentContrast'
 import type { User } from '@supabase/supabase-js'
@@ -11,18 +12,9 @@ import { useNameFontStore } from '../../stores/useNameFontStore'
 import { CommunityBadge } from '../CommunityBadge'
 import { useSpacesStore } from '../../stores/useSpacesStore'
 import { getHoistedRole, sortRoles } from '../../lib/permissions'
-
-const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)',   // Cyan / Blue
-  'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)',   // Violet / Pink
-  'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',   // Emerald / Teal
-  'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)',   // Amber / Red
-  'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',   // Blue / Purple
-  'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',   // Pink / Rose
-  'linear-gradient(135deg, #14b8a6 0%, #3b82f6 100%)',   // Teal / Blue
-  'linear-gradient(135deg, #f97316 0%, #eab308 100%)',   // Orange / Yellow
-  'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',   // Indigo / Violet
-]
+import { SideCallCard, type SideCall } from './SideCallCard'
+import { BatMascot } from '../icons/EchoLogo'
+import { avatarColor } from '../../views/friends/avatarColor'
 
 /** Offline: quantos nomes aparecem antes do "Mostrar mais" (com até 2 a mais, mostra todos de uma vez) */
 export const OFFLINE_PREVIEW_COUNT = 6
@@ -37,16 +29,6 @@ export function visibleOfflineMembers<T>(list: T[], expanded: boolean, searching
 export function shortGameDuration(startedAt?: number | null): string {
   if (!startedAt) return ''
   return formatGameDuration(startedAt).replace('há ', '').replace(/(\d+)m$/, '$1 min')
-}
-
-function getMemberAvatarBackground(userId: string, name: string): string {
-  const str = userId || name || 'echo'
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const index = Math.abs(hash) % AVATAR_GRADIENTS.length
-  return AVATAR_GRADIENTS[index]
 }
 
 export interface MembersSidebarProps {
@@ -73,6 +55,8 @@ export interface MembersSidebarProps {
   hoverTimeoutRef: React.MutableRefObject<any>
   /** Aberta só porque o mouse está no botão de membros (espiada): flutua sobre o chat e não empurra nada */
   isPeek?: boolean
+  /** Chamada em andamento neste espaço: vira o cartão coral no topo da coluna */
+  sideCall?: SideCall | null
   onPeekEnter?: () => void
   onPeekLeave?: () => void
 }
@@ -99,6 +83,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
   setHoveredMemberPopover,
   hoverTimeoutRef,
   isPeek = false,
+  sideCall = null,
   onPeekEnter,
   onPeekLeave
 }: Omit<MembersSidebarProps, 'isVisible' | 'spaceMembers' | 'spaceChannels' | 'spaceVoiceUsers'> & {
@@ -275,7 +260,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
     const memberPronouns = (member.user as any)?.pronouns || (presenceData[member.user.id] as any)?.pronouns || null
 
     const memberBadge = isMe
-      ? (localStorage.getItem(`echo-show-badge-${user.id}`) !== 'false' ? (localStorage.getItem(`echo-badge-${user.id}`) || (isCreator ? 'owner' : 'early')) : 'none')
+      ? ownBadge(user.id, localStorage, isCreator)
       : (presenceData[member.user.id]?.badge || localStorage.getItem(`echo-badge-${member.user.id}`) || (isCreator ? 'owner' : null))
 
     return (
@@ -344,7 +329,8 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
           <div
             className="member-avatar"
             style={{
-              background: member.user.avatar_url ? undefined : getMemberAvatarBackground(member.user.id, member.user.display_name)
+              background: member.user.avatar_url ? undefined : avatarColor(member.user.display_name),
+              color: member.user.avatar_url ? undefined : '#1b1524'
             }}
           >
             {member.user.avatar_url ? (
@@ -503,12 +489,16 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
 
   const totalFiltered = filteredCreator.length + filteredBuckets.reduce((acc, b) => acc + b.members.length, 0) + filteredUnassigned.length + filteredOffline.length
 
+  const hasOnlineGroups = filteredCreator.length > 0 || filteredBuckets.length > 0
+
   return (
     <aside
       className={`members-sidebar${isPeek ? ' is-peek' : ''}`}
       onMouseEnter={onPeekEnter}
       onMouseLeave={onPeekLeave}
     >
+      {sideCall && <SideCallCard call={sideCall} />}
+
       {/* Sleek Top Header with Count, Search & Invite */}
       <div className="members-sidebar-top">
         <div className="members-sidebar-top-header">
@@ -581,6 +571,14 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
           </div>
         )}
 
+        {totalFiltered - filteredOffline.length > 0 && (
+          <h2 className="side-mood">
+            <BatMascot size={28} awake face="#FF6B52" ear="#1B1524" eye="#FFF6EF" />
+            <span>Online</span>
+            <small>{totalFiltered - filteredOffline.length}</small>
+          </h2>
+        )}
+
         {/* 1. Creator / Owner Group */}
         {filteredCreator.length > 0 && (
           <div className="members-group-section">
@@ -631,17 +629,18 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
         {/* 3. Online Members without special role */}
         {filteredUnassigned.length > 0 && (
           <div className="members-group-section">
-            <div
-              className="members-group-header calm"
-              onClick={() => toggleSection('online')}
-            >
-              <div className="members-group-header-left">
-                <ChevronDownIcon className={`members-group-chevron ${collapsedSections['online'] && !cleanQuery ? 'collapsed' : ''}`} />
-                <span className="members-group-dot" style={{ background: '#22c55e' }} aria-hidden="true" />
-                <span className="members-group-title">Disponível — {filteredUnassigned.length}</span>
+            {hasOnlineGroups && (
+              <div
+                className="members-group-header calm"
+                onClick={() => toggleSection('online')}
+              >
+                <div className="members-group-header-left">
+                  <ChevronDownIcon className={`members-group-chevron ${collapsedSections['online'] && !cleanQuery ? 'collapsed' : ''}`} />
+                  <span className="members-group-title">Disponível — {filteredUnassigned.length}</span>
+                </div>
               </div>
-            </div>
-            {(!collapsedSections['online'] || cleanQuery) && (
+            )}
+            {(!hasOnlineGroups || !collapsedSections['online'] || cleanQuery) && (
               <div className="members-list">
                 {filteredUnassigned.map(m => renderCard(m))}
               </div>
@@ -658,7 +657,9 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
             >
               <div className="members-group-header-left">
                 <ChevronDownIcon className={`members-group-chevron ${collapsedSections['offline'] && !cleanQuery ? 'collapsed' : ''}`} />
-                <span className="members-group-title">Offline — {filteredOffline.length}</span>
+                <BatMascot size={28} sleeping face="#6E6282" ear="#3D3350" />
+                <span className="members-group-title">Dormindo</span>
+                <small>{filteredOffline.length}</small>
               </div>
             </div>
             {(!collapsedSections['offline'] || cleanQuery) && (() => {

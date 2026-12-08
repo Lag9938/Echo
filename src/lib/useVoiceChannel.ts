@@ -35,6 +35,7 @@ import { useMusicBotStore } from '../stores/useMusicBotStore'
 import { useCallStatsStore } from '../stores/useCallStatsStore'
 import { summarizeRtcStats, type InboundCounters } from './rtcStats'
 import { summarizeScreenShareStats, type ScreenShareCounters } from './screenShareStats'
+import { availableOutgoingBitrate, createResolutionRecovery, resetResolutionAdaptation } from './screenShareRecovery'
 import { useScreenShareStatsStore } from '../stores/useScreenShareStatsStore'
 import { useStreamSettingsStore } from '../stores/useStreamSettingsStore'
 import { screenPlayoutDelays, setTrackPlayoutDelay } from './playoutDelay'
@@ -472,6 +473,9 @@ export function useVoiceChannel(options?: {
     let cancelled = false
     let previous: InboundCounters | null = null
     let previousShare: ScreenShareCounters | null = null
+    // Resolução presa em baixa depois de um aperto (veja lib/screenShareRecovery.ts)
+    let recovery = createResolutionRecovery()
+    let recoveryTrackId = ''
 
     const measure = async () => {
       const manager = (roomRef.current as any)?.engine?.pcManager
@@ -501,6 +505,24 @@ export function useVoiceChannel(options?: {
         useScreenShareStatsStore.getState().setStats(share.outbound, share.inbound)
         if (share.outbound) {
           streamSessionRef.current?.add(share.outbound)
+          const track = screenPublication?.track
+          const sender = (track as any)?.sender as RTCRtpSender | undefined
+          if (track && sender) {
+            if (recoveryTrackId !== track.mediaStreamTrack.id) {
+              recoveryTrackId = track.mediaStreamTrack.id
+              recovery = createResolutionRecovery()
+            }
+            const shouldReset = recovery.shouldReset({
+              now: Date.now(),
+              sentHeight: share.outbound.height,
+              sourceHeight: track.mediaStreamTrack.getSettings().height ?? 0,
+              availableBitrate: availableOutgoingBitrate(publisherStats),
+              maxBitrate: sender.getParameters().encodings?.[0]?.maxBitrate ?? null
+            })
+            if (shouldReset) {
+              resetResolutionAdaptation(sender).catch((err) => console.warn('[ScreenShare] Falha ao recuperar a resolução:', err))
+            }
+          }
           // Manda os números da origem para quem assiste (poucos bytes; sem garantia de entrega, o próximo cobre)
           roomRef.current?.localParticipant
             ?.publishData(encodeOriginStats(share.outbound), { reliable: false })

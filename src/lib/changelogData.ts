@@ -18,11 +18,50 @@ export { APP_CURRENT_VERSION } from './version'
 
 export const CHANGELOG_DATA: ReleaseNote[] = [
   {
+    version: '0.70.0',
+    title: 'Echo v0.70.0 - Cara Nova',
+    date: '8 de Dezembro de 2026',
+    tagline: 'O Echo mudou de visual: morcego novo, telas redesenhadas, sala de voz em roda, álbum de insígnias e avatares de bichos.',
+    isLatest: true,
+    highlights: [
+      {
+        icon: '🦇',
+        badge: 'NOVO',
+        title: 'Morcego Novo e Visual Redesenhado',
+        description: 'Logo, ícones, login, tela inicial, chat, conversas privadas e ajustes ganharam um desenho novo, com a mesma cara em todo o app.'
+      },
+      {
+        icon: '🎧',
+        badge: 'NOVO',
+        title: 'Sala de Voz em Roda',
+        description: 'Quem está na chamada senta em volta de uma roda, com a câmera dentro do próprio lugar. Chamar a galera também ganhou janela nova.'
+      },
+      {
+        icon: '🏅',
+        badge: 'NOVO',
+        title: 'Álbum de Insígnias',
+        description: 'Escolha sua insígnia colando uma figurinha no perfil. A coroa de Líder de Espaço agora aparece só para quem é dono de um espaço.'
+      },
+      {
+        icon: '🦊',
+        badge: 'NOVO',
+        title: 'Avatares de Bichos',
+        description: 'Os robôs saíram: agora há morcego, raposa, gato, coruja, sapo, panda, coelho e urso para usar como foto.'
+      },
+      {
+        icon: '📺',
+        badge: 'CORREÇÃO',
+        title: 'Transmissão que Volta a Ficar Nítida',
+        description: 'Quando a qualidade da transmissão cai e fica presa, o Echo tenta recuperar a resolução sozinho. E a foto não some mais enquanto a pessoa fala.'
+      }
+    ]
+  },
+  {
     version: '0.62.9',
     title: 'Echo v0.62.9 - Mais Calmo, Mais Leve e Mais Cuidadoso',
     date: '10 de Novembro de 2026',
     tagline: 'Modo Leve automático quando você abre um jogo, convites mais diretos, desfazer ao apagar mensagem e ícones oficiais dos jogos.',
-    isLatest: true,
+    isLatest: false,
     highlights: [
       {
         icon: '🪶',

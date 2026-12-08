@@ -1,0 +1,294 @@
+/* Conversas privadas e grupos: faixa roxa no topo e mensagens em linha, na largura toda */
+.echo-app.is-home .dm-full-chat.dm-sala {
+  background: var(--sala-bg) !important;
+  color: var(--sala-text);
+  border: 0 !important;
+  container-type: inline-size;
+}
+
+.dm-sala .dm-avatar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #1b1524;
+  font-weight: 800;
+}
+.dm-sala .dm-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Faixa */
+.dm-sala .dm-banner {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 24px 8px;
+  padding: 18px 24px;
+  min-height: 128px;
+  box-sizing: border-box;
+  border-radius: 28px;
+  background: #a78bfa;
+  color: #1b1524;
+}
+.dm-sala .dm-banner-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dm-sala .dm-banner-nav-btn,
+.echo-app.is-home .dm-sala .dm-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(27, 21, 36, 0.14) !important;
+  color: #1b1524 !important;
+  font: 800 15px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.echo-app.is-home .dm-sala .dm-banner-btn {
+  height: 46px;
+  min-width: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.dm-sala .dm-banner-nav-btn:hover,
+.echo-app.is-home .dm-sala .dm-banner-btn:hover {
+  background: rgba(27, 21, 36, 0.26) !important;
+}
+.dm-sala .dm-banner-avatar {
+  width: 92px;
+  height: 92px;
+  border: 5px solid #1b1524;
+  box-sizing: border-box;
+  font-size: 36px;
+}
+.dm-sala .dm-banner-group {
+  background: #fff6ef;
+}
+.dm-sala .dm-banner-who {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+.echo-app.is-home .dm-sala .dm-banner-name {
+  margin: 0;
+  color: #1b1524 !important;
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif !important;
+  font-size: 36px;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.echo-app.is-home .dm-sala .dm-banner-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  color: #1b1524 !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dm-sala .dm-banner-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(27, 21, 36, 0.14);
+  font-size: 12px;
+}
+.dm-sala .dm-banner-bat {
+  flex: none;
+  align-self: flex-end;
+  margin-bottom: -32px;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+.dm-sala .dm-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.echo-app.is-home .dm-sala .dm-banner-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 14px;
+  background: #1b1524 !important;
+  color: #fff6ef !important;
+  font: 800 15px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+@container (max-width: 760px) {
+  .dm-sala .dm-banner { margin: 10px 12px 6px; padding: 12px 14px; gap: 12px; min-height: 92px; }
+  .dm-sala .dm-banner-bat { display: none; }
+  .dm-sala .dm-banner-avatar { width: 62px; height: 62px; font-size: 24px; border-width: 4px; }
+  .echo-app.is-home .dm-sala .dm-banner-name { font-size: 24px; }
+  .echo-app.is-home .dm-sala .dm-banner-call { padding: 0 14px; }
+  .echo-app.is-home .dm-sala .dm-banner-btn span:not(:only-child) { display: none; }
+}
+
+.echo-app.is-home .dm-sala .direct-call-active-bar {
+  margin: 0 24px 6px;
+  border-radius: 16px;
+}
+
+/* Mensagens */
+.echo-app.is-home .dm-sala .dm-full-messages-list,
+.echo-app.is-home .dm-sala .dm-messages-viewport {
+  background: transparent !important;
+  padding: 8px 28px !important;
+}
+.echo-app.is-home .dm-sala .dm-messages-stream {
+  padding: 0 0 8px !important;
+}
+.dm-sala .dm-full-messages-list > .dm-start {
+  margin-top: auto;
+}
+.echo-app.is-home .dm-sala .dm-start {
+  margin-bottom: 12px;
+  color: var(--sala-soft);
+  font-size: 13px;
+  text-align: center;
+}
+.echo-app.is-home .dm-sala .dm-start-empty {
+  margin: auto;
+}
+.echo-app.is-home .dm-sala .dm-message-row {
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+}
+.echo-app.is-home .dm-sala .dm-message-row.is-start {
+  margin-top: 12px;
+}
+.dm-sala .dm-msg-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+.dm-sala .dm-msg-gutter {
+  flex: none;
+  width: 40px;
+  padding-top: 4px;
+  color: var(--sala-soft);
+  font-size: 10px;
+  text-align: center;
+  opacity: 0;
+}
+.dm-sala .dm-message-row:hover .dm-msg-gutter {
+  opacity: 1;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-message-container {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  justify-content: flex-start !important;
+  flex-direction: row !important;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-message-content {
+  align-items: flex-start !important;
+  max-width: 100%;
+  min-width: 0;
+}
+.dm-sala .dm-msg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dm-sala .dm-msg-head strong {
+  font-size: 14px;
+  color: var(--dm-name, var(--sala-coral));
+}
+body.light-theme .dm-sala .dm-msg-head strong {
+  color: color-mix(in srgb, var(--dm-name, var(--sala-coral)) 55%, #1b1524);
+}
+.dm-sala .dm-msg-head time {
+  color: var(--sala-soft);
+  font-size: 12px;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-bubble {
+  margin: 2px 0 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--sala-text) !important;
+  font-size: 15px;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-bubble .chat-link {
+  color: #a78bfa !important;
+}
+/* A hora fica ao lado do nome (ou na margem, ao passar o mouse) */
+.dm-sala .dm-bubble > .dm-time,
+.dm-sala .dm-sticker-wrap > .dm-time,
+.dm-sala .dm-media-time {
+  display: none !important;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-reactions-row {
+  justify-content: flex-start;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-message-container {
+  position: relative;
+}
+.echo-app.is-home .dm-sala .dm-message-row .dm-actions-toolbar {
+  position: absolute !important;
+  top: -14px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 3;
+}
+
+/* Caixa de escrever */
+.echo-app.is-home .dm-sala .dm-full-compose {
+  margin: 8px 24px 20px !important;
+  padding: 8px !important;
+  border: 1px solid var(--sala-line) !important;
+  border-radius: 18px !important;
+  background: var(--sala-panel) !important;
+  box-shadow: none !important;
+}
+body .echo-app.is-home .dm-sala .dm-full-compose input#dm-message-input,
+body .echo-app.is-home .dm-sala .dm-full-compose input#group-message-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--sala-text) !important;
+}
+.echo-app.is-home .dm-sala .dm-send-btn {
+  background: #a78bfa !important;
+  color: #1b1524 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+}
+.echo-app.is-home .dm-sala .dm-send-btn:disabled {
+  opacity: 0.45;
+}

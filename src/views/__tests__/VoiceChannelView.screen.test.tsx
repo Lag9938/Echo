@@ -134,16 +134,34 @@ describe('Tela da chamada de voz', () => {
     expect(props.handleJoinVoice.mock.calls[0][0]).toBe('c1')
   })
 
-  it('na chamada: um cartão por pessoa, quem fala fica marcado e o bot tem cartão próprio', () => {
+  it('na chamada: um lugar na roda por pessoa, quem fala fica marcado e o bot tem cartão próprio', () => {
     const { container } = render(<VoiceChannelView {...inCall()} />)
 
-    const cards = [...container.querySelectorAll('.participant-card')]
+    const cards = [...container.querySelectorAll('.roda-seat, .music-bot-card')]
     expect(cards).toHaveLength(3)
     expect(cards[0].textContent).toContain('Eu (Você)')
     expect(cards[1].classList.contains('speaking')).toBe(true)
     expect(cards[1].textContent).toContain('Ana')
     expect(cards[2].classList.contains('music-bot-card')).toBe(true)
     expect(container.querySelector('.voice-join-submit-btn')).toBeNull()
+  })
+
+  it('com câmera ligada a roda continua, com o vídeo no círculo e a opção de ampliar', () => {
+    const cameraStream = new MediaStream()
+    const props = inCall({
+      participants: [
+        { userId: ME, displayName: 'Eu', isSpeaking: false, isMuted: false },
+        { userId: ANA, displayName: 'Ana', isSpeaking: false, isMuted: false, isCameraOn: true, cameraStream }
+      ]
+    })
+    const { container, getByLabelText, getByText } = render(<VoiceChannelView {...props} />)
+
+    expect(container.querySelector('.roda-seat.has-camera video')).not.toBeNull()
+    fireEvent.click(getByLabelText('Ampliar a câmera de Ana'))
+    expect(container.querySelector('.roda-expanded video')).not.toBeNull()
+    expect(props.setVolumeControlUser).not.toHaveBeenCalled()
+    fireEvent.click(getByText('Voltar para a roda'))
+    expect(container.querySelector('.roda-expanded')).toBeNull()
   })
 
   it('os controles da chamada chamam a ação certa', () => {
@@ -185,7 +203,7 @@ describe('Tela da chamada de voz', () => {
     const props = inCall()
     const { container } = render(<VoiceChannelView {...props} />)
 
-    const cards = [...container.querySelectorAll('.participant-card')] as HTMLElement[]
+    const cards = [...container.querySelectorAll('.roda-seat, .music-bot-card')] as HTMLElement[]
     fireEvent.click(cards[1])
     expect(props.setVolumeControlUser).toHaveBeenCalledWith(expect.objectContaining({ userId: ANA }))
 

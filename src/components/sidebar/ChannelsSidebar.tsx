@@ -21,9 +21,9 @@ import {
   ChevronRightIcon,
   CrownIcon,
   HashtagIcon,
+  MegaphoneIcon,
   HeadphonesOffIcon,
   LogOutIcon,
-  MegaphoneIcon,
   MessageSquareIcon,
   MicOffIcon,
   PhoneOffIcon,
@@ -40,11 +40,17 @@ import { AvatarDecoration } from '../AvatarDecoration'
 import { nameFontStyle, resolveNameFontId } from '../../lib/nameFonts'
 import { useNameFontStore } from '../../stores/useNameFontStore'
 import { CallElapsed } from '../voice/CallHeaderMeta'
+import { BatMascot } from '../icons/EchoLogo'
 
 /**
  * Quantos membros do espaço estão por aí agora (para o "25 membros · 3 online" do topo): você, se não estiver
  * invisível, e quem tem presença ativa e não está invisível.
  */
+/** O morcego dos títulos da lista: de olhos abertos nas salas de voz, piscando nos outros */
+function TitleBat({ awake = false }: { awake?: boolean }) {
+  return <BatMascot className="title-bat" size={24} awake={awake} face="#FF6B52" ear="#1B1524" eye={awake ? '#FFF6EF' : '#1B1524'} />
+}
+
 export function countOnlineMembers(members: any[], presenceData: Record<string, any> | undefined, myId: string): number {
   let count = 0
   for (const m of members) {
@@ -338,6 +344,9 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
   // Recolher a barra de canais: sobra uma tirinha na borda. Passar o mouse nela espia a barra
   // (flutuando sobre o chat) e clicar fixa de novo. A escolha fica salva.
   const collapsed = useUIStore((s) => s.channelsSidebarCollapsed)
+  // O App passa a própria ref (atalho Ctrl+K); sem ela, a busca ainda abre pelo menu
+  const ownSearchRef = React.useRef<HTMLInputElement | null>(null)
+  const searchInputRef = channelSearchInputRef ?? ownSearchRef
   const setChannelsSidebarCollapsed = useUIStore((s) => s.setChannelsSidebarCollapsed)
   const setSidebarOpen = React.useCallback((open: boolean) => {
     setChannelsSidebarCollapsed(!open)
@@ -477,15 +486,12 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                   onClick={() => setSelectedChannel(ch)}
                 >
                   <span className="ch-icon" title={ch.is_private ? "Canal Privado" : undefined}>
-                    {ch.is_private ? (
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {!ch.is_private && (ch.is_announcement ? <MegaphoneIcon style={{ color: 'var(--accent-color)' }} /> : <HashtagIcon />)}
+                    {ch.is_private && (
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.8 }}>
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                       </svg>
-                    ) : ch.is_announcement ? (
-                      <MegaphoneIcon style={{ color: 'var(--accent-color)' }} />
-                    ) : (
-                      <HashtagIcon />
                     )}
                   </span>
                   <span className="channel-item-name">{ch.name}</span>
@@ -937,6 +943,28 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                       </button>
                     )}
                     <div className="server-dropdown-divider" />
+                    <button
+                      type="button"
+                      className="server-dropdown-item"
+                      onClick={() => {
+                        setShowServerDropdown(false)
+                        // espera o menu fechar para o foco não voltar para ele
+                        setTimeout(() => searchInputRef.current?.focus(), 0)
+                      }}
+                    >
+                      <SearchIcon />
+                      <span>Buscar canal</span>
+                    </button>
+                    {!collapsed && (
+                      <button
+                        type="button"
+                        className="server-dropdown-item"
+                        onClick={() => { setShowServerDropdown(false); setSidebarOpen(false) }}
+                      >
+                        <PanelLeftCloseIcon />
+                        <span>Ocultar barra de canais</span>
+                      </button>
+                    )}
                     <button 
                       type="button" 
                       className="server-dropdown-item" 
@@ -960,11 +988,12 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
               </div>
 
               {/* Quick Channel Search Input */}
-              <div className="channels-search-wrap">
-                <div className="channels-search-box" onClick={() => channelSearchInputRef?.current?.focus()}>
+              {/* Fica escondida até ser chamada (Ctrl+K ou o menu do espaço) */}
+              <div className={`channels-search-wrap${channelSearchQuery ? ' has-query' : ''}`}>
+                <div className="channels-search-box" onClick={() => searchInputRef.current?.focus()}>
                   <SearchIcon className="channels-search-icon" style={{ width: '12px', height: '12px' }} />
                   <input 
-                    ref={channelSearchInputRef}
+                    ref={searchInputRef}
                     type="text" 
                     className="channels-search-input" 
                     placeholder="Filtrar canais..." 
@@ -982,19 +1011,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                     </button>
                   )}
                 </div>
-                {/* Recolher a barra (quando ela só está espiando, quem fixa é a coluna ao lado, com o aviso abaixo) */}
-                {!collapsed && (
-                  <button
-                    type="button"
-                    className="channels-collapse-btn"
-                    onClick={() => setSidebarOpen(false)}
-                    title="Recolher a barra de canais"
-                    aria-label="Recolher a barra de canais"
-                  >
-                    <PanelLeftCloseIcon style={{ width: '15px', height: '15px' }} />
-                    <span>Recolher</span>
-                  </button>
-                )}              </div>
+              </div>
 
               {/* Scrollable Channels Area */}
               <div className="sidebar-scrollable custom-scrollbar">
@@ -1015,7 +1032,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               <ChevronDownIcon style={{ width: '10px', height: '10px' }} />
                             )}
                           </span>
-                          <span className="category-name">SALAS DE VOZ</span>
+                          <TitleBat awake />
+                          <span className="category-name">Salas de voz</span>
                         </button>
                         {(canUserDo(activeSpace.id, user.id, 'manageChannels') || activeSpace.creator_id === user.id) && (
                           <button 
@@ -1051,7 +1069,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               <ChevronDownIcon style={{ width: '10px', height: '10px' }} />
                             )}
                           </span>
-                          <span className="category-name">CANAIS DE TEXTO</span>
+                          <TitleBat />
+                          <span className="category-name">Canais de texto</span>
                         </button>
                         {(canUserDo(activeSpace.id, user.id, 'manageChannels') || activeSpace.creator_id === user.id) && (
                           <button 
@@ -1086,6 +1105,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                             <span className="category-chevron">
                               {isCatCollapsed ? <ChevronRightIcon style={{ width: '10px', height: '10px' }} /> : <ChevronDownIcon style={{ width: '10px', height: '10px' }} />}
                             </span>
+                            <TitleBat />
                             <span className="category-name">{catName.toUpperCase()}</span>
                           </button>
                           {(canUserDo(activeSpace.id, user.id, 'manageChannels') || activeSpace.creator_id === user.id) && (

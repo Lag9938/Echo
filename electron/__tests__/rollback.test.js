@@ -222,6 +222,9 @@ describe('script que desfaz a atualização', () => {
   })
 })
 
+// Os testes de execução real não podem abrir a janela de aviso na tela de quem está testando
+const withoutWindow = (script) => script.replace('$form.Show()', '$form = $null')
+
 // Execução de verdade no Windows, com um "instalador" de mentira que só registra como foi chamado: prova que
 // o script roda, usa a cópia local, chama o instalador em silêncio pedindo para reabrir e tenta abrir o app.
 describe.runIf(process.platform === 'win32')('script de volta (execução real no Windows)', () => {
@@ -235,10 +238,10 @@ describe.runIf(process.platform === 'win32')('script de volta (execução real n
     fs.writeFileSync(fakeInstaller, '@echo off\r\necho %* > "%~dp0instalador-chamado.txt"\r\nexit /b 0\r\n')
     const logFile = path.join(dir, 'update.log')
     const scriptFile = path.join(dir, 'update-rollback.ps1')
-    fs.writeFileSync(scriptFile, '\ufeff' + buildRollbackScript({
+    fs.writeFileSync(scriptFile, '\ufeff' + withoutWindow(buildRollbackScript({
       exePath: path.join(dir, 'EchoQueNaoExiste.exe'), installerPath: fakeInstaller, downloadUrl: 'https://invalido.exemplo/x.exe',
       logFile, badVersion: '1.1.0', goodVersion: '1.0.0'
-    }), 'utf8')
+    })), 'utf8')
 
     const { command, args, options } = buildWatchdogSpawn(scriptFile)
     spawn(command, args, options).unref()
@@ -258,10 +261,10 @@ describe.runIf(process.platform === 'win32')('script de volta (execução real n
     fs.writeFileSync(fakeInstaller, '@echo off\r\nexit /b 3\r\n')
     const logFile = path.join(dir, 'update.log')
     const scriptFile = path.join(dir, 'update-rollback.ps1')
-    fs.writeFileSync(scriptFile, '﻿' + buildRollbackScript({
+    fs.writeFileSync(scriptFile, '﻿' + withoutWindow(buildRollbackScript({
       exePath: path.join(dir, 'EchoQueNaoExiste.exe'), installerPath: fakeInstaller, downloadUrl: 'https://invalido.exemplo/x.exe',
       logFile, badVersion: '1.1.0', goodVersion: '1.0.0'
-    }), 'utf8')
+    })), 'utf8')
     const { command, args, options } = buildWatchdogSpawn(scriptFile)
     spawn(command, args, options).unref()
 

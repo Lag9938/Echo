@@ -15,26 +15,27 @@ describe('convidar para a chamada (estilo novo)', () => {
     useVoiceStore.setState({ activeVoiceChannelId: null, participants: [], spaceVoiceUsers: { vc1: [{ userId: 'lucao' }] } } as any)
   })
 
-  it('quem já está na sala aparece como "Na chamada", no fim da lista; os outros podem ser chamados', async () => {
+  it('separa quem está online de quem dorme; quem já está na sala não tem botão e os outros podem ser chamados', async () => {
     const onSend = vi.fn().mockResolvedValue(undefined)
     const { container, getAllByText } = render(
       <ChannelInviteModal
         channel={{ id: 'vc1', name: 'bate-papo', type: 'voice' } as any}
         space={{ id: 's1', name: 'Trupe Fantasma' } as any}
         onClose={() => {}}
-        friendships={[friend('lucao', 'Lucão'), friend('nadya', 'nadya linda')]}
-        onlineUsers={new Set(['lucao'])}
+        friendships={[friend('lucao', 'Lucão'), friend('nadya', 'nadya linda'), friend('bag', 'Bag')]}
+        onlineUsers={new Set(['lucao', 'bag'])}
         onSendDMInvite={onSend}
         showToast={() => {}}
       />
     )
-    expect(container.querySelector('.invite-title p')?.textContent).toBe('Trupe Fantasma · 1 na chamada')
-    const names = [...container.querySelectorAll('.invite-friend-name')].map(n => n.textContent)
-    expect(names).toEqual(['nadya linda', 'Lucão'])
-    expect(container.querySelector('.invite-act.in')?.textContent).toBe('Na chamada')
+    expect(container.querySelector('.call-invite-titles p')?.textContent).toBe('bate-papo · 1 na call')
+    const names = [...container.querySelectorAll('.call-invite-name')].map(n => n.textContent)
+    expect(names).toEqual(['Bag', 'Lucão', 'nadya linda'])
+    expect([...container.querySelectorAll('.call-invite-list h4')].map(n => n.textContent)).toEqual(['Online 2', 'Dormindo 1'])
+    expect(container.querySelector('.call-invite-in')?.textContent).toBe('já está aí')
 
-    fireEvent.click(getAllByText('Chamar')[0])
-    await waitFor(() => expect(container.querySelector('.invite-act.sent')?.textContent).toContain('Enviado'))
+    fireEvent.click(getAllByText('Chamar')[1])
+    await waitFor(() => expect(container.querySelector('.call-invite-sent')?.textContent).toContain('Enviado'))
     expect(onSend).toHaveBeenCalledWith('nadya', expect.stringContaining('https://echo/invite/?code=abc123'))
   })
 })

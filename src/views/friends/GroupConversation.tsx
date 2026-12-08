@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect, memo } from 'react'
+import { DmAvatar, DmBanner } from './dmParts'
+import { startsGroup, messageTime } from './dmGrouping'
+import { avatarColor } from './avatarColor'
 import type { User } from '@supabase/supabase-js'
 import type { GroupChat, GroupMessage } from '../../types'
 import { StickerPicker } from '../../components/StickerPicker'
@@ -18,7 +21,6 @@ import {
 } from '../../lib/messageActions'
 import { useFileDrop } from '../../hooks/useFileDrop'
 import {
-  PanelLeftIcon,
   UsersIcon,
   TrashIcon,
   PaperclipIcon,
@@ -151,80 +153,36 @@ export const GroupConversation = memo(function GroupConversation({
   currentGroupMessages.forEach((m, i) => messageIndexById.set(m.id, i))
 
   return (
-    <section className="dm-full-chat group-full-chat file-drop-host" {...dropProps}>
+    <section className="dm-full-chat dm-sala group-full-chat file-drop-host" {...dropProps}>
       {isDragging && (
         <div className="file-drop-overlay">
           Solte para enviar
           <span>Até 25 MB por arquivo</span>
         </div>
       )}
-      {/* Header */}
-      <div className="dm-full-header">
-        <div className="dm-full-header-left">
-          {!showSidebar && (
-            <button
-              type="button"
-              className="dm-back-to-friends-btn dm-show-sidebar-btn"
-              onClick={() => setShowSidebar(true)}
-              title="Mostrar barra de conversas"
-              style={{ marginRight: '6px' }}
-            >
-              <PanelLeftIcon style={{ width: '15px', height: '15px' }} />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className="dm-back-to-friends-btn"
-            onClick={onCloseGroup}
-            title="Voltar para a lista de amigos"
-          >
-            ←
+      <DmBanner
+        avatar={
+          <span className="dm-avatar dm-banner-avatar dm-banner-group" aria-hidden="true">
+            <UsersIcon style={{ width: 34, height: 34 }} />
+          </span>
+        }
+        title={currentActiveGroup.name}
+        subtitle={`${currentActiveGroup.members?.length || 0} membros${
+          currentActiveGroup.members && currentActiveGroup.members.length > 0
+            ? ` • ${currentActiveGroup.members.map(m => m.profile?.display_name || 'Membro').slice(0, 3).join(', ')}${currentActiveGroup.members.length > 3 ? ` +${currentActiveGroup.members.length - 3}` : ''}`
+            : ''
+        }`}
+        showSidebar={showSidebar}
+        onShowSidebar={() => setShowSidebar(true)}
+        onClose={onCloseGroup}
+      >
+        {onLeaveGroupChat && (
+          <button type="button" className="dm-banner-btn" onClick={() => onLeaveGroupChat(currentActiveGroup.id)} title="Sair do Grupo">
+            <LogOutGroupIcon style={{ width: 16, height: 16 }} />
+            <span>Sair do grupo</span>
           </button>
-
-          <div className="dm-header-avatar-wrap">
-            <div style={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--accent-color, #00f2fe) 0%, #3b82f6 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#000',
-              fontWeight: 700
-            }}>
-              <UsersIcon style={{ width: 17, height: 17 }} />
-            </div>
-          </div>
-
-          <div className="dm-header-info">
-            <div className="dm-header-name-row">
-              <span className="dm-header-display-name">{currentActiveGroup.name}</span>
-            </div>
-            <span className="dm-header-status-text">
-              {currentActiveGroup.members?.length || 0} membros
-              {currentActiveGroup.members && currentActiveGroup.members.length > 0 && (
-                <span> • {currentActiveGroup.members.map(m => m.profile?.display_name || 'Membro').slice(0, 3).join(', ')}{currentActiveGroup.members.length > 3 ? ` +${currentActiveGroup.members.length - 3}` : ''}</span>
-              )}
-            </span>
-          </div>
-        </div>
-
-        <div className="dm-full-header-right">
-          {onLeaveGroupChat && (
-            <button
-              type="button"
-              className="dm-header-action-btn"
-              onClick={() => onLeaveGroupChat(currentActiveGroup.id)}
-              title="Sair do Grupo"
-              style={{ color: '#f87171' }}
-            >
-              <LogOutGroupIcon style={{ width: 17, height: 17 }} />
-            </button>
-          )}
-        </div>
-      </div>
+        )}
+      </DmBanner>
 
       {/* Group Messages List */}
       <div
@@ -235,17 +193,15 @@ export const GroupConversation = memo(function GroupConversation({
           padding: '16px 20px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px'
+          gap: '2px'
         }}
       >
         {currentGroupMessages.length === 0 ? (
-          <div style={{ margin: 'auto', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <UsersIcon style={{ width: 36, height: 36, opacity: 0.35, marginBottom: 8 }} />
-            <h4 style={{ color: '#fff', margin: '0 0 4px 0' }}>{currentActiveGroup.name}</h4>
-            <p style={{ fontSize: 13, margin: 0 }}>Este é o início do grupo. Envie uma mensagem!</p>
+          <div className="dm-start dm-start-empty">
+            Este é o início do grupo <strong>{currentActiveGroup.name}</strong>. Envie uma mensagem!
           </div>
         ) : (
-          withDayDividers(currentGroupMessages).map((entry) => {
+          withDayDividers(currentGroupMessages).map((entry, entryIndex, entries) => {
             if (entry.kind === 'day') return <ChatDateDivider key={entry.key} date={entry.date} />
             const gMsg = entry.message
             const msgIndex = messageIndexById.get(gMsg.id) ?? -1
@@ -274,13 +230,20 @@ export const GroupConversation = memo(function GroupConversation({
             const replyAuthorAvatar = repliedOriginal ? getSenderAvatar(repliedOriginal) : undefined
             const replySnippet = replyQuoteText ? getMessageSnippetLabel(repliedOriginal, parsedReply?.snippet || '') : ''
             const reactions = messageReactions[gMsg.id] || {}
+            const previous = entries[entryIndex - 1]
+            const isStart = startsGroup(previous?.kind === 'day' ? undefined : previous?.message, gMsg, Boolean(replyQuoteText))
 
             return (
               <div
                 key={gMsg.id}
                 data-message-id={gMsg.id}
-                className={`dm-message-row ${isSent ? 'dm-sent' : 'dm-received'}`}
+                className={`dm-message-row ${isSent ? 'dm-sent' : 'dm-received'} ${isStart ? 'is-start' : ''}`}
               >
+                {isStart ? (
+                  <DmAvatar className="dm-msg-avatar" name={senderName} url={getSenderAvatar(gMsg)} />
+                ) : (
+                  <span className="dm-msg-gutter" aria-hidden="true">{messageTime(gMsg.created_at)}</span>
+                )}
                 <div className="dm-message-container">
                   <div className="dm-actions-toolbar" role="toolbar" aria-label="Ações da mensagem">
                     <button
@@ -363,10 +326,11 @@ export const GroupConversation = memo(function GroupConversation({
                   </div>
 
                   <div className="dm-message-content">
-                    {!isSent && (
-                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-color, #00f2fe)', marginBottom: 2 }}>
-                        {senderName}
-                      </span>
+                    {isStart && (
+                      <div className="dm-msg-head">
+                        <strong style={isSent ? undefined : { ['--dm-name' as string]: avatarColor(senderName) }}>{senderName}</strong>
+                        <time dateTime={gMsg.created_at}>{messageTime(gMsg.created_at)}</time>
+                      </div>
                     )}
 
                     {/* Citação de resposta no topo da mensagem */}

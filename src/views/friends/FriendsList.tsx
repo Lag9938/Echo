@@ -1,20 +1,20 @@
 import { memo } from 'react'
 import { formatGameDuration } from '../../lib/formatters'
 import { AvatarDecoration } from '../../components/AvatarDecoration'
-import { GameLogo, gameIconOf } from '../../components/GameLogos'
+import { gameIconOf } from '../../components/GameLogos'
+import { BatMascot } from '../../components/icons/EchoLogo'
+import { useVoiceStore } from '../../stores/useVoiceStore'
 import {
-  VolumeIcon,
-  UsersIcon,
   UserPlusIcon,
   MessageSquareIcon,
   PhoneIcon,
   UserIcon,
   BanIcon
 } from '../../components/icons'
+import { avatarColor } from './avatarColor'
 
 export interface FriendsListProps {
-  friendTab: 'online' | 'all'
-  setFriendTab: (tab: 'online' | 'all' | 'pending' | 'add') => void
+  /** Amigos aceitos, já filtrados pela busca */
   friendsList: Array<{
     id: string
     user: {
@@ -23,7 +23,8 @@ export interface FriendsListProps {
       avatar_url?: string
     }
   }>
-  acceptedFriendsCount: number
+  isSearching: boolean
+  onAddFriendClick: () => void
   onlineUsers: Set<string>
   presenceData: Record<string, any>
   unreadDMs: Record<string, number>
@@ -67,160 +68,69 @@ export function friendActivity(pres: any, isOnline: boolean): FriendActivity {
   return { kind: 'status', status, text: STATUS_TEXT[status] }
 }
 
-/** Uma linha só, sem caixa: o nome continua sendo o destaque do cartão */
-function ActivityLine({ activity }: { activity: FriendActivity }) {
-  if (activity.kind === 'game') {
-    return (
-      <span className="friend-activity game" title={`Jogando ${activity.name}${activity.since ? ` · ${activity.since}` : ''}`}>
-        <GameLogo gameName={activity.name} iconUrl={activity.iconUrl} size={14} />
-        <span className="friend-activity-text">
-          Jogando <strong>{activity.name}</strong>{activity.since ? ` · ${activity.since}` : ''}
-        </span>
-      </span>
-    )
-  }
-  if (activity.kind === 'voice') {
-    return (
-      <span className="friend-activity voice">
-        <VolumeIcon style={{ width: 13, height: 13, flexShrink: 0 }} />
-        <span className="friend-activity-text">Em chamada</span>
-      </span>
-    )
-  }
-  if (activity.kind === 'custom') {
-    return <span className="friend-activity custom" title={activity.text}><span className="friend-activity-text">{activity.text}</span></span>
-  }
+/** Cor da etiqueta do jogo (todas passam de 4,5:1 com texto branco) */
+const GAME_COLORS: Array<[RegExp, string]> = [
+  [/valorant/i, '#B3263A'],
+  [/roblox/i, '#2B3BE0'],
+  [/league/i, '#0E6B75'],
+  [/minecraft/i, '#2F6B2F'],
+  [/counter|cs2/i, '#8A5A00'],
+  [/fortnite/i, '#6A2FB8']
+]
+const gameColor = (name: string) => GAME_COLORS.find(([pattern]) => pattern.test(name))?.[1] ?? '#55486B'
+
+type ActionProps = Pick<FriendsListProps, 'onInspectMember' | 'onBlockUser' | 'removeFriendship'> & { friend: FriendItem }
+
+/** Perfil, bloquear e desfazer amizade: aparecem ao passar o mouse (ou focar com o teclado) */
+function MoreActions({ friend, onInspectMember, onBlockUser, removeFriendship }: ActionProps) {
   return (
-    <span className={`friend-activity status-${activity.status}`}>
-      <i className="friend-activity-dot" aria-hidden="true" />
-      <span className="friend-activity-text">{activity.text}</span>
+    <span className="sala-more" onClick={e => e.stopPropagation()}>
+      {onInspectMember && (
+        <button type="button" onClick={() => onInspectMember({ user: friend.user, role: 'Amigo' })} title="Ver perfil" aria-label="Ver perfil">
+          <UserIcon style={{ width: 14, height: 14 }} />
+        </button>
+      )}
+      {onBlockUser && (
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm(`Tem certeza que deseja bloquear @${friend.user.display_name}?`)) {
+              onBlockUser(friend.user.id, friend.user.display_name)
+            }
+          }}
+          title="Bloquear"
+          aria-label="Bloquear"
+        >
+          <BanIcon style={{ width: 14, height: 14 }} />
+        </button>
+      )}
+      <button type="button" onClick={() => removeFriendship(friend.id)} title="Desfazer amizade" aria-label="Desfazer amizade">✕</button>
     </span>
   )
 }
 
-interface FriendCardProps {
-  friend: FriendItem
-  /** 'online' | 'idle' | 'dnd' | 'invisible' | 'offline': define o selo no avatar */
-  statusType: string
-  /** O que a pessoa está fazendo (jogo, chamada, status personalizado ou estado) */
-  activity: FriendActivity
-  decoration: string | null
-  unread: number
-  onOpenDM: FriendsListProps['onOpenDM']
-  onStartCall?: FriendsListProps['onStartCall']
-  onInspectMember?: FriendsListProps['onInspectMember']
-  onBlockUser?: FriendsListProps['onBlockUser']
-  removeFriendship: FriendsListProps['removeFriendship']
+function Face({ friend, decoration }: { friend: FriendItem; decoration: string | null }) {
+  return (
+    <span className="sala-avatar" style={friend.user.avatar_url ? undefined : { background: avatarColor(friend.user.display_name), color: '#1b1524' }}>
+      {friend.user.avatar_url ? (
+        <img src={friend.user.avatar_url} alt="" loading="lazy" decoding="async" />
+      ) : (
+        friend.user.display_name.slice(0, 1).toUpperCase()
+      )}
+      {decoration && decoration !== 'none' && <AvatarDecoration decorationId={decoration} />}
+    </span>
+  )
 }
 
-/**
- * Cartão de um amigo. Mensagem e chamada ficam sempre à vista (são o que se faz 90% das vezes);
- * ver perfil, bloquear e desfazer amizade aparecem numa barrinha ao passar o mouse (ou focar com o teclado).
- */
-const FriendCard = memo(function FriendCard({
-  friend,
-  statusType,
-  activity,
-  decoration,
-  unread,
-  onOpenDM,
-  onStartCall,
-  onInspectMember,
-  onBlockUser,
-  removeFriendship
-}: FriendCardProps) {
-  return (
-    <div className={`friend-card-modern status-${statusType}`} onClick={() => onOpenDM(friend.user.id)}>
-      <div className="friend-card-left">
-        <div className="friend-avatar-modern">
-          {friend.user.avatar_url ? (
-            <img src={friend.user.avatar_url} alt={friend.user.display_name} />
-          ) : (
-            friend.user.display_name.slice(0, 1).toUpperCase()
-          )}
-          {decoration && decoration !== 'none' && <AvatarDecoration decorationId={decoration} />}
-          <span className={`online-indicator ${statusType}`} />
-        </div>
-        <div className="friend-meta-modern">
-          <span className="friend-name-modern">{friend.user.display_name}</span>
-          <span className="friend-status-modern">
-            <ActivityLine activity={activity} />
-          </span>
-        </div>
-      </div>
-
-      <div className="friend-card-right" onClick={e => e.stopPropagation()}>
-        <div className="friend-card-actions">
-          {unread > 0 && (
-            <span
-              className="friend-unread-whatsapp-badge"
-              title={`${unread} ${unread === 1 ? 'mensagem nova' : 'mensagens novas'}`}
-            >
-              {unread}
-            </span>
-          )}
-          <button
-            type="button"
-            className="friend-quick-btn msg"
-            onClick={() => onOpenDM(friend.user.id)}
-            title="Enviar mensagem"
-          >
-            <MessageSquareIcon style={{ width: '16px', height: '16px' }} />
-          </button>
-          <button
-            type="button"
-            className="friend-quick-btn call"
-            onClick={() => (onStartCall ? onStartCall(friend.user.id, friend.user.display_name, friend.user.avatar_url) : onOpenDM(friend.user.id))}
-            title="Iniciar chamada"
-          >
-            <PhoneIcon style={{ width: '16px', height: '16px' }} />
-          </button>
-        </div>
-
-        <div className="friend-card-more">
-          {onInspectMember && (
-            <button
-              type="button"
-              className="friend-quick-btn profile"
-              onClick={() => onInspectMember({ user: friend.user, role: 'Amigo' })}
-              title="Ver perfil"
-            >
-              <UserIcon style={{ width: '14px', height: '14px' }} />
-            </button>
-          )}
-          {onBlockUser && (
-            <button
-              type="button"
-              className="friend-quick-btn danger"
-              onClick={() => {
-                if (window.confirm(`Tem certeza que deseja bloquear @${friend.user.display_name}?`)) {
-                  onBlockUser(friend.user.id, friend.user.display_name)
-                }
-              }}
-              title="Bloquear"
-            >
-              <BanIcon style={{ width: '14px', height: '14px' }} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="friend-quick-btn danger"
-            onClick={() => removeFriendship(friend.id)}
-            title="Desfazer amizade"
-          >
-            <span className="friend-btn-close-icon">✕</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-})
+function Unread({ count }: { count: number }) {
+  if (count <= 0) return null
+  return <span className="sala-unread" title={`${count} ${count === 1 ? 'mensagem nova' : 'mensagens novas'}`}>{count}</span>
+}
 
 export const FriendsList = memo(function FriendsList({
-  friendTab,
-  setFriendTab,
   friendsList,
-  acceptedFriendsCount,
+  isSearching,
+  onAddFriendClick,
   onlineUsers,
   presenceData,
   unreadDMs,
@@ -230,137 +140,119 @@ export const FriendsList = memo(function FriendsList({
   onBlockUser,
   removeFriendship
 }: FriendsListProps) {
-  const isOnlineTab = friendTab === 'online'
+  // Quem está na mesma chamada que eu (texto "na call com você")
+  const inMyCall = useVoiceStore((s) => s.participants.map(p => p.userId).join('|'))
+  const callIds = new Set(inMyCall.split('|'))
 
   if (friendsList.length === 0) {
     return (
-      <div className="friends-list-container" style={{ maxWidth: '100%' }}>
-        <div className="friends-empty-calm">
-          <div className="friends-empty-calm-icon">
-            <UsersIcon style={{ width: '28px', height: '28px' }} />
-          </div>
-          <h3 className="friends-empty-calm-title">
-            {isOnlineTab ? 'Nenhum amigo online no momento' : 'Você ainda não tem amigos adicionados'}
-          </h3>
-          <p className="friends-empty-calm-desc">
-            {isOnlineTab
-              ? 'Quando seus amigos entrarem no Echo, eles aparecerão aqui.'
-              : 'Adicione amigos para conversar por mensagens diretas, fazer chamadas e jogar juntos.'}
-          </p>
-          {isOnlineTab ? (
-            acceptedFriendsCount > 0 && (
-              <button
-                type="button"
-                className="friends-empty-calm-btn"
-                onClick={() => setFriendTab('all')}
-              >
-                Ver Todos os Amigos ({acceptedFriendsCount})
-              </button>
-            )
-          ) : (
-            <button
-              type="button"
-              className="friends-empty-calm-btn primary"
-              onClick={() => setFriendTab('add')}
-            >
-              <UserPlusIcon style={{ width: '15px', height: '15px' }} />
-              <span>Adicionar Amigos</span>
-            </button>
-          )}
-        </div>
+      <div className="sala-empty">
+        <BatMascot size={96} sleeping face="#6E6282" ear="#3D3350" />
+        <h2>{isSearching ? 'Ninguém com esse nome' : 'Seu poleiro está vazio'}</h2>
+        <p>{isSearching ? 'Tente buscar de outro jeito.' : 'Adicione amigos para conversar, fazer chamadas e jogar juntos.'}</p>
+        {!isSearching && (
+          <button type="button" className="sala-btn primary" onClick={onAddFriendClick}>
+            <UserPlusIcon style={{ width: 16, height: 16 }} />
+            <span>Adicionar amigo</span>
+          </button>
+        )}
       </div>
     )
   }
 
-  const renderCard = (friend: FriendItem) => {
+  const people = friendsList.map(friend => {
     const pres = presenceData[friend.user.id]
-    const isOnline = isOnlineTab ? true : onlineUsers.has(friend.user.id)
-    const statusType = isOnline ? (pres?.presence_status || 'online') : 'offline'
-    const decoration = pres?.avatar_decoration || (friend.user as any).avatar_decoration || null
-    return (
-      <FriendCard
-        key={friend.id}
-        friend={friend}
-        statusType={statusType}
-        activity={friendActivity(pres, isOnline)}
-        decoration={decoration}
-        unread={unreadDMs[friend.user.id] || 0}
-        onOpenDM={onOpenDM}
-        onStartCall={onStartCall}
-        onInspectMember={onInspectMember}
-        onBlockUser={onBlockUser}
-        removeFriendship={removeFriendship}
-      />
-    )
+    const isOnline = onlineUsers.has(friend.user.id)
+    return {
+      friend,
+      activity: friendActivity(pres, isOnline),
+      isOnline,
+      presence: pres?.presence_status as string | undefined,
+      decoration: (pres?.avatar_decoration || (friend.user as any).avatar_decoration || null) as string | null,
+      unread: unreadDMs[friend.user.id] || 0
+    }
+  })
+  // Quem está jogando vem primeiro
+  const online = people
+    .filter(p => p.isOnline)
+    .sort((a, b) => Number(b.activity.kind === 'game') - Number(a.activity.kind === 'game'))
+  const asleep = people.filter(p => !p.isOnline)
+
+  const note = (p: (typeof people)[number]) => {
+    if (callIds.has(p.friend.user.id)) return 'na call com você'
+    if (p.presence === 'idle') return 'ausente'
+    if (p.presence === 'dnd') return 'não perturbe'
+    if (p.activity.kind === 'game') return p.activity.since ? `há ${p.activity.since}` : ''
+    if (p.activity.kind === 'voice') return 'em chamada'
+    if (p.activity.kind === 'custom') return p.activity.text
+    return 'disponível'
   }
 
-  // Só dados de presença que o app já tem em memória: quem está online e jogando agora
-  const playingNow = friendsList.filter(
-    f => (isOnlineTab || onlineUsers.has(f.user.id)) && presenceData[f.user.id]?.current_game?.name
+  const renderCard = (p: (typeof people)[number]) => (
+    <div key={p.friend.id} className="sala-card" onClick={() => onOpenDM(p.friend.user.id)}>
+      <Face friend={p.friend} decoration={p.decoration} />
+      <span className="sala-card-text">
+        <strong title={p.friend.user.display_name}>{p.friend.user.display_name}</strong>
+        <span className="sala-card-line">
+          {p.activity.kind === 'game' && (
+            <span className="sala-game" style={{ background: gameColor(p.activity.name) }} title={`Jogando ${p.activity.name}`}>
+              {p.activity.name}
+            </span>
+          )}
+          <span className="sala-note">{note(p)}</span>
+        </span>
+      </span>
+      <Unread count={p.unread} />
+      <span className="sala-card-actions" onClick={e => e.stopPropagation()}>
+        <button type="button" className="sala-icon-btn" onClick={() => onOpenDM(p.friend.user.id)} title="Enviar mensagem" aria-label={`Mensagem para ${p.friend.user.display_name}`}>
+          <MessageSquareIcon style={{ width: 18, height: 18 }} />
+        </button>
+        <button
+          type="button"
+          className="sala-icon-btn call"
+          onClick={() => (onStartCall ? onStartCall(p.friend.user.id, p.friend.user.display_name, p.friend.user.avatar_url) : onOpenDM(p.friend.user.id))}
+          title="Iniciar chamada"
+          aria-label={`Chamar ${p.friend.user.display_name}`}
+        >
+          <PhoneIcon style={{ width: 18, height: 18 }} />
+        </button>
+      </span>
+      <MoreActions friend={p.friend} onInspectMember={onInspectMember} onBlockUser={onBlockUser} removeFriendship={removeFriendship} />
+    </div>
   )
-  // Na aba "Todos" os offline ficam numa seção própria, abaixo de quem está online
-  const onlineGroup = isOnlineTab ? friendsList : friendsList.filter(f => onlineUsers.has(f.user.id))
-  const offlineGroup = isOnlineTab ? [] : friendsList.filter(f => !onlineUsers.has(f.user.id))
 
   return (
-    <div className="friends-list-container" style={{ maxWidth: '100%' }}>
-      {playingNow.length > 0 && (
-        <section className="friends-now" aria-label="Jogando agora">
-          <h2 className="friends-section-title">
-            <span>Agora</span>
-            <span className="friends-section-count">{playingNow.length}</span>
+    <>
+      {online.length > 0 && (
+        <section aria-label="Online">
+          <h2 className="sala-title">
+            <BatMascot size={32} awake face="#FF6B52" ear="#1B1524" eye="#FFF6EF" />
+            <span>Online</span>
+            <small>{online.length}</small>
           </h2>
-          <div className="friends-now-strip">
-            {playingNow.map(f => {
-              const game = presenceData[f.user.id].current_game.name as string
-              return (
-                <button
-                  type="button"
-                  key={f.id}
-                  className="friends-now-chip"
-                  onClick={() => onOpenDM(f.user.id)}
-                  title={`${f.user.display_name} · Jogando ${game}`}
-                >
-                  <span className="friends-now-avatar">
-                    {f.user.avatar_url ? (
-                      <img src={f.user.avatar_url} alt="" />
-                    ) : (
-                      f.user.display_name.slice(0, 1).toUpperCase()
-                    )}
-                  </span>
-                  <span className="friends-now-text">
-                    <span className="friends-now-name">{f.user.display_name}</span>
-                    <span className="friends-now-game">
-                      <GameLogo gameName={game} iconUrl={gameIconOf(presenceData[f.user.id].current_game)} size={12} style={{ flexShrink: 0 }} />
-                      <span>{game}</span>
-                    </span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <div className="sala-cards">{online.map(renderCard)}</div>
         </section>
       )}
 
-      {onlineGroup.length > 0 && (
-        <>
-          <h2 className="friends-section-title">
-            <span>{isOnlineTab ? 'Online agora' : 'Online'}</span>
-            <span className="friends-section-count">{onlineGroup.length}</span>
+      {asleep.length > 0 && (
+        <section aria-label="Offline">
+          <h2 className="sala-title sala-title-asleep">
+            <BatMascot size={32} sleeping face="#6E6282" ear="#3D3350" />
+            <span>Dormindo</span>
+            <small>{asleep.length}</small>
           </h2>
-          <div className="friends-list-modern">{onlineGroup.map(renderCard)}</div>
-        </>
+          <div className="sala-sleepers">
+            {asleep.map(p => (
+              <div key={p.friend.id} className="sala-sleeper" onClick={() => onOpenDM(p.friend.user.id)} title={p.friend.user.display_name}>
+                <Face friend={p.friend} decoration={p.decoration} />
+                <span className="sala-sleeper-name">{p.friend.user.display_name}</span>
+                <Unread count={p.unread} />
+                <MoreActions friend={p.friend} onInspectMember={onInspectMember} onBlockUser={onBlockUser} removeFriendship={removeFriendship} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
-
-      {offlineGroup.length > 0 && (
-        <>
-          <h2 className="friends-section-title friends-section-offline">
-            <span>Offline</span>
-            <span className="friends-section-count">{offlineGroup.length}</span>
-          </h2>
-          <div className="friends-list-modern">{offlineGroup.map(renderCard)}</div>
-        </>
-      )}
-    </div>
+    </>
   )
 })

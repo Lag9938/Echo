@@ -15,6 +15,7 @@ import {
   TrashIcon,
   VoiceMessageIcon
 } from '../icons'
+import { BatMascot } from '../icons/EchoLogo'
 
 export const DEFAULT_EMOJIS = [
   '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇',
@@ -434,6 +435,7 @@ export const MessageComposer = memo(function MessageComposer({
                 <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#38bdf8' }} />
               </span>
               <span>
+                <BatMascot className="typing-bat" size={20} awake face="#FF6B52" ear="#1B1524" eye="#FFF6EF" />
                 <strong>{typingUsers.join(', ')}</strong> {typingUsers.length === 1 ? 'está digitando...' : 'estão digitando...'}
               </span>
             </div>

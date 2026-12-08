@@ -1,3 +1,4 @@
+import { ownBadge } from '../../lib/profileBadge'
 import { useState } from 'react'
 import { roleInk } from '../../lib/accentContrast'
 import { ProfileEffect, PROFILE_EFFECTS } from '../ProfileEffect'
@@ -74,7 +75,7 @@ export function MemberProfileModal({
   const gameBrandColor = activeGame ? getGameBrandColor(activeGame) : '#4ade80'
 
   const memberBadge = isMe
-    ? (localStorage.getItem(`echo-show-badge-${currentUser?.id}`) !== 'false' ? (localStorage.getItem(`echo-badge-${currentUser?.id}`) || (isServerOwner ? 'owner' : 'early')) : 'none')
+    ? ownBadge(currentUser?.id || '', localStorage, isServerOwner)
     : ((inspectedMember as any).badge || (inspectedMember.user as any)?.badge || localStorage.getItem(`echo-badge-${memberId}`) || (isServerOwner ? 'owner' : null))
 
   const activeEffectMeta = profileEffect && profileEffect !== 'none'

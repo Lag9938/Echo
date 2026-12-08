@@ -4,7 +4,6 @@ import type { DirectMessage, FriendshipRequest, Page, GroupChat, GroupMessage } 
 import { formatGameDuration } from '../lib/formatters'
 import { sortConversationsByName } from '../lib/conversationOrder'
 import { AvatarDecoration } from '../components/AvatarDecoration'
-import { GameLogo } from '../components/GameLogos'
 import { UnifiedUserProfileFooter } from '../components/sidebar/UnifiedUserProfileFooter'
 import {
   PanelLeftCloseIcon,
@@ -13,6 +12,8 @@ import {
   SearchIcon,
   UsersIcon
 } from '../components/icons'
+import { avatarColor } from './friends/avatarColor'
+import { CallHero, type HomeVoiceCall } from './friends/CallHero'
 import { useUIStore } from '../stores/useUIStore'
 import { useSpacesStore } from '../stores/useSpacesStore'
 import { CreateGroupChatModal } from '../components/modals/CreateGroupChatModal'
@@ -25,6 +26,8 @@ import type { ForwardableMessage } from '../lib/messageActions'
 
 export interface FriendsViewProps {
   friendships?: FriendshipRequest[]
+  /** Chamada de voz em andamento, mostrada no topo da tela inicial */
+  voiceCall?: HomeVoiceCall | null
   friendTab: 'online' | 'all' | 'pending' | 'add'
   setFriendTab: (tab: 'online' | 'all' | 'pending' | 'add') => void
   friendSearchQuery: string
@@ -212,7 +215,8 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
     onSendDirectMessage,
     onForwardMessage,
     messageReactions,
-    onToggleReaction
+    onToggleReaction,
+    voiceCall = null
   } = props
 
   const openLightbox = useUIStore((s) => s.openLightbox)
@@ -220,8 +224,8 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
   const dmMessagesEndRef = useRef<HTMLDivElement>(null)
   const dmMessagesContainerRef = useRef<HTMLDivElement>(null)
   const friendsSearchRef = useRef<HTMLInputElement>(null)
-  const [localSearch, setLocalSearch] = useState('')
   const [dmSearchQuery, setDmSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
   const [showSidebar, setShowSidebar] = useState<boolean>(() => {
     return localStorage.getItem('echo-friends-sidebar-open') !== 'false'
   })
@@ -340,13 +344,18 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
     localStorage.setItem('echo-friends-sidebar-open', String(showSidebar))
   }, [showSidebar])
 
-  // Global Ctrl+K / Cmd+K listener to focus friends search
+  // Ctrl+K / Cmd+K abre a busca da barra de conversas
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        friendsSearchRef.current?.focus()
-        friendsSearchRef.current?.select()
+        setShowSidebar(true)
+        setSearchOpen(true)
+        // o campo só existe depois do próximo desenho
+        requestAnimationFrame(() => {
+          friendsSearchRef.current?.focus()
+          friendsSearchRef.current?.select()
+        })
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -362,32 +371,12 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
   const onlineFriends = acceptedFriends.filter(f => onlineUsers.has(f.user.id))
   const pendingRequests = nonBlockedFriendships.filter(f => f.status === 'pending')
 
-  // Helper to check if friend is gaming
-  const isFriendGaming = (friendUserId: string) => {
-    const pres = presenceData[friendUserId]
-    if (!pres) return false
-    if (pres.current_game && (pres.current_game as any).name) return true
-    const s = pres.custom_status?.toLowerCase() || ''
-    return s.includes('jogando') || s.includes('playing') || s.startsWith('game:')
-  }
-
   // Filter friends list by local search
   const filterList = (list: FriendshipRequest[]) => {
-    if (!localSearch.trim()) return list
-    const q = localSearch.toLowerCase()
+    if (!dmSearchQuery.trim()) return list
+    const q = dmSearchQuery.toLowerCase()
     return list.filter(f => f.user.display_name.toLowerCase().includes(q))
   }
-
-  // Activity Feed Friends (strictly friends with active game or custom status)
-  const activeFeedFriends = acceptedFriends.filter(f => {
-    const isOnline = onlineUsers.has(f.user.id)
-    if (!isOnline) return false
-    const pres = presenceData[f.user.id]
-    const hasGame = isFriendGaming(f.user.id)
-    const rawStatus = pres?.custom_status?.trim().toLowerCase() || ''
-    const hasRealStatus = rawStatus.length > 0 && !['disponível', 'disponivel', 'online', 'offline'].includes(rawStatus)
-    return hasGame || hasRealStatus
-  })
 
   // Friend suggestions from shared spaces
   const friendUserIds = new Set([user.id, ...friendships.map(f => f.user.id)])
@@ -558,85 +547,79 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
     return dmConversations.filter(c => c.display_name.toLowerCase().includes(q))
   }, [dmConversations, dmSearchQuery])
 
+  const hour = new Date().getHours()
+  const greeting = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite'
+  const awakeText =
+    onlineFriends.length === 0 ? 'Todo mundo está dormindo'
+      : onlineFriends.length === 1 ? 'Uma pessoa online'
+        : onlineFriends.length === 2 ? 'Duas pessoas online'
+          : `${onlineFriends.length} pessoas online`
+
   return (
-    <section className={`friends-workspace ${selectedDMUserId ? 'has-dm-open' : ''} ${!showSidebar ? 'sidebar-collapsed' : ''}`}>
+    <section className={`friends-workspace sala ${selectedDMUserId ? 'has-dm-open' : ''} ${!showSidebar ? 'sidebar-collapsed' : ''}`}>
       {/* 1. Left Sidebar: Navegação, Conversas Diretas (DMs) e Perfil */}
       <aside className={`friends-sidebar ${!showSidebar ? 'collapsed' : ''}`}>
-        {/* Top Header: Botão Amigos com badge de pendentes + Botão Colapsar */}
-        <div className="friends-sidebar-top" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 10px 8px 10px' }}>
+        <div className="conv-head">
           <button
             type="button"
-            className={`friends-sidebar-home-btn ${!selectedDMUserId && !selectedGroupId ? 'active' : ''}`}
+            className="conv-home"
             onClick={() => {
               onCloseDM()
               setSelectedGroupId?.(null)
+              setFriendTab('online')
             }}
-            title="Ver hub de amigos"
+            title="Voltar ao início"
           >
-            <div className="home-btn-left">
-              <UsersIcon style={{ width: '17px', height: '17px' }} />
-              <span>Amigos</span>
-            </div>
-            {pendingRequests.length > 0 && (
-              <span className="home-pending-badge" title={`${pendingRequests.length} solicitações pendentes`}>
-                {pendingRequests.length}
-              </span>
+            Conversas
+            {pendingRequests.length > 0 && (selectedDMUserId || selectedGroupId) && (
+              <span className="conv-badge" title={`${pendingRequests.length} solicitações pendentes`}>{pendingRequests.length}</span>
             )}
           </button>
           <button
             type="button"
-            className="sidebar-collapse-btn"
-            onClick={() => setShowSidebar(false)}
-            title="Ocultar barra de conversas"
+            className="conv-tool"
+            onClick={() => {
+              if (searchOpen) setDmSearchQuery('')
+              setSearchOpen(!searchOpen)
+            }}
+            title="Buscar (Ctrl+K)"
+            aria-label="Buscar conversa"
+            aria-expanded={searchOpen}
           >
-            <PanelLeftCloseIcon style={{ width: '15px', height: '15px' }} />
+            <SearchIcon style={{ width: 17, height: 17 }} />
+          </button>
+          {onCreateGroupChat && (
+            <button type="button" className="conv-tool" onClick={() => setShowCreateGroupModal(true)} title="Criar novo grupo" aria-label="Criar novo grupo">
+              <PlusIcon style={{ width: 17, height: 17 }} />
+            </button>
+          )}
+          <button type="button" className="conv-tool conv-collapse" onClick={() => setShowSidebar(false)} title="Ocultar barra de conversas" aria-label="Ocultar barra de conversas">
+            <PanelLeftCloseIcon style={{ width: 16, height: 16 }} />
           </button>
         </div>
 
-        {/* Busca Rápida de Conversas */}
-        <div className="dm-search">
-          <SearchIcon className="dm-search-icon" style={{ width: '14px', height: '14px' }} />
+        {searchOpen && (
           <input
+            ref={friendsSearchRef}
+            autoFocus
             type="text"
-            className="dm-search-input"
-            placeholder="Buscar conversa..."
+            className="conv-search"
+            placeholder="Buscar..."
+            aria-label="Buscar amigo ou conversa"
             value={dmSearchQuery}
             onChange={e => setDmSearchQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') {
+                setDmSearchQuery('')
+                setSearchOpen(false)
+              }
+            }}
           />
-          {dmSearchQuery && (
-            <button
-              type="button"
-              className="dm-search-clear"
-              onClick={() => setDmSearchQuery('')}
-              title="Limpar busca"
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        )}
 
         {/* Lista de Conversas com Scroll */}
         <div className="friends-sidebar-scrollable" style={{ flex: 1, overflowY: 'auto', padding: '4px 6px 12px 6px' }}>
-          {/* Seção: Grupos */}
-          <div className="dm-section-header">
-            <span>Grupos</span>
-            <div className="dm-section-tools">
-              <span className="dm-section-count">{groupChats.length}</span>
-              {onCreateGroupChat && (
-                <button
-                  type="button"
-                  className="dm-section-add"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setShowCreateGroupModal(true)
-                  }}
-                  title="Criar novo grupo"
-                >
-                  <PlusIcon style={{ width: '13px', height: '13px' }} />
-                </button>
-              )}
-            </div>
-          </div>
+          {groupChats.length > 0 && <div className="conv-label">Grupos</div>}
 
           {groupChats.length > 0 && (
             <div className="dm-sidebar-list" style={{ marginBottom: '10px' }}>
@@ -647,7 +630,7 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                 return (
                   <div
                     key={group.id}
-                    className={`dm-list-item ${isSelected ? 'active' : ''}`}
+                    className={`conv-row ${isSelected ? 'active' : ''}`}
                     onClick={() => {
                       onCloseDM()
                       onOpenGroup ? onOpenGroup(group.id) : setSelectedGroupId?.(group.id)
@@ -662,7 +645,7 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                           width: '100%',
                           height: '100%',
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, var(--accent-color, #00f2fe) 0%, #3b82f6 100%)',
+                          background: '#FF6B52',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -695,11 +678,7 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
             </div>
           )}
 
-          {/* Título da Seção: Mensagens Diretas */}
-          <div className="dm-section-header">
-            <span>Mensagens Diretas</span>
-            <span className="dm-section-count">{filteredDMConversations.length}</span>
-          </div>
+          {groupChats.length > 0 && <div className="conv-label">Mensagens diretas</div>}
           {filteredDMConversations.length > 0 ? (
             <div className="dm-sidebar-list">
               {filteredDMConversations.map(conv => {
@@ -708,7 +687,7 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                 return (
                   <div
                     key={conv.id}
-                    className={`dm-list-item ${isSelected ? 'active' : ''}`}
+                    className={`conv-row ${isSelected ? 'active' : ''} ${conv.isOnline ? '' : 'is-asleep'}`}
                     onClick={() => {
                       setSelectedGroupId?.(null)
                       onOpenDM(conv.id)
@@ -716,7 +695,7 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                     title={`Abrir conversa com ${conv.display_name}`}
                   >
                     <div className="dm-item-avatar-wrapper">
-                      <div className="friend-avatar" style={{ width: '100%', height: '100%', fontSize: 13, position: 'relative' }}>
+                      <div className="friend-avatar" style={{ width: '100%', height: '100%', fontSize: 13, position: 'relative', ...(conv.avatar_url ? {} : { background: avatarColor(conv.display_name), color: '#1b1524' }) }}>
                         {conv.avatar_url ? (
                           <img src={conv.avatar_url} alt={conv.display_name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }} />
                         ) : (
@@ -726,7 +705,6 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                           <AvatarDecoration decorationId={conv.avatar_decoration} />
                         )}
                       </div>
-                      <span className={`online-indicator ${conv.presence_status}`} />
                     </div>
 
                     <div className="dm-item-text">
@@ -736,18 +714,9 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
                           <span className="dm-tag-badge" title="Membro não está na sua lista de amigos">servidor</span>
                         )}
                       </div>
-                      <span className="dm-item-sub">
-                        {isFriendTyping && isSelected ? (
-                          <span className="dm-typing">Digitando...</span>
-                        ) : conv.activeGame ? (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <GameLogo gameName={conv.activeGame} size={13} />
-                            <span>{conv.activeGame}</span>
-                          </span>
-                        ) : (
-                          conv.status
-                        )}
-                      </span>
+                      {isFriendTyping && isSelected && (
+                        <span className="dm-item-sub"><span className="dm-typing">Digitando...</span></span>
+                      )}
                     </div>
 
                     {conv.unreadCount > 0 && (
@@ -880,140 +849,76 @@ export const FriendsView = memo(function FriendsView(props: FriendsViewProps) {
           showToast={showToast}
         />
       ) : (
-        <section className="friends-content">
-          {/* Top Navigation Bar */}
-          <div className="friends-header-toolbar">
-            <div className="friends-header-nav-left">
-              {/* Com a barra visível, ela mesma tem o botão de recolher; este só aparece para trazê-la de volta
-                  (antes os dois botões ficavam à vista ao mesmo tempo, fazendo a mesma coisa) */}
+        <section className="friends-content sala-home">
+          <div className="sala-scroll">
+            <header className="sala-header">
               {!showSidebar && (
-                <button
-                  type="button"
-                  className="friends-sidebar-toggle-btn collapsed"
-                  onClick={() => setShowSidebar(true)}
-                  title="Mostrar a barra de conversas"
-                >
-                  <PanelLeftIcon style={{ width: '16px', height: '16px' }} />
-                  {activeFeedFriends.length > 0 && (
-                    <span className="toggle-live-dot" title={`${activeFeedFriends.length} amigo(s) com atividade ao vivo`} />
-                  )}
+                <button type="button" className="sala-btn square" onClick={() => setShowSidebar(true)} title="Mostrar a barra de conversas" aria-label="Mostrar a barra de conversas">
+                  <PanelLeftIcon style={{ width: 17, height: 17 }} />
                 </button>
               )}
-
-              <div className="friends-header-brand-title">
-                <UsersIcon style={{ width: '18px', height: '18px', color: 'var(--accent-color)' }} />
-                <span>Amigos</span>
+              <div className="sala-hello">
+                {friendTab === 'pending' ? (
+                  <h1>Pedidos de amizade</h1>
+                ) : (
+                  <>
+                    <h1>{greeting}, {(profileDisplayName || 'gamer').split(' ')[0]}</h1>
+                    <p>{awakeText}{voiceCall ? ' e uma call rolando.' : '.'}</p>
+                  </>
+                )}
               </div>
-
-            </div>
-
-            <div className="friends-header-tabs" role="tablist" aria-label="Filtrar amigos">
-                <button 
-                  type="button" 
-                  className={`friends-tab-pill ${friendTab === 'online' ? 'active' : ''}`}
-                  onClick={() => setFriendTab('online')}
-                >
-                  <span>Online</span>
-                  {onlineFriends.length > 0 && <span className="tab-pill-badge">{onlineFriends.length}</span>}
+              <div className="sala-header-actions">
+                {friendTab === 'pending' ? (
+                  <button type="button" className="sala-btn" onClick={() => setFriendTab('online')}>Voltar ao início</button>
+                ) : pendingRequests.length > 0 && (
+                  <button type="button" className="sala-btn" onClick={() => setFriendTab('pending')}>
+                    {pendingRequests.length} {pendingRequests.length === 1 ? 'pedido de amizade' : 'pedidos de amizade'}
+                  </button>
+                )}
+                <button type="button" className="sala-btn primary" onClick={() => setShowAddFriendModal(true)}>
+                  <PlusIcon style={{ width: 16, height: 16 }} />
+                  <span>Adicionar amigo</span>
                 </button>
-
-                <button 
-                  type="button" 
-                  className={`friends-tab-pill ${friendTab === 'all' ? 'active' : ''}`}
-                  onClick={() => setFriendTab('all')}
-                >
-                  <span>Todos</span>
-                  {acceptedFriends.length > 0 && <span className="tab-pill-badge">{acceptedFriends.length}</span>}
-                </button>
-
-                <button 
-                  type="button" 
-                  className={`friends-tab-pill ${friendTab === 'pending' ? 'active' : ''}`}
-                  onClick={() => setFriendTab('pending')}
-                >
-                  <span>Pendentes</span>
-                  {pendingRequests.length > 0 && <span className="tab-pill-badge pending">{pendingRequests.length}</span>}
-                </button>
-
               </div>
+            </header>
 
-            <div className="friends-header-right">
-            <div className="friends-search-row">
-              <SearchIcon className="friends-search-icon" style={{ width: '14px', height: '14px', flexShrink: 0 }} />
-              <input 
-                ref={friendsSearchRef}
-                type="text" 
-                className="friends-search-input" 
-                placeholder="Buscar amigos"
-                value={localSearch}
-                onChange={e => setLocalSearch(e.target.value)}
+            {(friendTab === 'online' || friendTab === 'all') && (
+              <>
+                {voiceCall && <CallHero call={voiceCall} />}
+                <FriendsList
+                  friendsList={filterList(acceptedFriends)}
+                  isSearching={Boolean(dmSearchQuery.trim())}
+                  onAddFriendClick={() => setShowAddFriendModal(true)}
+                  onlineUsers={onlineUsers}
+                  presenceData={presenceData}
+                  unreadDMs={unreadDMs}
+                  onOpenDM={onOpenDM}
+                  onStartCall={onStartCall}
+                  onInspectMember={onInspectMember}
+                  onBlockUser={onBlockUser}
+                  removeFriendship={removeFriendship}
+                />
+              </>
+            )}
+
+            {(friendTab === 'pending' || friendTab === 'add') && (
+              <FriendRequests
+                friendTab={friendTab}
+                setFriendTab={setFriendTab}
+                pendingRequests={filterList(pendingRequests)}
+                acceptFriendRequest={acceptFriendRequest}
+                removeFriendship={removeFriendship}
+                user={user}
+                profileDisplayName={profileDisplayName}
+                copyFriendLink={copyFriendLink}
+                friendSearchQuery={friendSearchQuery}
+                setFriendSearchQuery={setFriendSearchQuery}
+                sendFriendRequest={sendFriendRequest}
+                friendSearchNotice={friendSearchNotice}
+                suggestedMembers={suggestedMembers}
               />
-              {localSearch ? (
-                <button 
-                  type="button" 
-                  className="friends-search-clear-btn"
-                  onClick={() => setLocalSearch('')} 
-                  title="Limpar pesquisa"
-                >
-                  ✕
-                </button>
-              ) : (
-                <span 
-                  className="friends-search-kbd"
-                  onClick={() => { friendsSearchRef.current?.focus(); friendsSearchRef.current?.select(); }}
-                  style={{ cursor: 'pointer' }}
-                  title="Pressione Ctrl+K para pesquisar"
-                >
-                  Ctrl K
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className={`friends-add-btn ${showAddFriendModal ? 'active' : ''}`}
-              onClick={() => setShowAddFriendModal(true)}
-            >
-              <PlusIcon style={{ width: '14px', height: '14px' }} />
-              <span>Adicionar amigo</span>
-            </button>
-            </div>
+            )}
           </div>
-
-          {(friendTab === 'online' || friendTab === 'all') && (
-            <FriendsList
-              friendTab={friendTab}
-              setFriendTab={setFriendTab}
-              friendsList={filterList(friendTab === 'online' ? onlineFriends : acceptedFriends)}
-              acceptedFriendsCount={acceptedFriends.length}
-              onlineUsers={onlineUsers}
-              presenceData={presenceData}
-              unreadDMs={unreadDMs}
-              onOpenDM={onOpenDM}
-              onStartCall={onStartCall}
-              onInspectMember={onInspectMember}
-              onBlockUser={onBlockUser}
-              removeFriendship={removeFriendship}
-            />
-          )}
-
-          {(friendTab === 'pending' || friendTab === 'add') && (
-            <FriendRequests
-              friendTab={friendTab}
-              setFriendTab={setFriendTab}
-              pendingRequests={filterList(pendingRequests)}
-              acceptFriendRequest={acceptFriendRequest}
-              removeFriendship={removeFriendship}
-              user={user}
-              profileDisplayName={profileDisplayName}
-              copyFriendLink={copyFriendLink}
-              friendSearchQuery={friendSearchQuery}
-              setFriendSearchQuery={setFriendSearchQuery}
-              sendFriendRequest={sendFriendRequest}
-              friendSearchNotice={friendSearchNotice}
-              suggestedMembers={suggestedMembers}
-            />
-          )}
         </section>
       )}
 
