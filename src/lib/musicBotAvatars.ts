@@ -1,3 +1,6 @@
+import batDjUrl from '../assets/music-bot/bat-dj.svg'
+import batCoralUrl from '../assets/music-bot/bat-coral.svg'
+import batRoxoUrl from '../assets/music-bot/bat-roxo.svg'
 import animeBoyUrl from '../assets/music-bot/anime-boy.jpg'
 import animeGirlUrl from '../assets/music-bot/anime-girl.jpg'
 import animeChibiUrl from '../assets/music-bot/anime-chibi.jpg'
@@ -7,14 +10,35 @@ import android3dUrl from '../assets/music-bot/android-3d.jpg'
 export interface MusicBotAvatarOption {
   id: string
   name: string
-  category: 'anime' | '3d' | 'classic' | 'custom'
+  category: 'echo' | 'anime' | '3d' | 'classic' | 'custom'
   badge: string
   url: string
 }
 
-export const MUSIC_BOT_DEFAULT_AVATAR_ID = 'anime-boy'
+export const MUSIC_BOT_DEFAULT_AVATAR_ID = 'bat-dj'
 
 export const MUSIC_BOT_AVATAR_PRESETS: MusicBotAvatarOption[] = [
+  {
+    id: 'bat-dj',
+    name: 'Morcego DJ',
+    category: 'echo',
+    badge: 'Do Echo',
+    url: batDjUrl
+  },
+  {
+    id: 'bat-coral',
+    name: 'Morcego Coral',
+    category: 'echo',
+    badge: 'Do Echo',
+    url: batCoralUrl
+  },
+  {
+    id: 'bat-roxo',
+    name: 'Morcego Roxo',
+    category: 'echo',
+    badge: 'Do Echo',
+    url: batRoxoUrl
+  },
   {
     id: 'anime-boy',
     name: 'Anime Boy DJ',
@@ -60,7 +84,7 @@ export const MUSIC_BOT_AVATAR_PRESETS: MusicBotAvatarOption[] = [
 ]
 
 export function resolveMusicBotAvatarUrl(avatarIdOrUrl: string | null | undefined): string {
-  if (!avatarIdOrUrl) return animeBoyUrl
+  if (!avatarIdOrUrl) return batDjUrl
   if (
     avatarIdOrUrl.startsWith('http://') ||
     avatarIdOrUrl.startsWith('https://') ||
@@ -69,5 +93,5 @@ export function resolveMusicBotAvatarUrl(avatarIdOrUrl: string | null | undefine
     return avatarIdOrUrl
   }
   const found = MUSIC_BOT_AVATAR_PRESETS.find((p) => p.id === avatarIdOrUrl)
-  return found?.url || animeBoyUrl
+  return found?.url || batDjUrl
 }

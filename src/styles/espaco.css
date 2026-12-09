@@ -1,0 +1,142 @@
+/* ── Menu do espaço, lista de membros e bot de música ── */
+
+/* "A galera" */
+html body .members-sidebar .members-top-title:not(#rb) {
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--cm-text) !important;
+}
+html body .members-sidebar .members-total-count-pill:not(#rb) {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cm-card) !important;
+  color: var(--cm-text) !important;
+  box-shadow: var(--rb-shadow);
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+/* Menu do espaço: grade de botões redondos */
+html body .channels-sidebar .server-dropdown-menu:not(#rb) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px 4px;
+  padding: 16px 12px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--cm-card) !important;
+  box-shadow: var(--cm-shadow) !important;
+  backdrop-filter: none !important;
+}
+html body .server-dropdown-menu .server-hub-banner:not(#rb) { grid-column: 1 / -1; margin: 0; padding: 0 4px; border: 0; background: transparent !important; }
+html body .server-dropdown-menu .server-hub-title:not(#rb) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--cm-text) !important;
+}
+html body .server-dropdown-menu .server-owner-chip:not(#rb) { padding: 3px 9px; border: 0; border-radius: 999px; background: #ffd166 !important; color: #1b1524 !important; font-weight: 900; }
+html body .server-dropdown-menu .server-owner-chip:not(#rb) * { color: #1b1524 !important; }
+html body .server-dropdown-menu .server-hub-meta-stats:not(#rb) { gap: 10px; }
+html body .server-dropdown-menu .server-stat-chip:not(#rb) { padding: 0; border: 0; background: transparent !important; color: var(--cm-mute) !important; font-size: 12px; }
+html body .server-dropdown-menu .server-stat-chip:not(#rb) * { color: var(--cm-mute) !important; }
+html body .server-dropdown-menu .server-dropdown-divider:not(#rb) { display: none; }
+html body .server-dropdown-menu .server-dropdown-item:is(button):not(#rb) {
+  --sm-tone: #a78bfa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--cm-mute) !important;
+  font-size: 10.5px;
+  font-weight: 800 !important;
+  text-align: center;
+  transform: none !important;
+}
+html body .server-dropdown-menu .server-dropdown-item:is(button):not(#rb) svg {
+  box-sizing: border-box;
+  width: 46px !important;
+  height: 46px !important;
+  padding: 13px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--cm-deep);
+  color: var(--cm-text) !important;
+  opacity: 1;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+html body .server-dropdown-menu .server-dropdown-item:nth-of-type(n):not(#rb):hover svg { background: var(--sm-tone); color: #1b1524 !important; transform: rotate(-6deg); }
+html body .server-dropdown-menu .server-dropdown-item:not(#rb):hover { color: var(--cm-text) !important; }
+html body .server-dropdown-menu .server-dropdown-item:has([title='Convidar Pessoas']):not(#rb) { --sm-tone: #ff6b52; color: var(--cm-text) !important; }
+html body .server-dropdown-menu .server-dropdown-item:has([title='Convidar Pessoas']):not(#rb) svg { background: #ff6b52; color: #1b1524 !important; }
+html body .server-dropdown-menu .server-dropdown-item.danger:is(button):not(#rb) { --sm-tone: #ff5d6c; }
+
+/* Bot de música */
+html body .music-bot-modal:not(#rb) {
+  border: 0;
+  border-radius: 26px;
+  background: var(--cm-card) !important;
+  color: var(--cm-text);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.6);
+  backdrop-filter: none;
+}
+html body .music-bot-header:not(#rb) { border: 0; background: transparent; }
+html body .music-bot-badge:not(#rb) { width: 48px; height: 48px; border: 0; border-radius: 50%; box-shadow: none; flex-shrink: 0; }
+html body .music-bot-title:not(#rb) { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--cm-text) !important; background: none; -webkit-text-fill-color: currentColor; }
+html body .music-bot-pill:not(#rb) { border: 0; border-radius: 999px; background: var(--cm-deep); font-weight: 900; }
+html body .music-bot-pill.playing:not(#rb) { color: var(--cm-green) !important; }
+html body .music-bot-close:is(button):not(#rb) { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--cm-deep); color: var(--cm-text); }
+html body .music-bot-close:is(button):not(#rb):hover { background: #ff6b52; color: #1b1524; transform: rotate(90deg); }
+html body .music-bot-now:not(#rb) { border: 0; background: transparent; box-shadow: none; text-align: center; }
+html body .music-bot-now-title:not(#rb) { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--cm-text) !important; }
+html body .music-bot-progress:not(#rb) { height: 7px; border-radius: 9px; background: var(--cm-deep); }
+html body .music-bot-progress-fill:not(#rb) { background: #ff6b52; box-shadow: none; }
+html body .music-bot-search:not(#rb) { gap: 8px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html body .music-bot-input:not(#rb) { flex: 1; height: 42px; padding: 0 15px; border: 2px solid transparent; border-radius: 999px; background: var(--cm-deep) !important; color: var(--cm-text) !important; outline: none; box-shadow: none; }
+html body .music-bot-input:not(#rb):focus { border-color: #ff6b52; }
+html body .music-bot-play:is(button):not(#rb) { height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: #ff6b52 !important; color: #1b1524 !important; font-weight: 900; box-shadow: none; }
+html body .music-bot-transport:not(#rb) { gap: 16px; align-items: center; justify-content: center; }
+html body .music-bot-icon-btn:is(button):not(#rb) { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--cm-deep); color: var(--cm-text); box-shadow: var(--rb-shadow); }
+html body .music-bot-icon-btn.primary:is(button):not(#rb) { width: 56px; height: 56px; background: #ff6b52 !important; color: #1b1524 !important; }
+html body .music-bot-icon-btn.danger:is(button):not(#rb):hover:not(:disabled) { background: #ff5d6c; color: #1b1524; }
+html body .music-bot-mute:is(button):not(#rb) { border: 0; border-radius: 50%; background: var(--cm-deep); color: var(--cm-text); }
+html body .music-bot-slider:not(#rb) { accent-color: #a78bfa; }
+html body .music-bot-volume-value:not(#rb) { color: var(--cm-text); font-weight: 900; }
+html body .music-bot-hint:not(#rb) { color: var(--cm-mute); }
+html body .music-bot-list:not(#rb) { border: 0; background: transparent; box-shadow: none; }
+html body .music-bot-tabs:not(#rb) { border: 0; background: transparent; gap: 6px; }
+html body .music-bot-tab:is(button):not(#rb) { padding: 6px 13px; border: 0; border-radius: 999px; background: transparent; color: var(--cm-mute); font-weight: 900; box-shadow: none; }
+html body .music-bot-tab.active:is(button):not(#rb) { background: var(--cm-text) !important; color: var(--cm-card) !important; }
+html body .music-bot-clear:is(button):not(#rb) { border: 0; background: transparent; color: #ff6b52; font-weight: 900; }
+html body .music-bot-item:not(#rb) { border: 0; border-radius: 14px; background: transparent; }
+html body .music-bot-item:not(#rb):hover { background: var(--cm-deep); }
+html body .music-bot-item-index:not(#rb) { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: var(--cm-deep); color: var(--cm-text); font-weight: 900; }
+html body .music-bot-item-btn:is(button):not(#rb) { border: 0; border-radius: 50%; background: transparent; }
+html body .music-bot-empty:not(#rb) { color: var(--cm-mute); }
+
+/* A lista de membros com respiro: nada encostado nas bordas */
+@media (min-width: 900px) {
+  html body .members-sidebar.members-sidebar:not(#rb) { width: 272px; }
+  html body .members-sidebar .members-sidebar-top:not(#rb) { padding: 16px 18px 12px !important; }
+  html body .members-sidebar .members-sidebar-top-header:not(#rb) { padding: 0; }
+  html body .members-sidebar .members-sidebar-inner:not(#rb) { padding-left: 16px !important; padding-right: 16px !important; }
+}

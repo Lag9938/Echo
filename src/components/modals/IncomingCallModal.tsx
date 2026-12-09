@@ -1,4 +1,6 @@
 import React from 'react'
+import { HeadsetBat } from '../icons/EchoLogo'
+import { WindowBand } from './WindowBand'
 
 export function PhoneOffIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
@@ -31,41 +33,29 @@ export function IncomingCallModal({ incomingCall, onAccept, onReject }: Incoming
   if (!incomingCall) return null
 
   return (
-    <div className="incoming-call-overlay">
-      <div className="incoming-call-card">
-        <div className="incoming-call-avatar-wrap">
-          <div className="incoming-call-avatar-pulse" />
-          <div className="incoming-call-avatar">
+    <div className="dj-overlay top">
+      <div className="dj-window dj-call" role="alertdialog" aria-label={`Chamada de ${incomingCall.callerName}`}>
+        <WindowBand title="Chamada chegando" subtitle="Voz 1x1 no Echo" mascot={<HeadsetBat size={68} />} />
+        <div className="dj-body">
+          <div className="dj-avatar big">
             {incomingCall.callerAvatar ? (
               <img src={incomingCall.callerAvatar} alt={incomingCall.callerName} />
             ) : (
               <span>{incomingCall.callerName.slice(0, 1).toUpperCase()}</span>
             )}
           </div>
-        </div>
-        <div className="incoming-call-info">
-          <h3>{incomingCall.callerName}</h3>
-          <p>Chamada de voz direta 1x1 no Echo...</p>
-        </div>
-        <div className="incoming-call-actions">
-          <button 
-            type="button" 
-            className="incoming-call-btn decline" 
-            onClick={onReject} 
-            title="Recusar Chamada"
-          >
-            <PhoneOffIcon style={{ width: '18px', height: '18px' }} />
-            <span>Recusar</span>
-          </button>
-          <button 
-            type="button" 
-            className="incoming-call-btn accept" 
-            onClick={onAccept} 
-            title="Atender Chamada"
-          >
-            <PhoneIcon style={{ width: '18px', height: '18px' }} />
-            <span>Atender</span>
-          </button>
+          <h3 className="dj-caller">{incomingCall.callerName}</h3>
+          <p className="dj-hint">está te chamando…</p>
+          <div className="dj-row">
+            <button type="button" className="dj-btn red" onClick={onReject} title="Recusar Chamada">
+              <PhoneOffIcon style={{ width: '18px', height: '18px' }} />
+              <span>Recusar</span>
+            </button>
+            <button type="button" className="dj-btn green" onClick={onAccept} title="Atender Chamada">
+              <PhoneIcon style={{ width: '18px', height: '18px' }} />
+              <span>Atender</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

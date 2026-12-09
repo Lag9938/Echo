@@ -11,8 +11,6 @@ import sakuraBreezeSrc from '../assets/effects/sakura-breeze-card.mp4'
  * Efeitos de perfil em VÍDEO que cobrem o cartão inteiro (estilo Discord): um .mp4 com fundo 100% preto que, com
  * `mix-blend-mode: screen`, deixa só as luzes e partículas aparecerem por cima do cartão de perfil.
  *
- * (Não confundir com as decorações de avatar em vídeo, que ficam em lib/avatarVideoDecorations.ts.)
- *
  * Para ligar um efeito a um usuário basta o id dele no campo `profile_effect` (ou `profileEffect="id"` no modal).
  * Para criar um: ponha o vídeo em src/assets/effects/, importe aqui e acrescente uma entrada em REGISTRY; para ele
  * aparecer na Loja, acrescente também o metadado, com o MESMO id, em PROFILE_EFFECTS (components/ProfileEffect.tsx).

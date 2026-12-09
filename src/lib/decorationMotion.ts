@@ -6,8 +6,8 @@
 // "Novo na Loja") é a estrela da tela e anima sempre. O corte é pelo tamanho da caixa da decoração, para valer em
 // qualquer lugar sem cada tela precisar dizer se é "lista".
 //
-// Quem aplica: styles/decoration-motion.css (decorações em SVG, por container query), components/AvatarVideoDecoration
-// (as em vídeo) e lib/animationGovernor.ts (não assume as pequenas, senão elas continuariam andando depois do mouse sair).
+// Quem aplica: styles/decoration-motion.css (por container query) e lib/animationGovernor.ts (não assume as
+// pequenas, senão elas continuariam andando depois do mouse sair).
 
 /** Largura da caixa da decoração (156% do avatar) a partir da qual ela é "grande": avatar de ~64 px ou mais */
 export const LARGE_DECORATION_PX = 100

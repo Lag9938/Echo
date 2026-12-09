@@ -1,6 +1,4 @@
 import { lazy, Suspense, type CSSProperties } from 'react'
-import { AvatarVideoDecoration } from './AvatarVideoDecoration'
-import { getAvatarVideoDecoration } from '../lib/avatarVideoDecorations'
 
 const HighTierDecorationRenderer = lazy(() => import('./HighTierDecorations'))
 
@@ -93,42 +91,6 @@ export const AVATAR_DECORATIONS: DecorationMetadata[] = [
     description: 'Cristais de gelo cintilando em volta do avatar, flocos que giram e neve caindo bem de leve.',
     badge: 'INVERNO',
     themeColor: '#7dd3fc'
-  },
-  {
-    // Em vídeo (ver lib/avatarVideoDecorations.ts): o id precisa ser o mesmo do registro
-    id: 'sakura_ring',
-    name: 'Sakura Cinematográfico',
-    category: 'Sazonal',
-    description: 'Um anel de luz rosa com pétalas de cerejeira girando em volta do avatar, em vídeo animado.',
-    badge: 'CINEMA',
-    themeColor: '#f9a8d4'
-  },
-  {
-    // Em vídeo (ver lib/avatarVideoDecorations.ts): o id precisa ser o mesmo do registro
-    id: 'fox_spirit',
-    name: 'Espírito da Raposa',
-    category: 'Animais',
-    description: 'Um anel de fogo espectral violeta com orelhas de raposa e caudas ondulantes em volta do avatar, em vídeo animado.',
-    badge: 'ESPÍRITO',
-    themeColor: '#c084fc'
-  },
-  {
-    // Em vídeo (ver lib/avatarVideoDecorations.ts): o id precisa ser o mesmo do registro
-    id: 'frost_ring',
-    name: 'Anel de Gelo',
-    category: 'Sazonal',
-    description: 'Um anel de luz azul-gelo com névoa de geada girando e flocos de neve em volta do avatar, em vídeo animado.',
-    badge: 'GELO',
-    themeColor: '#7dd3fc'
-  },
-  {
-    // Em vídeo (ver lib/avatarVideoDecorations.ts): o id precisa ser o mesmo do registro
-    id: 'dragon_ring',
-    name: 'Dragão de Fogo',
-    category: 'Fantasia',
-    description: 'Um dragão de fogo dourado enrolado em volta do avatar, com chamas dançando e fagulhas subindo, em vídeo animado.',
-    badge: 'LENDÁRIO',
-    themeColor: '#f59e0b'
   }
 ]
 const DECORATION_ALIASES: Record<string, string> = {
@@ -200,20 +162,6 @@ export function AvatarDecoration({ decorationId, className = '', style }: Avatar
   }
 
   const normalizedId = DECORATION_ALIASES[decorationId] || decorationId
-
-  // Decoração em vídeo (anel animado com transparência): o vídeo é centrado e dimensionado pelo miolo do anel
-  const videoDeco = getAvatarVideoDecoration(normalizedId)
-  if (videoDeco) {
-    return (
-      <div
-        className={`echo-avatar-decoration-wrap deco-${normalizedId} ${className}`}
-        style={{ position: 'absolute', inset: '-28%', width: '156%', height: '156%', pointerEvents: 'none', zIndex: 2, overflow: 'visible', ...style }}
-        aria-hidden="true"
-      >
-        <AvatarVideoDecoration deco={videoDeco} />
-      </div>
-    )
-  }
 
   return (
     <div

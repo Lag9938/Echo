@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
+import { WindowBand } from './WindowBand'
 import {
-  ColoredRocketIcon,
   ColoredRefreshIcon,
   ColoredWindowsIcon,
   ColoredMonitorIcon,
-  ColoredGamepadIcon,
-  ColoredPauseIcon,
-  ColoredLightningIcon
+  ColoredGamepadIcon
 } from '../ColoredIcons'
 
 export interface ScreenSource {
@@ -77,23 +75,33 @@ export function ScreenPickerModal({
 
   if (!isOpen) return null
 
+  const isWindowSource = (s: ScreenSource) => s.type === 'window' || s.id.startsWith('window:')
+  const isScreenSource = (s: ScreenSource) => s.type === 'screen' || s.id.startsWith('screen:')
+  const windows = screenSources.filter(isWindowSource)
+  const screens = screenSources.filter(isScreenSource)
+  const visible = screenPickerTab === 'windows' ? windows : screens
+  const openTab = (tab: 'windows' | 'screens') => {
+    setScreenPickerTab(tab)
+    const first = (tab === 'windows' ? windows : screens)[0]
+    if (first) setSelectedPickerSourceId(first.id)
+  }
+
   return (
-    <div className="screen-picker-overlay" onClick={onClose}>
-      <div className="screen-picker-modal" onClick={e => e.stopPropagation()}>
-        <div className="screen-picker-header">
-          <div className="screen-picker-header-info">
-            <div className="screen-picker-title-row">
-              <span className="screen-picker-badge">
-                <ColoredRocketIcon size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} /> GO LIVE
-              </span>
-              <h2>Transmitir Jogo ou Tela</h2>
-            </div>
-            <p>Selecione a janela de um jogo ou aplicativo para transmitir com fluidez e som estéreo.</p>
-          </div>
-          <div className="screen-picker-header-actions">
-            <button 
+    <div className="dj-overlay" onClick={onClose}>
+      <div className="dj-window dj-picker" onClick={e => e.stopPropagation()}>
+        <WindowBand title="Transmitir jogo ou tela" subtitle="Com som estéreo para a galera" onClose={onClose} />
+        <div className="dj-body">
+          <div className="dj-chips">
+            <button type="button" className={`dj-chip tab ${screenPickerTab === 'windows' ? 'active' : ''}`} onClick={() => openTab('windows')}>
+              Janelas de jogos e apps · {windows.length}
+            </button>
+            <button type="button" className={`dj-chip tab ${screenPickerTab === 'screens' ? 'active' : ''}`} onClick={() => openTab('screens')}>
+              Telas inteiras · {screens.length}
+            </button>
+            <span className="dj-spacer" />
+            <button
               type="button"
-              className="screen-picker-refresh-btn"
+              className="dj-chip"
               onClick={async () => {
                 if ((window as any).electronAPI) {
                   const raw = await (window as any).electronAPI.getSources()
@@ -114,224 +122,130 @@ export function ScreenPickerModal({
               }}
               title="Atualizar lista de janelas e jogos"
             >
-              <ColoredRefreshIcon size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} /> Atualizar
+              <ColoredRefreshIcon size={14} /> Atualizar
             </button>
-            <button type="button" className="screen-picker-close-x" onClick={onClose} title="Fechar">×</button>
           </div>
-        </div>
 
-        <div className="screen-picker-tabs">
-          <button 
-            type="button" 
-            className={`screen-picker-tab-btn ${screenPickerTab === 'windows' ? 'active' : ''}`} 
-            onClick={() => {
-              setScreenPickerTab('windows')
-              const firstWin = screenSources.find(s => s.type === 'window' || s.id.startsWith('window:'))
-              if (firstWin) {
-                setSelectedPickerSourceId(firstWin.id)
-              }
-            }}
-          >
-            <span>
-              <ColoredWindowsIcon size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Janelas de Jogos e Apps
-            </span>
-            <span className="picker-tab-count">
-              {screenSources.filter(s => s.type === 'window' || s.id.startsWith('window:')).length}
-            </span>
-          </button>
-          <button 
-            type="button" 
-            className={`screen-picker-tab-btn ${screenPickerTab === 'screens' ? 'active' : ''}`} 
-            onClick={() => {
-              setScreenPickerTab('screens')
-              const firstScreen = screenSources.find(s => s.type === 'screen' || s.id.startsWith('screen:'))
-              if (firstScreen) {
-                setSelectedPickerSourceId(firstScreen.id)
-              }
-            }}
-          >
-            <span>
-              <ColoredMonitorIcon size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Telas Inteiras (Monitores)
-            </span>
-            <span className="picker-tab-count">
-              {screenSources.filter(s => s.type === 'screen' || s.id.startsWith('screen:')).length}
-            </span>
-          </button>
-        </div>
+          {screenPickerTab === 'windows' && (
+            <p className="dj-hint">
+              💡 <strong>Não achou o jogo?</strong> Jogos em tela cheia exclusiva (PES, eFootball, CS2…) precisam ir pela aba <strong>Telas inteiras</strong>, ou use o <em>modo janela sem bordas</em> nas opções do jogo.
+            </p>
+          )}
 
-        {screenPickerTab === 'windows' && (
-          <div className="picker-game-fullscreen-hint">
-            <span className="picker-hint-emoji">💡</span>
-            <span>
-              <strong>Não encontrou o jogo?</strong> Jogos em Tela Cheia Exclusiva (como PES / eFootball, CS2, etc.) devem ser transmitidos selecionando a aba <strong>Telas Inteiras (Monitores)</strong> ou ativando <em>Modo Janela Sem Bordas</em> nas opções do jogo.
-            </span>
-          </div>
-        )}
-
-        <div className="sources-list">
-          {screenSources
-            .filter(s => screenPickerTab === 'windows' ? (s.type === 'window' || s.id.startsWith('window:')) : (s.type === 'screen' || s.id.startsWith('screen:')))
-            .map(source => {
+          <div className="dj-sources">
+            {visible.map(source => {
               const isSelected = selectedPickerSourceId === source.id
               return (
-                <button 
-                  key={source.id} 
-                  type="button" 
-                  className={`source-card ${isSelected ? 'selected' : ''}`} 
+                <button
+                  key={source.id}
+                  type="button"
+                  className={`dj-source ${isSelected ? 'selected' : ''}`}
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedPickerSourceId(source.id)
                     const isThisGame = Boolean(source.isGame || (source.name || '').toLowerCase().includes('(jogo)'))
-                    const isThisScreen = screenPickerTab === 'screens' || source.type === 'screen' || source.id.startsWith('screen:')
+                    const isThisScreen = screenPickerTab === 'screens' || isScreenSource(source)
                     if (!isThisGame && !isThisScreen && screenFps === 60) {
                       setScreenFps(30)
                     }
                   }}
                   onDoubleClick={() => selectScreenSource(source.id)}
                 >
-                  <div className="source-card-thumb-wrap">
+                  <span className="dj-thumb">
                     {source.thumbnail ? (
-                      <img src={source.thumbnail} alt={source.name} className="source-thumb-img" />
+                      <img src={source.thumbnail} alt={source.name} className="shot" />
                     ) : source.appIcon ? (
-                      <div className="source-thumb-icon-placeholder">
-                        <img src={source.appIcon} alt="" className="source-placeholder-icon" />
-                      </div>
+                      <img src={source.appIcon} alt="" className="icon" />
+                    ) : screenPickerTab === 'screens' ? (
+                      <ColoredMonitorIcon size={32} />
+                    ) : source.isGame ? (
+                      <ColoredGamepadIcon size={32} />
                     ) : (
-                      <div className="source-thumb-icon-placeholder" style={{ background: source.isGame ? 'linear-gradient(135deg, #ff4655, #0f1923)' : undefined }}>
-                        <span className="source-placeholder-emoji">
-                          {screenPickerTab === 'screens' ? (
-                            <ColoredMonitorIcon size={32} />
-                          ) : source.isGame ? (
-                            <ColoredGamepadIcon size={32} />
-                          ) : (
-                            <ColoredWindowsIcon size={32} />
-                          )}
-                        </span>
-                      </div>
+                      <ColoredWindowsIcon size={32} />
                     )}
                     {source.isGame ? (
-                      <span className="source-game-badge">
-                        <ColoredGamepadIcon size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} /> JOGO DETECTADO
-                      </span>
+                      <span className="dj-tag">JOGO DETECTADO</span>
                     ) : source.isMinimized ? (
-                      <span className="source-minimized-badge">
-                        <ColoredPauseIcon size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} /> MINIMIZADA
-                      </span>
+                      <span className="dj-tag minimized">MINIMIZADA</span>
                     ) : null}
-                    {isSelected && (
-                      <span className="source-selected-badge">
-                        ✓ Selecionado
-                      </span>
-                    )}
-                    {source.appIcon && source.thumbnail && (
-                      <img src={source.appIcon} alt="" className="source-app-icon-badge" />
-                    )}
-                  </div>
-                  <div className="source-card-info">
-                    {source.appIcon && <img src={source.appIcon} alt="" className="source-card-title-icon" />}
+                    {isSelected && <span className="dj-tag picked">✓ Selecionado</span>}
+                  </span>
+                  <span className="dj-source-name">
+                    {source.appIcon && <img src={source.appIcon} alt="" />}
                     <span title={source.name}>{source.name}</span>
-                  </div>
+                  </span>
                 </button>
               )
             })}
-          {screenSources.filter(s => screenPickerTab === 'windows' ? (s.type === 'window' || s.id.startsWith('window:')) : (s.type === 'screen' || s.id.startsWith('screen:'))).length === 0 && (
-            <div className="sources-empty-state">
-              Nenhuma {screenPickerTab === 'windows' ? 'janela aberta' : 'tela'} encontrada no momento.
-            </div>
-          )}
-        </div>
-
-        {/* Quality & FPS Stream Settings Integrated Panel */}
-        <div className="screen-picker-quality-box">
-          <div className="picker-quality-col">
-            <span className="picker-section-label">RESOLUÇÃO DE TRANSMISSÃO</span>
-            <div className="picker-chips-row">
-              {(['720p', '1080p', 'native'] as const).map(q => (
-                <button
-                  key={q}
-                  type="button"
-                  className={`picker-config-chip ${screenQuality === q ? 'active' : ''}`}
-                  onClick={() => setScreenQuality(q)}
-                >
-                  {q === '720p' ? '720p HD' : q === '1080p' ? '1080p Full HD' : 'Fonte (Nativa)'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="picker-quality-col">
-            <div className="picker-quality-col-header">
-              <span className="picker-section-label">TAXA DE QUADROS</span>
-              {!is60Allowed && (
-                <span className="picker-quality-warning">
-                  🔒 60 FPS restrito a Jogos e Telas
-                </span>
-              )}
-            </div>
-            <div className="picker-chips-row">
-              {([15, 30, 60] as const).map(f => {
-                const is60 = f === 60
-                const isLocked = is60 && !is60Allowed
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    disabled={isLocked}
-                    className={`picker-config-chip ${screenFps === f ? 'active' : ''} ${is60 ? 'fps-60' : ''} ${isLocked ? 'locked' : ''}`}
-                    onClick={() => {
-                      if (!isLocked) setScreenFps(f)
-                    }}
-                    title={isLocked ? "60 FPS liberado apenas para Jogos e Telas Inteiras (economiza recursos do sistema em navegadores e planilhas)" : undefined}
-                  >
-                    {is60 ? (
-                      <>
-                        <ColoredLightningIcon size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} /> 60 FPS
-                        {isLocked && (
-                          <span className="picker-chip-badge-locked">
-                            Jogos/Telas
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      `${f} FPS`
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        {captureMode && (
-          <label className="screen-picker-capture-mode" title="Mantém os quadros capturados na placa de vídeo. Desligue só se a transmissão sair preta ou com defeito.">
-            <input
-              type="checkbox"
-              checked={captureMode.mode === 'fast'}
-              onChange={(e) => changeCaptureMode(e.target.checked ? 'fast' : 'compat')}
-            />
-            <span>Captura acelerada (mais quadros com jogo aberto)</span>
-            {captureMode.mode !== captureMode.active && (
-              <em>Vale depois de fechar e abrir o Echo</em>
+            {visible.length === 0 && (
+              <div className="dj-empty">
+                Nenhuma {screenPickerTab === 'windows' ? 'janela aberta' : 'tela'} encontrada no momento.
+              </div>
             )}
-          </label>
-        )}
+          </div>
 
-        <div className="screen-picker-footer">
-          <button type="button" className="picker-close-btn" onClick={onClose}>
-            Cancelar
-          </button>
-          <button 
-            type="button"
-            className="picker-go-live-btn"
-            disabled={!selectedPickerSourceId && screenSources.length === 0}
-            onClick={() => {
-              const targetId = selectedPickerSourceId || (screenSources[0]?.id)
-              if (targetId) {
-                selectScreenSource(targetId)
-              }
-            }}
-          >
-            <ColoredRocketIcon size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} /> Iniciar Transmissão (Go Live)
-          </button>
+          <div className="dj-quality">
+            <div>
+              <span className="dj-label">Resolução</span>
+              <div className="dj-chips">
+                {(['720p', '1080p', 'native'] as const).map(q => (
+                  <button key={q} type="button" className={`dj-chip ${screenQuality === q ? 'active' : ''}`} aria-pressed={screenQuality === q} onClick={() => setScreenQuality(q)}>
+                    {q === '720p' ? '720p HD' : q === '1080p' ? '1080p Full HD' : 'Fonte (nativa)'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="dj-label">Quadros por segundo</span>
+              <div className="dj-chips">
+                {([15, 30, 60] as const).map(f => {
+                  const isLocked = f === 60 && !is60Allowed
+                  return (
+                    <button
+                      key={f}
+                      type="button"
+                      disabled={isLocked}
+                      className={`dj-chip ${screenFps === f ? 'active' : ''}`}
+                      aria-pressed={screenFps === f}
+                      onClick={() => { if (!isLocked) setScreenFps(f) }}
+                      title={isLocked ? '60 FPS liberado apenas para jogos e telas inteiras (economiza recursos em navegadores e planilhas)' : undefined}
+                    >
+                      {f} FPS
+                    </button>
+                  )
+                })}
+              </div>
+              {!is60Allowed && <span className="dj-hint">🔒 60 FPS só para jogos e telas inteiras</span>}
+            </div>
+          </div>
+
+          {captureMode && (
+            <label className="dj-check" title="Mantém os quadros capturados na placa de vídeo. Desligue só se a transmissão sair preta ou com defeito.">
+              <input
+                type="checkbox"
+                checked={captureMode.mode === 'fast'}
+                onChange={(e) => changeCaptureMode(e.target.checked ? 'fast' : 'compat')}
+              />
+              <span>Captura acelerada (mais quadros com jogo aberto)</span>
+              {captureMode.mode !== captureMode.active && <em>Vale depois de fechar e abrir o Echo</em>}
+            </label>
+          )}
+
+          <div className="dj-row">
+            <span className="dj-spacer" />
+            <button type="button" className="dj-btn ghost" onClick={onClose}>Cancelar</button>
+            <button
+              type="button"
+              className="dj-btn coral"
+              disabled={!selectedPickerSourceId && screenSources.length === 0}
+              onClick={() => {
+                const targetId = selectedPickerSourceId || (screenSources[0]?.id)
+                if (targetId) selectScreenSource(targetId)
+              }}
+            >
+              Iniciar transmissão
+            </button>
+          </div>
         </div>
       </div>
     </div>

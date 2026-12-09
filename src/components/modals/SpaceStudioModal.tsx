@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type {
   Space,
@@ -21,7 +20,8 @@ import {
   ShieldIcon,
   SmileIcon,
   UserMinusIcon,
-  UsersIcon
+  UsersIcon,
+  XIcon
 } from '../icons'
 
 import { SpaceOverviewTab, SERVER_BANNER_PRESETS } from './spaceStudio/SpaceOverviewTab'
@@ -186,11 +186,6 @@ export function SpaceStudioModal({
   loadEditingSpaceMembers,
   showToast
 }: SpaceStudioModalProps) {
-  const navTrackRef = useRef<HTMLDivElement | null>(null)
-  const isDraggingNavRef = useRef(false)
-  const navStartXRef = useRef(0)
-  const navScrollLeftRef = useRef(0)
-
   if (!isOpen || !editingSpace) return null
 
   // Como no Discord: cada aba aparece só para quem tem a permissão correspondente
@@ -209,198 +204,66 @@ export function SpaceStudioModal({
   const tabOrder: SpaceStudioModalProps['activeSpaceTab'][] = ['geral', 'roles', 'channels', 'emojis', 'members', 'audit', 'invites', 'danger']
   const currentTab = tabAllowed[activeSpaceTab] ? activeSpaceTab : (tabOrder.find(t => tabAllowed[t]) ?? null)
 
+  const space = editingSpace
+  const memberTotal = editingSpaceMembers.length || 1
+  // Menu do rodapé: cada seção com sua cor, na ordem de sempre
+  const sections: Array<{ id: SpaceStudioModalProps['activeSpaceTab']; label: string; color: string; Icon: typeof SettingsIcon; count?: number; load?: () => void }> = [
+    { id: 'geral', label: 'Identidade', color: '#ff6b52', Icon: SettingsIcon },
+    { id: 'roles', label: 'Cargos', color: '#a78bfa', Icon: ShieldIcon, count: serverRoles.length },
+    { id: 'channels', label: 'Canais', color: '#ffd166', Icon: HashtagIcon, count: (spaceChannels[space.id] ?? []).length },
+    { id: 'emojis', label: 'Emojis', color: '#7bd14b', Icon: SmileIcon, count: serverEmojis.length, load: () => loadSpaceEmojis(space.id) },
+    { id: 'members', label: 'Pessoas', color: '#8fb8ff', Icon: UsersIcon, count: memberTotal, load: () => loadEditingSpaceMembers(space.id) },
+    { id: 'audit', label: 'Registro', color: '#f7a8d8', Icon: FileTextIcon },
+    { id: 'invites', label: 'Convites', color: '#6fe0d2', Icon: LinkIcon },
+    { id: 'danger', label: 'Encerrar', color: '#ff5d6c', Icon: UserMinusIcon }
+  ]
+  const facadeDirty = Boolean(
+    space && (
+      editingSpaceName.trim() !== (space.name || '').trim() ||
+      (editingSpaceDescription || '').trim() !== (space.description || '').trim() ||
+      (editingSpaceIconUrl || '') !== (space.icon_url || '') ||
+      (editingSpaceBannerUrl || '') !== (space.banner_url || '') ||
+      (editingSpaceBannerTheme || 'dark') !== (space.banner_theme || 'dark') ||
+      (editingSpaceWelcomeChannelId || '') !== (space.welcome_channel_id || '')
+    )
+  )
+  const resetFacade = () => {
+    setEditingSpaceName(space.name)
+    setEditingSpaceDescription(space.description || '')
+    setEditingSpaceIconUrl(space.icon_url || '')
+    setEditingSpaceBannerUrl(space.banner_url || '')
+    setEditingSpaceBannerTheme(space.banner_theme || 'dark')
+    setEditingSpaceWelcomeChannelId(space.welcome_channel_id || '')
+  }
+  const preset = SERVER_BANNER_PRESETS.find(p => p.id === editingSpaceBannerTheme) || SERVER_BANNER_PRESETS[0]
+
   return (
-    <div className="space-studio-overlay">
-      <div className="space-studio-container">
-        {/* Studio Header: Identity + Close Action */}
-        <header className="space-studio-header">
-          <div className="space-studio-header-left">
-            <div 
-              className="space-studio-header-avatar"
-              style={{ background: editingSpaceIconUrl ? 'transparent' : getServerGradient(editingSpace.name) }}
-            >
-              {editingSpaceIconUrl ? (
-                <img src={editingSpaceIconUrl} alt={editingSpace.name} />
-              ) : (
-                getServerInitials(editingSpace.name)
-              )}
-            </div>
-            <div className="space-studio-header-info">
-              <div className="space-studio-header-title-row">
-                <h2>{editingSpace.name}</h2>
-                <span className="space-studio-badge">✦ Espaço Echo</span>
-              </div>
-              <p className="space-studio-header-sub">Painel de Configurações & Gestão da Comunidade</p>
-            </div>
-          </div>
-
-          <div className="space-studio-header-right">
-            <button 
-              type="button" 
-              className="space-studio-close-btn-discord"
-              onClick={() => onClose()}
-              title="Fechar Configurações (ESC)"
-            >
-              <div className="space-studio-close-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </div>
-              <span className="space-studio-close-label">ESC</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Horizontal Segmented Tabs Navigation with Wheel Scroll & Drag-to-Scroll */}
-        <div className="space-studio-nav-wrapper">
-          <button 
-            type="button" 
-            className="space-studio-nav-arrow left"
-            onClick={() => navTrackRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
-            title="Rolar abas para a esquerda"
-          >
-            ‹
-          </button>
-
-          <nav 
-            ref={navTrackRef}
-            className="space-studio-nav-track"
-            onWheel={(e) => {
-              if (navTrackRef.current) {
-                navTrackRef.current.scrollLeft += e.deltaY
-              }
-            }}
-            onMouseDown={(e) => {
-              isDraggingNavRef.current = true
-              navStartXRef.current = e.pageX - (navTrackRef.current?.offsetLeft || 0)
-              navScrollLeftRef.current = navTrackRef.current?.scrollLeft || 0
-            }}
-            onMouseMove={(e) => {
-              if (!isDraggingNavRef.current || !navTrackRef.current) return
-              e.preventDefault()
-              const x = e.pageX - (navTrackRef.current.offsetLeft || 0)
-              const walk = (x - navStartXRef.current) * 1.5
-              navTrackRef.current.scrollLeft = navScrollLeftRef.current - walk
-            }}
-            onMouseUp={() => {
-              isDraggingNavRef.current = false
-            }}
-            onMouseLeave={() => {
-              isDraggingNavRef.current = false
-            }}
-          >
-            {tabAllowed.geral && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'geral' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('geral')}
-              >
-                <SettingsIcon style={{ width: '15px', height: '15px' }} />
-                <span>Identidade & Perfil</span>
-              </button>
-            )}
-
-            {tabAllowed.roles && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'roles' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('roles')}
-              >
-                <ShieldIcon style={{ width: '15px', height: '15px' }} />
-                <span>Cargos & Acessos</span>
-                {serverRoles.length > 0 && <span className="space-studio-tab-badge">{serverRoles.length}</span>}
-              </button>
-            )}
-
-            {tabAllowed.channels && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'channels' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('channels')}
-              >
-                <HashtagIcon style={{ width: '15px', height: '15px' }} />
-                <span>Canais</span>
-                <span className="space-studio-tab-badge">{(spaceChannels[editingSpace.id] ?? []).length}</span>
-              </button>
-            )}
-
-            {tabAllowed.emojis && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'emojis' ? 'active' : ''}`}
-                onClick={() => {
-                  setActiveSpaceTab('emojis')
-                  loadSpaceEmojis(editingSpace.id)
-                }}
-              >
-                <SmileIcon style={{ width: '15px', height: '15px' }} />
-                <span>Emojis</span>
-                {serverEmojis.length > 0 && <span className="space-studio-tab-badge">{serverEmojis.length}</span>}
-              </button>
-            )}
-
-            {tabAllowed.members && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'members' ? 'active' : ''}`}
-                onClick={() => {
-                  setActiveSpaceTab('members')
-                  loadEditingSpaceMembers(editingSpace.id)
-                }}
-              >
-                <UsersIcon style={{ width: '15px', height: '15px' }} />
-                <span>Integrantes</span>
-                <span className="space-studio-tab-badge">{editingSpaceMembers.length || 1}</span>
-              </button>
-            )}
-
-            {tabAllowed.audit && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'audit' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('audit')}
-              >
-                <FileTextIcon style={{ width: '15px', height: '15px' }} />
-                <span>Registro de Ações</span>
-              </button>
-            )}
-
-            {tabAllowed.invites && (
-              <button
-                type="button"
-                className={`space-studio-tab-btn ${currentTab === 'invites' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('invites')}
-              >
-                <LinkIcon style={{ width: '15px', height: '15px' }} />
-                <span>Convites</span>
-              </button>
-            )}
-
-            {tabAllowed.danger && (
-              <button 
-                type="button" 
-                className={`space-studio-tab-btn danger ${currentTab === 'danger' ? 'active' : ''}`}
-                onClick={() => setActiveSpaceTab('danger')}
-              >
-                <UserMinusIcon style={{ width: '15px', height: '15px' }} />
-                <span>Encerrar Espaço</span>
-              </button>
-            )}
-          </nav>
-
-          <button 
-            type="button" 
-            className="space-studio-nav-arrow right"
-            onClick={() => navTrackRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
-            title="Rolar abas para a direita"
-          >
-            ›
-          </button>
+    <div className="est">
+      <header className="est-header">
+        <div>
+          <h2>Estúdio do espaço</h2>
+          <p>{currentTab === 'geral' ? 'Mexa direto na fachada: é assim que o convidado vê' : space.name}</p>
         </div>
+        <button type="button" className="est-close" onClick={onClose} title="Fechar Configurações (ESC)" aria-label="Fechar">
+          <span aria-hidden="true"><XIcon style={{ width: 18, height: 18 }} /></span>
+          <small aria-hidden="true">esc</small>
+        </button>
+      </header>
 
-        {/* Studio Content Body */}
-        <div className="space-studio-content-body">
+      <div className={`est-body ${currentTab === 'geral' ? 'facade' : 'list'}`}>
+        {currentTab !== 'geral' && (
+          <aside className="est-mini">
+            <button type="button" disabled={!tabAllowed.geral} onClick={() => setActiveSpaceTab('geral')} aria-label="Voltar à fachada">
+              <span className="est-mini-cover" style={{ background: editingSpaceBannerUrl ? `url(${editingSpaceBannerUrl}) center/cover no-repeat` : preset.style }} />
+              <span className="est-mini-photo" style={{ background: editingSpaceIconUrl ? '#10131a' : getServerGradient(space.name) }}>
+                {editingSpaceIconUrl ? <img src={editingSpaceIconUrl} alt="" /> : getServerInitials(space.name)}
+              </span>
+              <strong>{space.name}</strong>
+            </button>
+            {tabAllowed.geral && <p>Clique no cartão para voltar à fachada</p>}
+          </aside>
+        )}
+        <div className={currentTab === 'geral' ? 'est-main' : 'est-panel'}>
           {currentTab === 'geral' && (
             <SpaceOverviewTab
               editingSpace={editingSpace}
@@ -409,7 +272,6 @@ export function SpaceStudioModal({
               editingSpaceDescription={editingSpaceDescription}
               setEditingSpaceDescription={setEditingSpaceDescription}
               editingSpaceIconUrl={editingSpaceIconUrl}
-              setEditingSpaceIconUrl={setEditingSpaceIconUrl}
               editingSpaceBannerUrl={editingSpaceBannerUrl}
               setEditingSpaceBannerUrl={setEditingSpaceBannerUrl}
               editingSpaceBannerTheme={editingSpaceBannerTheme}
@@ -525,10 +387,44 @@ export function SpaceStudioModal({
           )}
 
           {currentTab === 'danger' && isOwner && (
-            <SpaceDangerTab handleDeleteSpace={handleDeleteSpace} />
+            <SpaceDangerTab
+              spaceName={space.name}
+              totals={[
+                [(spaceChannels[space.id] ?? []).length, 'canal', 'canais'],
+                [editingSpaceMembers.length, 'pessoa', 'pessoas'],
+                [serverRoles.filter(r => !r.isEveryone).length, 'cargo', 'cargos'],
+                [serverEmojis.length, 'emoji', 'emojis']
+              ]} handleDeleteSpace={handleDeleteSpace} />
           )}
         </div>
       </div>
+
+      {facadeDirty && tabAllowed.geral && (
+        <div className="est-unsaved" role="status">
+          <span>{currentTab === 'geral' ? 'Você tem mudanças sem salvar' : 'A fachada tem mudanças sem salvar'}</span>
+          <button type="button" onClick={resetFacade}>Redefinir</button>
+          <button type="button" className="save" onClick={() => handleSaveSpaceSettings()}>Salvar</button>
+        </div>
+      )}
+
+      <nav className="est-dock" aria-label="Seções do espaço">
+        {sections.filter(section => tabAllowed[section.id]).map(({ id, label, color, Icon, count, load }) => (
+          <button
+            key={id}
+            type="button"
+            className={`est-dock-item ${id} ${currentTab === id ? 'active' : ''}`}
+            style={{ '--est-tone': color } as CSSProperties}
+            aria-current={currentTab === id ? 'page' : undefined}
+            onClick={() => { setActiveSpaceTab(id); load?.() }}
+          >
+            <span className="est-dock-icon">
+              <Icon style={{ width: 20, height: 20 }} />
+              {count ? <small>{count}</small> : null}
+            </span>
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   )
 }

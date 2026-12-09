@@ -1,0 +1,196 @@
+/* ── Loja e Inventário como álbum de figurinhas ── */
+.alb {
+  --alb-page: #231c30;
+  --alb-deep: #17131f;
+  --alb-line: #342c42;
+  --alb-text: #fff6ef;
+  --alb-soft: #bdb4cb;
+  --alb-dash: rgba(255, 246, 239, 0.28);
+  --alb-frame: #fff6ef;
+  --alb-link: #ff8a75;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 18px 28px 28px;
+  color: var(--alb-text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  container-type: inline-size;
+}
+body.light-theme .alb {
+  --alb-page: #fffbf7;
+  --alb-deep: #f3e7dd;
+  --alb-line: #e4d5c8;
+  --alb-text: #1b1524;
+  --alb-soft: #6b6075;
+  --alb-dash: rgba(27, 21, 36, 0.32);
+  --alb-frame: #ffffff;
+  --alb-link: #b83a22;
+}
+.alb > * { flex-shrink: 0; }
+html body .alb button { font-family: Inter, system-ui, sans-serif; cursor: pointer; box-shadow: none; text-shadow: none; }
+html body .alb button:disabled { cursor: default; }
+html body .alb h1,
+html body .alb h2 { margin: 0; color: var(--alb-text) !important; font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+html body .alb h1 { font-size: 32px; }
+html body .alb h2 { font-size: 16px; }
+
+.alb-toast { position: fixed; z-index: 99999; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: #1b1524; border: 1px solid #ff6b52; color: #fff6ef; font-weight: 700; }
+.alb-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.alb-header-actions { display: flex; align-items: center; gap: 8px; }
+
+html body .alb button.alb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--alb-page);
+  color: var(--alb-text) !important;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html body .alb button.alb-btn:hover:not(:disabled) { filter: brightness(1.1); }
+html body .alb button.alb-btn.alb-close { width: 40px; padding: 0; font-size: 22px; }
+
+/* Abas de fichário */
+.alb-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding-left: 18px; }
+html body .alb button.alb-tab { padding: 11px 18px; border: 0; border-radius: 14px 14px 0 0; color: #1b1524 !important; font-size: 14px; font-weight: 800; }
+.alb-tab span { opacity: 0.65; font-size: 12px; }
+html body .alb button.alb-tab.tone-0 { background: #ff6b52; }
+html body .alb button.alb-tab.tone-1 { background: #a78bfa; }
+html body .alb button.alb-tab.tone-2 { background: #ffd166; }
+html body .alb button.alb-tab.tone-3 { background: #7bd14b; }
+html body .alb button.alb-tab.tone-4 { background: #8fb8ff; }
+html body .alb button.alb-tab.active { background: var(--alb-page); color: var(--alb-text) !important; padding-top: 14px; }
+
+.alb-page { display: flex; align-items: flex-start; gap: 28px; flex: 1 0 auto; padding: 22px 24px; border-radius: 22px; background: var(--alb-page); }
+.alb-main { display: flex; flex-direction: column; gap: 18px; flex: 1; min-width: 0; }
+
+/* Ferramentas */
+.alb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.alb-spacer { flex: 1; }
+html body .alb button.alb-chip { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--alb-deep); color: var(--alb-text) !important; font-size: 13px; font-weight: 700; }
+html body .alb button.alb-chip.active { background: #ffd166; color: #1b1524 !important; }
+.alb-search { display: flex; align-items: center; gap: 8px; width: 220px; height: 38px; padding: 0 12px; border-radius: 13px; background: var(--alb-deep); color: var(--alb-soft); }
+.alb-search:focus-within { outline: 2px solid #a78bfa; }
+html body .alb .alb-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; margin: 0; padding: 0; background: transparent; box-shadow: none; color: var(--alb-text) !important; font: 500 13px Inter, system-ui, sans-serif; }
+
+/* Figurinhas */
+.alb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 12px; align-content: start; }
+.alb-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; transform: rotate(-1.6deg); }
+.alb-item:nth-child(3n + 2) { transform: rotate(1.4deg); }
+.alb-item:nth-child(3n) { transform: rotate(-0.4deg); }
+html body .alb button.alb-sticker { display: block; padding: 6px; border: 0; border-radius: 16px; background: var(--alb-frame); }
+.alb-art { position: relative; display: grid; place-items: center; width: 116px; height: 108px; overflow: hidden; border-radius: 11px; background: var(--alb-deep); color: var(--alb-text); }
+html body .alb .alb-item.missing button.alb-sticker { padding: 3px; border: 3px dashed var(--alb-dash); background: transparent; }
+.alb-item.missing .alb-art { opacity: 0.75; }
+html body .alb .alb-item.selected button.alb-sticker { outline: 3px solid #ff6b52; outline-offset: 3px; }
+.alb-sticker:hover .alb-art { filter: brightness(1.12); }
+.alb-tag { padding: 2px 7px; border-radius: 6px; background: var(--alb-deep); color: var(--alb-soft); font-size: 10px; font-weight: 900; text-transform: uppercase; }
+.alb-name { max-width: 100%; font-size: 13px; line-height: 1.3; }
+.alb-empty { grid-column: 1 / -1; padding: 30px 0; text-align: center; color: var(--alb-soft); }
+html body .alb button.alb-act { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--alb-text); color: var(--alb-page) !important; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+html body .alb button.alb-act.get { background: #ff6b52; color: #1b1524 !important; }
+html body .alb button.alb-act.on { background: #7bd14b; color: #1b1524 !important; }
+html body .alb button.alb-act.locked { background: var(--alb-deep); color: var(--alb-soft) !important; }
+
+/* Artes dos itens */
+.alb-mini-card { position: absolute; inset: 0; overflow: hidden; }
+.alb-mini-card::before { content: ''; position: absolute; left: 14px; right: 14px; bottom: 16px; height: 38px; border-radius: 10px; background: var(--alb-line); }
+.alb-name-art { display: inline-block; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 16px; }
+.alb-art .alb-finish-art { display: flex; align-items: center; justify-content: center; width: 98px; height: 82px; overflow: hidden; border-radius: 12px; border: 1px solid var(--alb-line); }
+
+/* Seu visual */
+.alb-look { display: flex; flex-direction: column; gap: 16px; width: 256px; flex-shrink: 0; }
+.alb-polaroid { padding: 8px 8px 4px; border-radius: 12px; background: var(--alb-frame); transform: rotate(-1.5deg); }
+.alb-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 190px; padding: 24px 12px 14px; box-sizing: border-box; overflow: hidden; border-radius: 8px; background: var(--alb-deep); color: var(--alb-text); text-align: center; }
+.alb-stage-banner { position: absolute; left: 0; right: 0; top: 0; height: 74px; background: center / cover no-repeat; }
+.alb-stage-avatar { position: relative; z-index: 2; margin-top: 8px; }
+.alb-stage-name { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; font-size: 21px; font-weight: 800; overflow-wrap: anywhere; }
+.alb-stage-clan { font-size: 12px; align-self: center; }
+.alb-stage-bio { position: relative; z-index: 2; font-size: 12px; color: var(--alb-soft); }
+.alb-polaroid-caption { padding: 6px 0 3px; text-align: center; font-size: 11px; font-weight: 700; color: #6b6075; }
+.alb-selection { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 6px; background: #ffd166; color: #1b1524; transform: rotate(1deg); }
+html body .alb .alb-selection p { margin: 0; color: #1b1524 !important; font-size: 12px; line-height: 1.45; }
+html body .alb .alb-selection p.alb-selection-hint { font-weight: 800; }
+.alb-selection-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+html body .alb .alb-selection button.alb-act { flex: 1; background: #1b1524; color: #fff6ef !important; }
+html body .alb .alb-selection button.alb-act.plain { background: rgba(27, 21, 36, 0.12); color: #1b1524 !important; }
+.alb-equipped { display: flex; flex-direction: column; }
+.alb-equipped h2 { margin-bottom: 4px !important; }
+
+@container (max-width: 720px) {
+  .alb-page { flex-direction: column; align-items: stretch; padding: 16px 14px; }
+  .alb-look { width: auto; }
+}
+@media (max-width: 600px) {
+  .alb { padding: 12px 10px 24px; }
+}
+
+/* No claro, a figurinha colada é branca sobre página quase branca: precisa de sombra */
+html body.light-theme .alb .alb-item.owned button.alb-sticker,
+body.light-theme .alb-polaroid { box-shadow: 0 4px 14px rgba(27, 21, 36, 0.14); }
+
+/* Dentro das Configurações quem rola é o painel de fora */
+.echo-inventory-settings-pane .alb { flex: none; height: auto; overflow: visible; padding: 0; }
+
+/* Tela estreita: foto e bilhete em cima, figurinhas no meio, "Equipado agora" por último */
+@container (max-width: 720px) {
+  .alb-look { display: contents; }
+  .alb-main { order: 1; }
+  .alb-equipped { order: 2; }
+}
+
+/* Botões do topo */
+html body .alb button.alb-btn.alb-close { border: 2px solid var(--alb-line); border-radius: 50%; background: transparent; color: var(--alb-soft) !important; }
+html body .alb button.alb-btn.alb-collection { gap: 10px; min-height: 52px; padding: 0 18px 0 14px; border-radius: 16px; text-align: left; }
+.alb-collection-text { display: flex; flex-direction: column; line-height: 1.2; }
+.alb-collection-text small { font-size: 11px; font-weight: 700; color: var(--alb-soft); }
+.alb-fan { position: relative; width: 42px; height: 30px; flex-shrink: 0; }
+.alb-fan i { position: absolute; top: 3px; width: 20px; height: 24px; box-sizing: border-box; border: 2px solid #fff; border-radius: 5px; transition: transform 0.15s ease; }
+.alb-fan i:nth-child(1) { left: 0; background: #ff6b52; transform: rotate(-14deg); }
+.alb-fan i:nth-child(2) { left: 10px; background: #a78bfa; }
+.alb-fan i:nth-child(3) { left: 20px; background: #ffd166; transform: rotate(13deg); }
+.alb-collection:hover .alb-fan i:nth-child(1) { transform: rotate(-22deg) translateX(-2px); }
+.alb-collection:hover .alb-fan i:nth-child(3) { transform: rotate(21deg) translateX(2px); }
+
+/* Filtros */
+.alb-search { border-radius: 999px; }
+.alb-segment { display: inline-flex; gap: 3px; padding: 4px; border-radius: 999px; background: var(--alb-deep); }
+html body .alb .alb-segment button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--alb-soft) !important; font-size: 12.5px; font-weight: 800; }
+html body .alb .alb-segment button.active { background: #ffd166; color: #1b1524 !important; }
+.alb-sortmenu { position: relative; }
+html body .alb button.alb-sortmenu-button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--alb-deep); color: var(--alb-text) !important; font-size: 13px; font-weight: 800; }
+.alb-sortmenu-list { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: 190px; padding: 7px; border: 1px solid var(--alb-line); border-radius: 16px; background: var(--alb-page); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3); }
+html body .alb .alb-sortmenu-list button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--alb-text) !important; font-size: 13px; font-weight: 700; }
+html body .alb .alb-sortmenu-list button:hover,
+html body .alb .alb-sortmenu-list button[aria-checked='true'] { background: var(--alb-deep); }
+.alb-sortmenu-list span { color: #ff6b52; font-weight: 900; }
+
+/* Espaços "No seu perfil" */
+.alb-equipped h2 { margin-bottom: 12px !important; }
+.alb-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; }
+.alb-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+html body .alb button.alb-slot-box { display: block; width: 72px; height: 66px; padding: 4px; border: 0; border-radius: 13px; background: var(--alb-frame); }
+html body.light-theme .alb .alb-slot.filled button.alb-slot-box { box-shadow: 0 4px 12px rgba(27, 21, 36, 0.14); }
+html body .alb .alb-slot.empty button.alb-slot-box { padding: 0; border: 3px dashed var(--alb-dash); background: transparent; }
+.alb-slot-box:hover { filter: brightness(1.08); }
+.alb-slot-art { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 9px; background: var(--alb-deep); color: var(--alb-text); }
+.alb-slot.empty .alb-slot-art { background: transparent; color: var(--alb-soft); font-size: 24px; font-weight: 700; }
+.alb-slot-text { display: inline-block; max-width: 60px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 17px; font-weight: 800; }
+.alb-slot-finish { display: block; width: 44px; height: 34px; border: 1px solid var(--alb-line); border-radius: 7px; }
+html body .alb button.alb-slot-remove { position: absolute; top: -8px; right: calc(50% - 44px); width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #ff6b52; color: #1b1524 !important; font-size: 15px; font-weight: 900; line-height: 22px; }
+.alb-slot b { font-size: 11px; font-weight: 800; }
+.alb-slot > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10.5px; color: var(--alb-soft); }
+.alb-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }

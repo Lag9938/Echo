@@ -26,11 +26,10 @@ export interface ShopDrop {
 export const CURRENT_SHOP_DROP: ShopDrop | null = {
   id: '2026-10-estacoes',
   title: 'Coleção Estações',
-  tagline: 'Um dragão de fogo, abóboras de Halloween, sakura e asas de cristal para enfeitar o seu avatar.',
+  tagline: 'Abóboras de Halloween, sakura e asas de cristal para enfeitar o seu avatar.',
   startsAt: '2026-10-18T00:00:00-03:00',
   endsAt: '2026-11-30T23:59:59-03:00',
   items: [
-    { kind: 'decoration', id: 'dragon_ring' },
     { kind: 'decoration', id: 'pumpkin_night' },
     { kind: 'decoration', id: 'sakura_bloom' },
     { kind: 'decoration', id: 'crystal_wings' }

@@ -6,8 +6,7 @@ import { revokeAllSpaceInvites } from '../../../lib/spaceInvites'
 import { useSpaceInviteLink } from '../../../hooks/useSpaceInviteLink'
 import {
   CopyIcon,
-  LinkIcon,
-  SparklesIcon
+  LinkIcon
 } from '../../icons'
 
 export interface SpaceInvitesTabProps {
@@ -46,98 +45,76 @@ export const SpaceInvitesTab = memo(function SpaceInvitesTab({
     }
   }
 
+  const inviteMsg = `Entre no meu espaço "${editingSpace.name}" no Echo!\nLink Direto: ${url}\nCódigo de convite: ${code}`
+
   return (
-    <div className="space-settings-tab-pane">
-      <div className="space-settings-pane-header">
-        <h2>Convites do Espaço</h2>
-        <p>Compartilhe o link de convite para que seus amigos possam entrar no seu espaço com um clique. Só quem recebe o link consegue entrar.</p>
+    <div className="ea">
+      <div className="ea-head">
+        <div>
+          <h2>Convites</h2>
+          <p>Chame a turma com um clique.</p>
+        </div>
       </div>
 
-      <div className="invites-card-container">
-        <label className="invite-field-label">LINK DE CONVITE INSTANTÂNEO</label>
-        <div className="invite-input-row">
-          <input
-            type="text"
-            value={fieldValue}
-            readOnly
-            className="invite-code-input"
-          />
+      <div className="ea-ticket">
+        <span className="ea-cap">Ingresso · link de convite</span>
+        <div>
+          <input type="text" value={fieldValue} readOnly aria-label="Link de convite" />
           <button
             type="button"
-            className="ch-create-btn"
+            className="ea-btn ink"
             disabled={!url}
-            style={{ padding: '10px 20px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             onClick={() => {
               if (!url) return
               copyToClipboard(url)
               showToast("Link Copiado!", "Link de convite do espaço copiado com sucesso.", "info")
             }}
           >
-            <LinkIcon style={{ width: '14px', height: '14px' }} />
-            Copiar Link
+            <LinkIcon style={{ width: 14, height: 14 }} />
+            Copiar link
           </button>
         </div>
+        <small>Só entra quem recebe o link.</small>
+      </div>
 
-        <div className="invite-divider" />
-
-        <label className="invite-field-label">MENSAGEM DE CONVITE PRONTA</label>
-        <button
-          type="button"
-          className="invite-message-btn"
-          disabled={!url}
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-          onClick={() => {
-            if (!url) return
-            const inviteMsg = `Entre no meu espaço "${editingSpace.name}" no Echo!\nLink Direto: ${url}\nCódigo de convite: ${code}`
-            copyToClipboard(inviteMsg)
-            showToast("Mensagem Copiada!", "Texto de convite com link e código copiado para a área de transferência.", "info")
-          }}
-        >
-          <CopyIcon style={{ width: '14px', height: '14px' }} />
-          <span>Copiar Mensagem de Convite Pronta</span>
-        </button>
-
-        <div className="invite-help-box" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <SparklesIcon style={{ width: '16px', height: '16px', color: '#00f2fe', flexShrink: 0, marginTop: '2px' }} />
-          <p>
-            <strong>Como funciona:</strong> Seus amigos só precisam clicar no link para entrar. Caso prefiram, podem colar o link ou o código na opção <strong>"Entrar em um Espaço"</strong> no menu superior do Echo.
-          </p>
-        </div>
-
-        <div className="invite-divider" />
-
-        <label className="invite-field-label">SEGURANÇA</label>
-        <p style={{ margin: '0 0 10px 0', fontSize: '12.5px', color: 'var(--text-muted, #94a3b8)' }}>
-          Se um link foi parar em mãos erradas, revogue todos: os links atuais deixam de funcionar e um novo é gerado.
-        </p>
-        {confirmRevoke ? (
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              type="button"
-              className="ch-create-btn"
-              disabled={revoking}
-              style={{ padding: '9px 18px', fontSize: '13px', background: '#ef4444' }}
-              onClick={handleRevokeAll}
-            >
-              {revoking ? 'Revogando...' : 'Sim, revogar todos os links'}
-            </button>
-            <button
-              type="button"
-              className="invite-message-btn"
-              disabled={revoking}
-              onClick={() => setConfirmRevoke(false)}
-            >
-              Cancelar
-            </button>
-          </div>
-        ) : (
+      <div className="ea-invite-row">
+        <div className="ea-message">
+          <span className="ea-cap">Mensagem pronta</span>
+          <p>{url ? inviteMsg : fieldValue}</p>
           <button
             type="button"
-            className="invite-message-btn"
-            onClick={() => setConfirmRevoke(true)}
+            className="ea-btn strong"
+            disabled={!url}
+            onClick={() => {
+              if (!url) return
+              copyToClipboard(inviteMsg)
+              showToast("Mensagem Copiada!", "Texto de convite com link e código copiado para a área de transferência.", "info")
+            }}
           >
-            Revogar todos os links de convite
+            <CopyIcon style={{ width: 14, height: 14 }} />
+            <span>Copiar mensagem de convite pronta</span>
           </button>
+        </div>
+        <div className="ea-note sun">
+          <h3>Como funciona</h3>
+          <p>A pessoa clica no link e entra. Se preferir, cola o link ou o código em <strong>“Entrar em um Espaço”</strong>, no menu de cima do Echo.</p>
+        </div>
+      </div>
+
+      <div className={`ea-security ${confirmRevoke ? 'confirming' : ''}`}>
+        <div>
+          <strong>O link foi parar em mãos erradas?</strong>
+          <span>Revogue todos: os links atuais param de funcionar e um novo é gerado.</span>
+        </div>
+        {confirmRevoke ? (
+          <>
+            <button type="button" className="ea-btn red" disabled={revoking} onClick={handleRevokeAll}>
+              {revoking ? 'Revogando...' : 'Sim, revogar todos os links'}
+            </button>
+            <button type="button" className="ea-btn" disabled={revoking} onClick={() => setConfirmRevoke(false)}>Cancelar</button>
+          </>
+        ) : (
+          <button type="button" className="ea-btn" onClick={() => setConfirmRevoke(true)}>Revogar todos os links de convite</button>
         )}
       </div>
     </div>

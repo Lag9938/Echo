@@ -24,6 +24,7 @@ import { CommunityBadge } from '../CommunityBadge'
 import { useUIStore } from '../../stores/useUIStore'
 import { useNameFontStore } from '../../stores/useNameFontStore'
 import { nameFontStyle, readStoredNameFont } from '../../lib/nameFonts'
+import { BatMascot } from '../icons/EchoLogo'
 import type { MemberProfileModalProps } from '../../types'
 
 export function MemberProfileModal({
@@ -43,7 +44,6 @@ export function MemberProfileModal({
   avatarDecoration,
   profileEffect,
   bannerCustom,
-  bannerPreset,
   onOpenDM,
   onAdjustVolume,
   voicePeer,
@@ -139,7 +139,6 @@ export function MemberProfileModal({
     setTimeout(() => setCopiedHandle(false), 2000)
   }
 
-  const roleColor = inspectedMember.roleColor || 'var(--accent-color, #ff4d8d)'
   const handleName = inspectedMember.user.display_name.toLowerCase().replace(/\s+/g, '')
 
   const presenceLabel =
@@ -155,74 +154,36 @@ export function MemberProfileModal({
 
   const isBlocked = Boolean(!isMe && blockedUserIds?.has(memberId))
 
+  const bannerPill = activeEffectMeta
+    ? `✨ ${isMe ? 'Efeito' : 'Usa'}: ${activeEffectMeta.name}`
+    : activeDecorationMeta
+      ? `✨ ${isMe ? 'Moldura' : 'Usa'}: ${activeDecorationMeta.name}`
+      : isMe
+        ? '✨ Personalizar Cartão'
+        : null
+
   return (
-    <div className="screen-picker-overlay member-profile-overlay" onClick={onClose}>
-      <div className="member-profile-card-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="dj-overlay top" onClick={onClose}>
+      <div className={`dj-window dj-card ${activeEffectMeta ? 'has-effect' : ''}`} onClick={(e) => e.stopPropagation()}>
         <ProfileEffect effectId={profileEffect} />
 
-        {/* 1. Banner com fusão suave em degradê até a superfície Matte */}
+        {/* Banner próprio quando existe; sem ele, a faixa coral com o morcego */}
         <div
-          className={`member-profile-banner ${bannerCustom ? 'has-custom-banner' : `texture-${bannerPreset || 'synthwave'}`}`}
-          style={
-            bannerCustom
-              ? {
-                  backgroundImage: `url(${bannerCustom})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat'
-                }
-              : {
-                  background: `radial-gradient(circle at 80% 20%, ${roleColor}55, transparent 48%), linear-gradient(135deg, ${roleColor}dd 0%, #2a183b 55%, #18171e 100%)`
-                }
-          }
+          className={`dj-cover ${bannerCustom ? 'has-custom-banner' : ''}`}
+          style={bannerCustom ? { backgroundImage: `url(${bannerCustom})` } : undefined}
         >
-          <div className="member-profile-banner-topbar">
-            <div className="member-profile-banner-badges">
-              {activeEffectMeta ? (
-                <button
-                  type="button"
-                  className="member-cosmetic-banner-pill"
-                  onClick={handleOpenEchoShop}
-                  title="Ver efeito na EchoShop"
-                >
-                  <span>✨ {isMe ? `Efeito: ${activeEffectMeta.name}` : `Usa: ${activeEffectMeta.name}`}</span>
-                </button>
-              ) : activeDecorationMeta ? (
-                <button
-                  type="button"
-                  className="member-cosmetic-banner-pill"
-                  onClick={handleOpenEchoShop}
-                  title="Ver moldura na EchoShop"
-                >
-                  <span>✨ {isMe ? `Moldura: ${activeDecorationMeta.name}` : `Usa: ${activeDecorationMeta.name}`}</span>
-                </button>
-              ) : isMe ? (
-                <button
-                  type="button"
-                  className="member-cosmetic-banner-pill"
-                  onClick={handleOpenEchoShop}
-                  title="Personalizar seu cartão na EchoShop"
-                >
-                  <span>✨ Personalizar Cartão</span>
-                </button>
-              ) : null}
-            </div>
-
-            <button
-              type="button"
-              className="member-profile-close-btn"
-              onClick={onClose}
-              title="Fechar perfil"
-            >
-              ✕
+          {!bannerCustom && <span className="dj-band-mascot"><BatMascot size={72} ear="#FFF6EF" /></span>}
+          {bannerPill && (
+            <button type="button" className="dj-cover-pill" onClick={handleOpenEchoShop} title="Abrir a EchoShop">
+              {bannerPill}
             </button>
-          </div>
+          )}
+          <button type="button" className="dj-close" onClick={onClose} title="Fechar perfil" aria-label="Fechar perfil">×</button>
         </div>
 
-        <div className="member-profile-body">
-          {/* 2. Linha do Avatar + Ações Rápidas (sem o balão espremido no meio para nunca vazar do card) */}
-          <div className="member-profile-avatar-row">
-            <div className={`member-profile-avatar-large ${isPoking ? 'poke-animate' : ''}`}>
+        <div className="dj-card-body">
+          <div className="dj-card-top">
+            <div className={`dj-photo ${isPoking ? 'poke' : ''}`}>
               {inspectedMember.user.avatar_url ? (
                 <img src={inspectedMember.user.avatar_url} alt={inspectedMember.user.display_name} />
               ) : (
@@ -231,83 +192,49 @@ export function MemberProfileModal({
               {avatarDecoration && avatarDecoration !== 'none' && (
                 <AvatarDecoration decorationId={avatarDecoration} />
               )}
-              <span className={`member-profile-status-ring ${userPresenceStatus}`} />
+              <span className={`dj-status ${userPresenceStatus}`} />
             </div>
 
-            <div className="member-profile-quick-actions">
+            <div className="dj-actions">
               {isMe ? (
-                <button
-                  type="button"
-                  className="member-quick-pill-btn"
-                  onClick={handleOpenProfileSettings}
-                  title="Editar perfil, avatar e status"
-                >
-                  <span>✏️ Editar Perfil</span>
+                <button type="button" className="dj-btn small" onClick={handleOpenProfileSettings} title="Editar perfil, avatar e status">
+                  Editar Perfil
                 </button>
               ) : (
                 <>
                   <button
                     type="button"
-                    className="member-quick-icon-btn poke"
+                    className="dj-btn dj-icon"
                     onClick={handlePoke}
+                    aria-label="Cutucar"
                     title={pokeCount > 0 ? `Cutucar novamente (x${pokeCount})` : 'Cutucar com efeito sonoro ⚡'}
                   >
-                    <ZapIcon style={{ width: '15px', height: '15px' }} />
-                    {pokeCount > 0 && <span className="poke-counter-badge">x{pokeCount}</span>}
+                    <ZapIcon style={{ width: '16px', height: '16px' }} />
+                    {pokeCount > 0 && <span className="dj-count">x{pokeCount}</span>}
                   </button>
-
                   {onAddFriend && !friendship && (
-                    <button
-                      type="button"
-                      className="member-quick-icon-btn friend-add"
-                      onClick={() => onAddFriend(inspectedMember.user.id, inspectedMember.user.display_name)}
-                      title="Adicionar aos amigos"
-                    >
-                      <UserPlusIcon style={{ width: '15px', height: '15px' }} />
+                    <button type="button" className="dj-btn dj-icon" onClick={() => onAddFriend(inspectedMember.user.id, inspectedMember.user.display_name)} aria-label="Adicionar aos amigos" title="Adicionar aos amigos">
+                      <UserPlusIcon style={{ width: '16px', height: '16px' }} />
                     </button>
                   )}
-
                   {friendship?.status === 'pending' && friendship.initiatorId === currentUser?.id && (
-                    <button
-                      type="button"
-                      className="member-quick-icon-btn friend-pending"
-                      disabled
-                      title="Solicitação de amizade enviada"
-                    >
-                      <ClockIcon style={{ width: '15px', height: '15px' }} />
+                    <button type="button" className="dj-btn dj-icon" disabled aria-label="Solicitação de amizade enviada" title="Solicitação de amizade enviada">
+                      <ClockIcon style={{ width: '16px', height: '16px' }} />
                     </button>
                   )}
-
                   {friendship?.status === 'pending' && friendship.initiatorId !== currentUser?.id && onAcceptFriend && (
-                    <button
-                      type="button"
-                      className="member-quick-icon-btn friend-accept"
-                      onClick={() => onAcceptFriend(friendship.id)}
-                      title="Aceitar pedido de amizade"
-                    >
-                      <UserCheckIcon style={{ width: '15px', height: '15px' }} />
+                    <button type="button" className="dj-btn dj-icon green" onClick={() => onAcceptFriend(friendship.id)} aria-label="Aceitar pedido de amizade" title="Aceitar pedido de amizade">
+                      <UserCheckIcon style={{ width: '16px', height: '16px' }} />
                     </button>
                   )}
-
                   {friendship?.status === 'accepted' && (
-                    <button
-                      type="button"
-                      className="member-quick-icon-btn friend-accepted"
-                      disabled
-                      title="Vocês são amigos no Echo"
-                    >
-                      <UserCheckIcon style={{ width: '15px', height: '15px' }} />
+                    <button type="button" className="dj-btn dj-icon" disabled aria-label="Vocês são amigos no Echo" title="Vocês são amigos no Echo">
+                      <UserCheckIcon style={{ width: '16px', height: '16px' }} />
                     </button>
                   )}
-
                   {voicePeer && onAdjustVolume && (
-                    <button
-                      type="button"
-                      className="member-quick-icon-btn"
-                      onClick={() => onAdjustVolume(voicePeer)}
-                      title="Ajustar volume individual na chamada"
-                    >
-                      <VolumeIcon style={{ width: '15px', height: '15px' }} />
+                    <button type="button" className="dj-btn dj-icon" onClick={() => onAdjustVolume(voicePeer)} aria-label="Ajustar volume individual" title="Ajustar volume individual na chamada">
+                      <VolumeIcon style={{ width: '16px', height: '16px' }} />
                     </button>
                   )}
                 </>
@@ -315,310 +242,156 @@ export function MemberProfileModal({
             </div>
           </div>
 
-          {/* 3. Identidade + Vitrine de Insígnias (sem tripla repetição de Dono) */}
-          <div className="member-profile-header-info">
-            <div className="member-profile-name-line">
-              <div className="member-profile-name-cluster">
-                <h3 className="member-profile-display-name" style={nameFontStyle(isMe ? myNameFont : readStoredNameFont(memberId))}>{inspectedMember.user.display_name}</h3>
-                {memberClanTag && (
-                  <span
-                    className="member-clan-tag"
-                    style={{
-                      color: memberClanTagColor,
-                      borderColor: `${memberClanTagColor}55`,
-                      background: `${memberClanTagColor}15`
-                    }}
-                  >
-                    [{memberClanTag}]
-                  </span>
-                )}
-              </div>
-
-              {/* Vitrine compacta de Insígnias */}
-              {(memberBadge && memberBadge !== 'none') || activeEffectMeta || activeDecorationMeta ? (
-                <div className="member-badge-showcase" title="Insígnias e Coleção">
-                  {memberBadge && memberBadge !== 'none' && (
-                    <CommunityBadge badgeId={memberBadge} size={15} showLabel={false} />
-                  )}
-                  {activeEffectMeta && (
-                    <span className="member-mini-badge pink" title={`Efeito: ${activeEffectMeta.name}`}>
-                      🌸
-                    </span>
-                  )}
-                  {activeDecorationMeta && (
-                    <span className="member-mini-badge cyan" title={`Moldura: ${activeDecorationMeta.name}`}>
-                      💎
-                    </span>
-                  )}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="member-profile-handle-row">
-              <button
-                type="button"
-                className="member-profile-handle-btn"
-                onClick={handleCopyHandle}
-                title="Clique para copiar menção @"
-              >
-                <span>@{handleName}</span>
-                <span className={`handle-copy-hint ${copiedHandle ? 'copied' : ''}`}>
-                  {copiedHandle ? (
-                    '✓ Copiado'
-                  ) : (
-                    <>
-                      <CopyIcon style={{ width: '11px', height: '11px' }} />
-                      <span>Copiar</span>
-                    </>
-                  )}
-                </span>
-              </button>
-              <span className="member-handle-dot" />
-              <span className={`member-presence-inline ${userPresenceStatus}`}>
-                ● {presenceLabel}
+          <div className="dj-name-line">
+            <h3 className="dj-name" style={nameFontStyle(isMe ? myNameFont : readStoredNameFont(memberId))}>{inspectedMember.user.display_name}</h3>
+            {memberClanTag && (
+              <span className="dj-clan" style={{ color: roleInk(memberClanTagColor), borderColor: `${memberClanTagColor}88` }}>
+                [{memberClanTag}]
               </span>
-            </div>
-
-            {/* Balão de pensamento / Status personalizado com largura protegida */}
-            {validCustomStatus && (
-              <div
-                className="member-profile-thought-bubble"
-                onClick={isMe ? handleOpenProfileSettings : undefined}
-                style={{ cursor: isMe ? 'pointer' : 'default' }}
-                title={isMe ? 'Clique para alterar seu status personalizado' : undefined}
-              >
-                <span className="thought-icon">💭</span>
-                <span className="thought-text">{validCustomStatus}</span>
-              </div>
             )}
-          </div>
-
-          {/* 4. Cápsula Interna Matte (#18171e) — Protege leitura contra Efeitos de Vídeo */}
-          <div className="member-matte-well">
-            {/* Atividade em Tempo Real (Jogando ou Em Chamada de Voz) */}
-            {activeGame ? (
-              <div
-                className="member-activity-card gaming"
-                style={{
-                  background: `linear-gradient(135deg, ${gameBrandColor}18 0%, ${gameBrandColor}06 100%)`,
-                  borderColor: `${gameBrandColor}44`
-                }}
-              >
-                <div className="member-activity-header" style={{ color: gameBrandColor }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <GameLogo gameName={activeGame} size={13} />
-                    <span>Jogando Agora</span>
-                  </span>
-                  <span
-                    className="member-activity-live-pill"
-                    style={{
-                      background: `${gameBrandColor}22`,
-                      color: gameBrandColor,
-                      borderColor: `${gameBrandColor}44`
-                    }}
-                  >
-                    AO VIVO
-                  </span>
-                </div>
-                <div className="member-activity-body">
-                  <div
-                    className="member-activity-icon-wrap"
-                    style={{
-                      background: `${gameBrandColor}18`,
-                      border: `1px solid ${gameBrandColor}33`
-                    }}
-                  >
-                    <GameLogo gameName={activeGame} size={22} />
-                  </div>
-                  <div className="member-activity-meta">
-                    <h4 className="member-activity-name">{activeGame}</h4>
-                    <p className="member-activity-sub">
-                      {activeGameStartedAt ? formatGameDuration(activeGameStartedAt) : 'Em partida'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : isVoiceUser ? (
-              <div className="member-activity-card voice">
-                <div className="member-activity-body">
-                  <div className="member-activity-icon-wrap voice">
-                    <MicIcon style={{ width: '17px', height: '17px' }} />
-                  </div>
-                  <div className="member-activity-meta">
-                    <div className="member-activity-voice-label">
-                      <span>Em Canal de Voz</span>
-                      <div className="voice-equalizer-wave">
-                        <span className="voice-wave-bar" />
-                        <span className="voice-wave-bar" />
-                        <span className="voice-wave-bar" />
-                      </div>
-                    </div>
-                    <h4 className="member-activity-name">{voiceChannelName || 'Sala de Áudio'}</h4>
-                  </div>
-                </div>
+            {(memberBadge && memberBadge !== 'none') || activeEffectMeta || activeDecorationMeta ? (
+              <div className="dj-badges" title="Insígnias e Coleção">
+                {memberBadge && memberBadge !== 'none' && <CommunityBadge badgeId={memberBadge} size={18} showLabel={false} />}
+                {activeEffectMeta && <span className="dj-mini" title={`Efeito: ${activeEffectMeta.name}`}>🌸</span>}
+                {activeDecorationMeta && <span className="dj-mini" title={`Moldura: ${activeDecorationMeta.name}`}>💎</span>}
               </div>
             ) : null}
+          </div>
 
-            {/* VISÃO 1 (PRÓPRIO PERFIL): Vitrine de Cosméticos Equipados -> Retenção na EchoShop */}
-            {isMe && (
-              <div className="member-loadout-section">
-                <div className="member-section-header-row">
-                  <span className="member-profile-section-title">✨ COSMÉTICOS EQUIPADOS</span>
-                  <button
-                    type="button"
-                    className="member-section-link-btn"
-                    onClick={handleOpenEchoShop}
-                  >
-                    Abrir EchoShop →
-                  </button>
-                </div>
-                <div className="member-loadout-grid">
-                  <button
-                    type="button"
-                    className="member-loadout-item"
-                    onClick={handleOpenEchoShop}
-                    title="Trocar Efeito de Perfil na EchoShop"
-                  >
-                    <span className="member-loadout-swatch">🌸</span>
-                    <div className="member-loadout-info">
-                      <span className="member-loadout-type">Efeito de Perfil</span>
-                      <span className="member-loadout-name">
-                        {activeEffectMeta ? activeEffectMeta.name : 'Escolher na Loja'}
-                      </span>
-                    </div>
-                  </button>
+          <div className="dj-handle">
+            <button type="button" onClick={handleCopyHandle} title="Clique para copiar menção @">
+              <span>@{handleName}</span>
+              {copiedHandle ? <span>✓ Copiado</span> : <><CopyIcon style={{ width: '12px', height: '12px' }} /><span>Copiar</span></>}
+            </button>
+            <span className="dj-presence">● {presenceLabel}</span>
+          </div>
 
-                  <button
-                    type="button"
-                    className="member-loadout-item"
-                    onClick={handleOpenEchoShop}
-                    title="Trocar Moldura de Avatar na EchoShop"
-                  >
-                    <span className="member-loadout-swatch">💎</span>
-                    <div className="member-loadout-info">
-                      <span className="member-loadout-type">Moldura</span>
-                      <span className="member-loadout-name">
-                        {activeDecorationMeta ? activeDecorationMeta.name : 'Escolher na Loja'}
-                      </span>
-                    </div>
-                  </button>
-                </div>
+          {validCustomStatus && (
+            <div
+              className="dj-bubble"
+              onClick={isMe ? handleOpenProfileSettings : undefined}
+              style={{ cursor: isMe ? 'pointer' : 'default' }}
+              title={isMe ? 'Clique para alterar seu status personalizado' : undefined}
+            >
+              {validCustomStatus}
+            </div>
+          )}
+
+          {activeGame ? (
+            <div className="dj-activity">
+              <span className="dj-activity-icon"><GameLogo gameName={activeGame} size={24} /></span>
+              <div className="dj-activity-text">
+                Jogando agora
+                <strong style={{ color: '#1b1524' }}>{activeGame}</strong>
+                {activeGameStartedAt ? formatGameDuration(activeGameStartedAt) : 'Em partida'}
               </div>
-            )}
-
-            {/* Cargos no Espaço (Único lugar para cargos, sem tripla redundância!) */}
-            <div className="member-profile-roles-section">
-              <span className="member-profile-section-title">CARGOS NO ESPAÇO</span>
-              <div className="member-profile-roles-wrap">
-                {inspectedMember.roles && inspectedMember.roles.length > 0 ? (
-                  inspectedMember.roles.map(r => {
-                    const isOwnerRole = r.name.toLowerCase().includes('dono') || isServerOwner
-                    const cleanRoleName = r.name.replace(/^[\p{Emoji}\s]+/gu, '').trim() || r.name
-                    return (
-                      <span
-                        key={r.id}
-                        className="member-role-pill"
-                        style={{
-                          color: roleInk(r.color),
-                          borderColor: `${r.color}55`,
-                          background: `${r.color}16`,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px'
-                        }}
-                      >
-                        <span className="role-dot" style={{ background: r.color }} />
-                        {isOwnerRole && <CrownIcon style={{ width: '11px', height: '11px', color: r.color }} />}
-                        <span>{cleanRoleName}</span>
-                      </span>
-                    )
-                  })
-                ) : (
-                  <span
-                    className="member-role-pill default"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                  >
-                    <span className="role-dot" />
-                    {isServerOwner && <CrownIcon style={{ width: '11px', height: '11px', color: '#ffb703' }} />}
-                    <span>{inspectedMember.roleName?.replace(/^[\p{Emoji}\s]+/gu, '').trim() || 'Membro'}</span>
-                  </span>
-                )}
+              <span className="dj-live" style={{ boxShadow: `0 0 0 2px ${gameBrandColor}` }}>AO VIVO</span>
+            </div>
+          ) : isVoiceUser ? (
+            <div className="dj-activity voice">
+              <span className="dj-activity-icon"><MicIcon style={{ width: '18px', height: '18px' }} /></span>
+              <div className="dj-activity-text">
+                Em canal de voz
+                <strong style={{ color: '#1b1524' }}>{voiceChannelName || 'Sala de Áudio'}</strong>
               </div>
             </div>
+          ) : null}
 
-            {/* VISÃO 2 (OUTRO MEMBRO): Nota Pessoal Compacta sob Demanda */}
-            {!isMe && (
-              <div className="member-private-note-section">
-                {!isNoteOpen && !personalNote.trim() ? (
-                  <button
-                    type="button"
-                    className="member-compact-note-trigger"
-                    onClick={() => setIsNoteOpen(true)}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <LockIcon style={{ width: '11px', height: '11px' }} />
-                      <span>Nota privada sobre @{handleName}</span>
-                    </span>
-                    <span className="member-compact-note-add">+ Adicionar</span>
-                  </button>
-                ) : (
-                  <div className="member-note-expanded">
-                    <label className="member-private-note-label">
-                      <LockIcon style={{ width: '11px', height: '11px' }} />
-                      <span>NOTA PESSOAL (SÓ VOCÊ VÊ)</span>
-                    </label>
-                    <textarea
-                      className="member-private-note-input"
-                      rows={2}
-                      value={personalNote}
-                      onChange={(e) => handleNoteChange(e.target.value)}
-                      onBlur={() => {
-                        if (!personalNote.trim()) setIsNoteOpen(false)
-                      }}
-                      placeholder="Adicione uma anotação privada sobre este membro..."
-                    />
-                  </div>
-                )}
+          {isMe && (
+            <div className="dj-section">
+              <div className="dj-row">
+                <span className="dj-label">Cosméticos equipados</span>
+                <span className="dj-spacer" />
+                <button type="button" className="dj-link" onClick={handleOpenEchoShop}>Abrir EchoShop →</button>
               </div>
-            )}
+              <div className="dj-row" style={{ flexWrap: 'nowrap' }}>
+                <button type="button" className="dj-loadout" onClick={handleOpenEchoShop} title="Trocar Efeito de Perfil na EchoShop">
+                  Efeito de Perfil
+                  <strong>{activeEffectMeta ? activeEffectMeta.name : 'Escolher na Loja'}</strong>
+                </button>
+                <button type="button" className="dj-loadout" onClick={handleOpenEchoShop} title="Trocar Moldura de Avatar na EchoShop">
+                  Moldura
+                  <strong>{activeDecorationMeta ? activeDecorationMeta.name : 'Escolher na Loja'}</strong>
+                </button>
+              </div>
+            </div>
+          )}
 
-            {/* CTA Principal */}
-            <div className="member-profile-actions">
-              {isMe ? (
-                <button
-                  type="button"
-                  className="member-profile-action-btn primary"
-                  onClick={handleOpenEchoShop}
-                >
-                  <span>✨ Personalizar Cartão na EchoShop</span>
-                </button>
+          <div className="dj-section">
+            <span className="dj-label">Cargos no espaço</span>
+            <div className="dj-row">
+              {inspectedMember.roles && inspectedMember.roles.length > 0 ? (
+                inspectedMember.roles.map(r => {
+                  const isOwnerRole = r.name.toLowerCase().includes('dono') || isServerOwner
+                  const cleanRoleName = r.name.replace(/^[\p{Emoji}\s]+/gu, '').trim() || r.name
+                  return (
+                    <span key={r.id} className="dj-role" style={{ color: roleInk(r.color) }}>
+                      <i style={{ background: r.color }} />
+                      {isOwnerRole && <CrownIcon style={{ width: '11px', height: '11px' }} />}
+                      <span>{cleanRoleName}</span>
+                    </span>
+                  )
+                })
               ) : (
-                <button
-                  type="button"
-                  className="member-profile-action-btn primary"
-                  onClick={() => onOpenDM(inspectedMember.user.id)}
-                >
-                  <MessageSquareIcon />
-                  <span>Conversar no Privado</span>
-                </button>
+                <span className="dj-role">
+                  <i style={{ background: '#8a8296' }} />
+                  {isServerOwner && <CrownIcon style={{ width: '11px', height: '11px' }} />}
+                  <span>{inspectedMember.roleName?.replace(/^[\p{Emoji}\s]+/gu, '').trim() || 'Membro'}</span>
+                </span>
               )}
             </div>
           </div>
 
-          {/* 5. Rodapé: só o bloquear/desbloquear (os selos "Fundador do Espaço" e "Echo Pass" saíram: não diziam nada) */}
+          {!isMe && (
+            !isNoteOpen && !personalNote.trim() ? (
+              <div className="dj-note">
+                <LockIcon style={{ width: '12px', height: '12px' }} />
+                <span>Nota privada sobre @{handleName}</span>
+                <span className="dj-spacer" />
+                <button type="button" className="dj-link" onClick={() => setIsNoteOpen(true)}>+ Adicionar</button>
+              </div>
+            ) : (
+              <div className="dj-section">
+                <label className="dj-label" htmlFor="dj-note">
+                  <LockIcon style={{ width: '12px', height: '12px' }} /> Nota pessoal (só você vê)
+                </label>
+                <textarea
+                  id="dj-note"
+                  className="dj-note-input"
+                  rows={2}
+                  value={personalNote}
+                  onChange={(e) => handleNoteChange(e.target.value)}
+                  onBlur={() => { if (!personalNote.trim()) setIsNoteOpen(false) }}
+                  placeholder="Adicione uma anotação privada sobre este membro..."
+                />
+              </div>
+            )
+          )}
+
+          {isMe ? (
+            <button type="button" className="dj-btn coral wide" onClick={handleOpenEchoShop}>
+              Personalizar Cartão na EchoShop
+            </button>
+          ) : (
+            <button type="button" className="dj-btn coral wide" onClick={() => onOpenDM(inspectedMember.user.id)}>
+              <MessageSquareIcon />
+              <span>Conversar no Privado</span>
+            </button>
+          )}
+
           {!isMe && onBlockUser && onUnblockUser && (
-            <div className="member-profile-footer" style={{ justifyContent: 'flex-end' }}>
+            <div className="dj-row">
+              <span className="dj-spacer" />
               <button
                 type="button"
-                className={`member-footer-block-link ${isBlocked ? 'unblock' : ''}`}
+                className="dj-link"
                 onClick={() =>
                   isBlocked
                     ? onUnblockUser(memberId, inspectedMember.user.display_name)
                     : onBlockUser(memberId, inspectedMember.user.display_name)
                 }
               >
-                <BanIcon style={{ width: '11px', height: '11px' }} />
-                <span>{isBlocked ? 'Desbloquear' : 'Bloquear'}</span>
+                <BanIcon style={{ width: '11px', height: '11px' }} /> {isBlocked ? 'Desbloquear' : 'Bloquear'}
               </button>
             </div>
           )}
@@ -627,4 +400,3 @@ export function MemberProfileModal({
     </div>
   )
 }
-

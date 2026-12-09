@@ -20,6 +20,11 @@ body .dm-search-input:focus-visible,
 body .friends-search-input:focus-visible {
   outline: none !important;
 }
+/* O mesmo para os campos das telas novas e do chat. A classe repetida vence a regra geral acima. */
+html body :is(.alb-search, .dj-field, .friends-search-row, .dm-search, .call-invite-search, .composer, .thread-panel-composer,
+  .saved-search-wrap, .channel-search-field) :is(input, textarea):focus-visible:focus-visible:focus-visible {
+  outline: none !important;
+}
 body .channels-search-box:focus-within,
 body .dm-search-wrap:focus-within,
 body .friends-search-wrap:focus-within {

@@ -13,6 +13,8 @@ import {
 } from '../icons'
 import { useSpacesStore } from '../../stores/useSpacesStore'
 import { useUIStore } from '../../stores/useUIStore'
+import { CallElapsed } from '../voice/CallHeaderMeta'
+import { isMusicBotIdentity } from '../../lib/musicBotState'
 
 export interface TopBarProps {
   isTopbarVisible?: boolean
@@ -263,6 +265,16 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
         const hasActiveVoice = spaceChs.some(c => c.type === 'voice' && ((spaceVoiceUsers[c.id] && spaceVoiceUsers[c.id].length > 0) || (activeVoiceChannelId === c.id && participants.length > 0)))
         const isSelected = (page === 'Servidores') && ((expandedSpace === space.id) || (!expandedSpace && spaces[0]?.id === space.id))
 
+        const textCount = spaceChs.filter(c => c.type === 'text').length
+        const voiceChs = spaceChs.filter(c => c.type === 'voice')
+
+        // Quem está em call agora: a minha sala tem prioridade; senão, a primeira com gente
+        const peopleIn = (id: string): any[] =>
+          (activeVoiceChannelId === id && participants.length > 0 ? participants : spaceVoiceUsers[id] || [])
+            .filter(p => p?.userId && !isMusicBotIdentity(p.userId))
+        const liveCh = voiceChs.find(c => c.id === activeVoiceChannelId && peopleIn(c.id).length > 0) || voiceChs.find(c => peopleIn(c.id).length > 0)
+        const livePeople = liveCh ? peopleIn(liveCh.id) : []
+
         // Calcula centro do item mantendo card dentro da janela
         const centerX = rect.left + (rect.width / 2)
         const clampedX = Math.max(135, Math.min(window.innerWidth - 135, centerX))
@@ -308,61 +320,62 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               hideTopbar(800)
             }}
           >
-            <div 
+            <div
               className="topbar-server-card-banner"
-              style={{
-                background: space.banner_url ? `url(${space.banner_url}) center/cover` : getServerGradient(space.name)
-              }}
-            />
-            <div className="topbar-server-card-content">
-              <div className="topbar-server-card-top">
-                <div 
-                  className="topbar-server-card-avatar"
-                  style={{
-                    background: space.icon_url ? '#10131a' : getServerGradient(space.name)
-                  }}
-                >
-                  {space.icon_url ? (
-                    <img src={space.icon_url} alt={space.name} />
-                  ) : (
-                    getServerInitials(space.name)
-                  )}
-                </div>
-                <div className="topbar-server-card-titles">
-                  <div className="topbar-server-card-name-row">
-                    <h4 className="topbar-server-card-name" title={space.name}>{space.name}</h4>
-                    {space.creator_id === currentUserId && (
-                      <span className="topbar-server-card-crown" title="Você é o Criador do Espaço">👑</span>
-                    )}
-                  </div>
-                  <span className="topbar-server-card-category">Espaço Echo</span>
-                </div>
+              style={{ background: space.banner_url ? `url(${space.banner_url}) center/cover` : '#ff6b52' }}
+            >
+              <div
+                className="topbar-server-card-avatar"
+                style={{ background: space.icon_url ? '#10131a' : getServerGradient(space.name) }}
+              >
+                {space.icon_url ? <img src={space.icon_url} alt={space.name} /> : getServerInitials(space.name)}
               </div>
-
+              <div className="topbar-server-card-titles">
+                <h4 className="topbar-server-card-name" title={space.name}>{space.name}</h4>
+                <span className="topbar-server-card-category">
+                  Espaço Echo
+                  {space.creator_id === currentUserId && <span title="Você é o Criador do Espaço"> · seu</span>}
+                </span>
+              </div>
+            </div>
+            <div className="topbar-server-card-content">
               {space.description && (
                 <p className="topbar-server-card-desc">{space.description}</p>
               )}
 
-              <div className="topbar-server-card-stats">
-                <span className="topbar-server-card-chip" title={`${spaceChs.filter(c => c.type === 'text').length} canais de texto`}>
-                  <HashtagIcon style={{ width: '12px', height: '12px' }} />
-                  <span>{spaceChs.filter(c => c.type === 'text').length} texto</span>
-                </span>
-                <span className="topbar-server-card-chip" title={`${spaceChs.filter(c => c.type === 'voice').length} canais de voz`}>
-                  <VolumeIcon style={{ width: '12px', height: '12px' }} />
-                  <span>{spaceChs.filter(c => c.type === 'voice').length} voz</span>
-                </span>
-                {hasActiveVoice && (
-                  <span className="topbar-server-card-chip voice-active" title="Membros conversando em chamada de voz">
-                    <span className="topbar-card-live-dot" />
-                    <span>Voz Ativa</span>
+              {liveCh ? (
+                <div className="topbar-server-card-call">
+                  <span className="topbar-card-faces" aria-hidden="true">
+                    {livePeople.slice(0, 4).map(p => (
+                      <span key={p.userId} className="topbar-card-face" title={p.displayName}>
+                        {p.avatarUrl ? <img src={p.avatarUrl} alt="" /> : String(p.displayName || '?').slice(0, 1).toUpperCase()}
+                      </span>
+                    ))}
+                    {livePeople.length > 4 && <span className="topbar-card-face">+{livePeople.length - 4}</span>}
                   </span>
-                )}
+                  <span className="topbar-card-call-text">
+                    <strong>Na call agora</strong>
+                    <small>{liveCh.name}{liveCh.id === activeVoiceChannelId && <> · <CallElapsed /></>}</small>
+                  </span>
+                </div>
+              ) : (
+                <p className="topbar-server-card-empty">{hasActiveVoice ? 'Tem gente em call' : 'Ninguém em call agora'}</p>
+              )}
+
+              <div className="topbar-server-card-stats">
+                <span className="topbar-server-card-chip" title={`${textCount} canais de texto`}>
+                  <HashtagIcon style={{ width: '12px', height: '12px' }} />
+                  <span>{textCount} texto</span>
+                </span>
+                <span className="topbar-server-card-chip" title={`${voiceChs.length} canais de voz`}>
+                  <VolumeIcon style={{ width: '12px', height: '12px' }} />
+                  <span>{voiceChs.length} {voiceChs.length === 1 ? 'sala de voz' : 'salas de voz'}</span>
+                </span>
               </div>
 
               <div className="topbar-server-card-footer">
                 <span className="topbar-server-card-hint">
-                  {isSelected ? '● Espaço selecionado' : 'Clique para acessar'}
+                  {isSelected ? 'Você está aqui' : 'Entrar no espaço'}
                 </span>
               </div>
             </div>
@@ -464,8 +477,9 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             aria-label="Configurações"
           >
             <svg className="topbar-icon-svg icon-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-              <circle cx="12" cy="12" r="3" />
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2.2" />
+              <circle cx="8" cy="17" r="2.2" />
             </svg>
           </button>
 

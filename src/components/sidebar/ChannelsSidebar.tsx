@@ -30,9 +30,10 @@ import {
   PlusIcon,
   ScreenIcon,
   SearchIcon,
-  SettingsIcon,
   UserIcon,
   UserPlusIcon,
+  SlidersIcon,
+  PlayIcon,
   UsersIcon,
   VolumeIcon
 } from '../icons'
@@ -137,6 +138,9 @@ export interface ChannelsSidebarProps {
   canUserDo: (spaceId: string, userId: string, perm: keyof RolePermissions) => boolean
   canViewChannel?: (channel: Channel, userId: string) => boolean
   setVolumeControlUser: (user: any) => void
+  /** Volume que só eu ouço, por pessoa (0 a 200) */
+  userVolumes?: Record<string, number>
+  setUserVolumes?: (v: Record<string, number>) => void
   spaceMembers?: any[]
   isConnected: boolean
   showToast: (title: string, message: string, type?: any) => void
@@ -238,6 +242,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
     setShowSoundboardModal,
     canUserDo,
     setVolumeControlUser,
+    userVolumes = {},
+    setUserVolumes,
     isConnected,
     showToast,
     newChannelIsPrivate,
@@ -701,7 +707,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                                 }}
                                 title={`Assistir transmissão ao vivo de ${p.displayName}`}
                               >
-                                Assistir
+                                <PlayIcon style={{ width: 13, height: 13 }} />
+                                <span>Assistir</span>
                               </button>
                             )}
                             {p.isMuted && (
@@ -914,8 +921,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                         className="server-dropdown-item" 
                         onClick={() => { setShowServerDropdown(false); openSpaceSettings(activeSpace); }}
                       >
-                        <SettingsIcon style={{ width: '15px', height: '15px', color: '#94a3b8' }} />
-                        <span>Configurações do Espaço</span>
+                        <SlidersIcon />
+                        <span title="Configurações do Espaço">Ajustes</span>
                       </button>
                     )}
                     {canCreateInvite && (
@@ -929,7 +936,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                         style={{ color: 'var(--accent-color, #00f2fe)', fontWeight: 600 }}
                       >
                         <UserPlusIcon style={{ width: '15px', height: '15px', color: 'var(--accent-color, #00f2fe)' }} />
-                        <span>Convidar Pessoas</span>
+                        <span title="Convidar Pessoas">Convidar</span>
                       </button>
                     )}
                     {canUserDo(activeSpace.id, user.id, 'manageChannels') && (
@@ -953,7 +960,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                       }}
                     >
                       <SearchIcon />
-                      <span>Buscar canal</span>
+                      <span title="Buscar canal">Buscar</span>
                     </button>
                     {!collapsed && (
                       <button
@@ -962,7 +969,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                         onClick={() => { setShowServerDropdown(false); setSidebarOpen(false) }}
                       >
                         <PanelLeftCloseIcon />
-                        <span>Ocultar barra de canais</span>
+                        <span title="Ocultar barra de canais">Ocultar</span>
                       </button>
                     )}
                     <button 
@@ -971,7 +978,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                       onClick={() => { setShowServerDropdown(false); toggleMuteSpace(activeSpace.id); }}
                     >
                       {mutedSpaces.has(activeSpace.id) ? <BellIcon /> : <BellOffIcon />}
-                      <span>{mutedSpaces.has(activeSpace.id) ? 'Ativar Notificações' : 'Silenciar Espaço'}</span>
+                      <span title={mutedSpaces.has(activeSpace.id) ? 'Ativar Notificações' : 'Silenciar Espaço'}>{mutedSpaces.has(activeSpace.id) ? 'Ativar' : 'Silenciar'}</span>
                     </button>
                     {activeSpace.creator_id !== user.id && (
                       <button 
@@ -1367,6 +1374,9 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                   <div
                     className="voice-user-menu-popover"
                     style={{ left: `${voiceUserMenu.x}px`, top: `${voiceUserMenu.y}px` }}
+                    ref={el => {
+                      if (el) el.style.top = `${Math.max(8, Math.min(voiceUserMenu.y, window.innerHeight - el.offsetHeight - 8))}px`
+                    }}
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="voice-user-menu-header">
@@ -1386,8 +1396,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                       <div className="voice-user-menu-info">
                         <span className="voice-user-menu-name">{voiceUserMenu.participant.displayName}</span>
                         <span className="voice-user-menu-sub">
-                          <VolumeIcon style={{ width: '11px', height: '11px' }} />
-                          <span>{voiceUserMenu.channel.name}</span>
+                          <span>em {voiceUserMenu.channel.name}</span>
                         </span>
                         {voiceUserMenu.isSharer && (
                           <span className="voice-user-menu-live-tag">
@@ -1408,29 +1417,48 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                           }}
                         >
                           <ScreenIcon style={{ width: '15px', height: '15px' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span style={{ fontWeight: 700, fontSize: '13px' }}>Assistir Transmissão</span>
-                            <span style={{ fontSize: '10px', opacity: 0.85 }}>Sintonizar na tela ao vivo</span>
-                          </div>
+                          <span>Assistir a tela</span>
                         </button>
                       )}
 
-                      {voiceUserMenu.participant.userId !== user.id && (
-                        <button
-                          type="button"
-                          className="voice-user-menu-item"
-                          onClick={() => {
-                            setVolumeControlUser(voiceUserMenu.participant)
-                            setVoiceUserMenu(null)
-                          }}
-                        >
-                          <VolumeIcon style={{ width: '15px', height: '15px' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span>Ajustar Volume</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Volume individual e áudio</span>
+                      {voiceUserMenu.participant.userId !== user.id && (() => {
+                        const peerId = voiceUserMenu.participant.userId
+                        const volume = userVolumes[peerId] ?? 100
+                        return (
+                          <div className="voice-user-menu-volume">
+                            <div className="voice-user-menu-volume-head">
+                              <span>Volume</span>
+                              <span>{volume}%</span>
+                            </div>
+                            {setUserVolumes && (
+                              <input
+                                type="range"
+                                min={0}
+                                max={200}
+                                step={1}
+                                value={volume}
+                                aria-label={`Volume de ${voiceUserMenu.participant.displayName}`}
+                                style={{ '--fill': `${volume / 2}%` } as React.CSSProperties}
+                                onChange={(e) => {
+                                  const next = { ...userVolumes, [peerId]: Number(e.target.value) }
+                                  setUserVolumes(next)
+                                  localStorage.setItem('echo-user-volumes', JSON.stringify(next))
+                                }}
+                              />
+                            )}
+                            <button
+                              type="button"
+                              className="voice-user-menu-more"
+                              onClick={() => {
+                                setVolumeControlUser(voiceUserMenu.participant)
+                                setVoiceUserMenu(null)
+                              }}
+                            >
+                              Mais ajustes de áudio
+                            </button>
                           </div>
-                        </button>
-                      )}
+                        )
+                      })()}
 
                       {onInspectMember && (
                         <button
@@ -1448,11 +1476,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                             setVoiceUserMenu(null)
                           }}
                         >
-                          <UserIcon style={{ width: '15px', height: '15px' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span>Ver Perfil</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Cargos e emblemas</span>
-                          </div>
+                          <span className="voice-user-menu-seal blue"><UserIcon style={{ width: '15px', height: '15px' }} /></span>
+                          <span>Ver perfil</span>
                         </button>
                       )}
 
@@ -1465,11 +1490,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                             setVoiceUserMenu(null)
                           }}
                         >
-                          <MessageSquareIcon style={{ width: '15px', height: '15px' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span>Conversar no Privado</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Abrir mensagem direta</span>
-                          </div>
+                          <span className="voice-user-menu-seal teal"><MessageSquareIcon style={{ width: '15px', height: '15px' }} /></span>
+                          <span>Conversar no privado</span>
                         </button>
                       )}
 
@@ -1482,11 +1504,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                             className="voice-user-menu-item"
                             onClick={() => setIsMoveSubmenuOpen(!isMoveSubmenuOpen)}
                           >
-                            <VolumeIcon style={{ width: '15px', height: '15px', color: '#1eb4ff' }} />
-                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left', flex: 1 }}>
-                              <span style={{ color: '#1eb4ff' }}>Mover para Canal...</span>
-                              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Mudar membro de sala</span>
-                            </div>
+                            <span className="voice-user-menu-seal violet"><VolumeIcon style={{ width: '15px', height: '15px' }} /></span>
+                            <span style={{ flex: 1, textAlign: 'left' }}>Mover para outra sala</span>
                             <ChevronRightIcon style={{ width: '13px', height: '13px', color: 'var(--text-muted)', transform: isMoveSubmenuOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s ease' }} />
                           </button>
 
@@ -1517,44 +1536,44 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                         </>
                       )}
 
-                      {canMute && voiceUserMenu.participant.userId !== user.id && (
-                        <button
-                          type="button"
-                          className="voice-user-menu-item"
-                          onClick={() => {
-                            const { displayName } = voiceUserMenu.participant
-                            serverMuteParticipant?.(voiceUserMenu.participant.userId).then(ok => {
-                              if (ok) showToast('Membro Silenciado', `${displayName} foi silenciado no servidor.`, 'info')
-                            })
-                            setVoiceUserMenu(null)
-                          }}
-                        >
-                          <MicOffIcon style={{ width: '15px', height: '15px', color: '#e0554c' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span style={{ color: '#e0554c' }}>Silenciar no Servidor</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Desativa o mic do usuário</span>
-                          </div>
-                        </button>
-                      )}
+                      {voiceUserMenu.participant.userId !== user.id && (canMute || canDisconnect) && (
+                        <div className="voice-user-menu-mods">
+                        {canMute && voiceUserMenu.participant.userId !== user.id && (
+                          <button
+                            type="button"
+                            className="voice-user-menu-item mod"
+                            title="Silenciar no servidor (desativa o mic da pessoa)"
+                            onClick={() => {
+                              const { displayName } = voiceUserMenu.participant
+                              serverMuteParticipant?.(voiceUserMenu.participant.userId).then(ok => {
+                                if (ok) showToast('Membro Silenciado', `${displayName} foi silenciado no servidor.`, 'info')
+                              })
+                              setVoiceUserMenu(null)
+                            }}
+                          >
+                            <MicOffIcon style={{ width: '14px', height: '14px' }} />
+                            <span>Silenciar</span>
+                          </button>
+                        )}
 
-                      {canDisconnect && voiceUserMenu.participant.userId !== user.id && (
-                        <button
-                          type="button"
-                          className="voice-user-menu-item"
-                          onClick={() => {
-                            const { displayName } = voiceUserMenu.participant
-                            disconnectParticipant?.(voiceUserMenu.participant.userId).then(ok => {
-                              if (ok) showToast('Desconectado', `${displayName} foi desconectado da chamada.`, 'info')
-                            })
-                            setVoiceUserMenu(null)
-                          }}
-                        >
-                          <PhoneOffIcon style={{ width: '15px', height: '15px', color: '#e0554c' }} />
-                          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, textAlign: 'left' }}>
-                            <span style={{ color: '#e0554c' }}>Desconectar da Sala</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Expulsa da chamada de voz</span>
-                          </div>
-                        </button>
+                        {canDisconnect && voiceUserMenu.participant.userId !== user.id && (
+                          <button
+                            type="button"
+                            className="voice-user-menu-item mod"
+                            title="Desconectar da sala"
+                            onClick={() => {
+                              const { displayName } = voiceUserMenu.participant
+                              disconnectParticipant?.(voiceUserMenu.participant.userId).then(ok => {
+                                if (ok) showToast('Desconectado', `${displayName} foi desconectado da chamada.`, 'info')
+                              })
+                              setVoiceUserMenu(null)
+                            }}
+                          >
+                            <PhoneOffIcon style={{ width: '14px', height: '14px' }} />
+                            <span>Tirar</span>
+                          </button>
+                        )}
+                        </div>
                       )}
                     </div>
                   </div>

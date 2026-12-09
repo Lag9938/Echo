@@ -1,22 +1,19 @@
+import type { ReactNode } from 'react'
 import { DecoratedAvatar } from '../DecoratedAvatar'
 import { ProfileEffect } from '../ProfileEffect'
 import { nameFontStyle } from '../../lib/nameFonts'
 
-export interface ShopLookRow {
-  label: string
-  value: string
-  onChange: () => void
+export interface ShopLookSlot {
+  kind: 'decoration' | 'font' | 'color' | 'effect' | 'finish'
+  /** Id do que está em uso; sem `name` o espaço fica vazio */
+  id: string
+  name?: string
+  onOpen: () => void
+  /** Presente quando dá para tirar */
+  onRemove?: () => void
 }
 
-/** O item que a pessoa está "provando" na seção aberta (ainda não equipado) */
-export interface ShopLookTrial {
-  label: string
-  /** Pode equipar agora? (já adquirido e, para fontes VIP, com o Echo VIP) */
-  canEquip: boolean
-  hint?: string
-  onEquip: () => void
-  onUndo: () => void
-}
+const SLOT_LABEL: Record<ShopLookSlot['kind'], string> = { decoration: 'Moldura', font: 'Fonte', color: 'Cor', effect: 'Efeito', finish: 'Cartão' }
 
 interface ShopLookPanelProps {
   displayName: string
@@ -26,13 +23,18 @@ interface ShopLookPanelProps {
   nameFontId?: string
   profileEffectId?: string
   cardFinishId?: string
-  rows: ShopLookRow[]
-  trial: ShopLookTrial | null
+  clanTag?: string
+  clanTagColor?: string
+  bio?: string
+  bannerCustom?: string
+  slots: ShopLookSlot[]
+  /** Bilhete do item selecionado na página */
+  selection?: ReactNode
 }
 
 /**
- * "Seu visual": o perfil como ele fica agora, sempre à vista ao lado da loja. Ao selecionar um item numa grade ele é
- * aplicado aqui antes de equipar (decoração, fonte, cor do nome, efeito de perfil e acabamento), com os botões Equipar e Desfazer.
+ * "Seu visual": a foto colada na página do álbum. O item selecionado é aplicado aqui antes de equipar
+ * (decoração, fonte, cor do nome, efeito de perfil e acabamento), com os espaços do que está em uso logo abaixo.
  */
 export function ShopLookPanel({
   displayName,
@@ -42,53 +44,61 @@ export function ShopLookPanel({
   nameFontId,
   profileEffectId,
   cardFinishId,
-  rows,
-  trial
+  clanTag,
+  clanTagColor,
+  bio,
+  bannerCustom,
+  slots,
+  selection
 }: ShopLookPanelProps) {
   const effectClass = nameEffectId && nameEffectId !== 'none' ? `name-effect-${nameEffectId}` : ''
   const finishClass = cardFinishId && cardFinishId !== 'none' ? `preview-${cardFinishId}` : ''
+  const slotArt = (slot: ShopLookSlot) => {
+    if (slot.kind === 'decoration') return <DecoratedAvatar avatarUrl={avatarUrl} displayName={displayName} decorationId={slot.id} size={44} />
+    if (slot.kind === 'font') return <span className="alb-slot-text" style={nameFontStyle(slot.id)}>{displayName}</span>
+    if (slot.kind === 'color') return <span className={`alb-slot-text name-effect-${slot.id}`}>{displayName}</span>
+    if (slot.kind === 'effect') return <span className="alb-mini-card"><ProfileEffect effectId={slot.id} /></span>
+    return <span className={`alb-slot-finish preview-${slot.id}`} />
+  }
   return (
-    <aside className={`shop-look ${finishClass}`} aria-label="Seu visual">
-      <div className="shop-look-stage">
-        {profileEffectId && profileEffectId !== 'none' && (
-          <ProfileEffect effectId={profileEffectId} />
-        )}
-        <div className="shop-look-banner" />
-        <div className="shop-look-hero">
-          <div className="shop-look-avatar">
+    <aside className="alb-look" aria-label="Seu visual">
+      <div className="alb-polaroid">
+        <div className={`alb-stage ${finishClass}`}>
+          {profileEffectId && profileEffectId !== 'none' && (
+            <ProfileEffect effectId={profileEffectId} />
+          )}
+          {bannerCustom && <div className="alb-stage-banner" style={{ backgroundImage: `url(${bannerCustom})` }} />}
+          <div className="alb-stage-avatar">
             <DecoratedAvatar avatarUrl={avatarUrl} displayName={displayName} decorationId={decorationId} size={84} status="online" />
           </div>
-          <span className={`shop-look-name echo-shop-name-preview-text ${effectClass}`} style={{ display: 'inline-block', ...nameFontStyle(nameFontId) }}>
-            {displayName}
+          <span className="alb-stage-name">
+            {clanTag && <span className="alb-stage-clan" style={{ color: clanTagColor }}>[{clanTag.toUpperCase()}]</span>}
+            <span className={effectClass} style={{ display: 'inline-block', ...nameFontStyle(nameFontId) }}>{displayName}</span>
           </span>
-          <div className="shop-look-handle">Seu perfil, como as outras pessoas veem</div>
+          {bio && <span className="alb-stage-bio">{bio}</span>}
         </div>
+        <div className="alb-polaroid-caption">Como as outras pessoas veem</div>
       </div>
 
-      <div className="shop-look-body">
-        <h4 className="shop-look-title">Equipado agora</h4>
-        {rows.map((row) => (
-          <div className="shop-look-row" key={row.label}>
-            <div>
-              <b>{row.label}</b>
-              <small>{row.value}</small>
-            </div>
-            <button type="button" onClick={row.onChange}>Trocar</button>
-          </div>
-        ))}
+      {selection}
 
-        {trial && (
-          <div className="shop-look-trial">
-            <span className="shop-look-trial-label">Provando: {trial.label}</span>
-            {trial.hint && <span className="shop-look-trial-hint">{trial.hint}</span>}
-            <div className="shop-look-trial-actions">
-              <button type="button" className="shop-look-btn primary" disabled={!trial.canEquip} onClick={trial.onEquip}>
-                Equipar
-              </button>
-              <button type="button" className="shop-look-btn" onClick={trial.onUndo}>Desfazer</button>
-            </div>
-          </div>
-        )}
+      <div className="alb-equipped">
+        <h2>No seu perfil</h2>
+        <div className="alb-slots">
+          {slots.map((slot) => {
+            const label = SLOT_LABEL[slot.kind]
+            return (
+              <div className={`alb-slot ${slot.name ? 'filled' : 'empty'}`} key={slot.kind}>
+                <button type="button" className="alb-slot-box" onClick={slot.onOpen} aria-label={`Trocar ${label.toLowerCase()}`} title={slot.name ? `${slot.name} (trocar)` : `Escolher ${label.toLowerCase()}`}>
+                  <span className="alb-slot-art" aria-hidden="true">{slot.name ? slotArt(slot) : '+'}</span>
+                </button>
+                {slot.onRemove && <button type="button" className="alb-slot-remove" onClick={slot.onRemove} aria-label={`Tirar ${label.toLowerCase()}`} title="Tirar">×</button>}
+                <b>{label}</b>
+                <span>{slot.name || 'vazio'}</span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </aside>
   )

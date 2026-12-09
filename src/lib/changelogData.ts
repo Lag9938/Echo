@@ -18,11 +18,43 @@ export { APP_CURRENT_VERSION } from './version'
 
 export const CHANGELOG_DATA: ReleaseNote[] = [
   {
+    version: '0.71.0',
+    title: 'Echo v0.71.0 - Redondinho',
+    date: '9 de Dezembro de 2026',
+    tagline: 'A cara nova chegou ao resto do app: botões redondos, cartões repaginados, janelas do dia a dia e o estúdio do espaço.',
+    isLatest: true,
+    highlights: [
+      {
+        icon: '🔘',
+        badge: 'NOVO',
+        title: 'Botões e Barras Redondas',
+        description: 'A barra do topo, a lista A galera, o rodapé do perfil, o cartão da sala e o menu do espaço ganharam botões novos.'
+      },
+      {
+        icon: '🔊',
+        badge: 'NOVO',
+        title: 'Volume Direto no Menu',
+        description: 'Clique numa pessoa da sala para ajustar o volume ali mesmo, assistir a tela, conversar ou moderar.'
+      },
+      {
+        icon: '👀',
+        badge: 'NOVO',
+        title: 'Veja Quem Está na Call',
+        description: 'Passe o mouse num espaço para ver quem está em chamada antes de entrar.'
+      },
+      {
+        icon: '🎨',
+        badge: 'NOVO',
+        title: 'Janelas, Álbum e Estúdio Repaginados',
+        description: 'As janelas do dia a dia, a loja, o inventário, o estúdio do espaço e o bot de música ganharam o visual novo.'
+      }
+    ]
+  },
+  {
     version: '0.70.0',
     title: 'Echo v0.70.0 - Cara Nova',
     date: '8 de Dezembro de 2026',
     tagline: 'O Echo mudou de visual: morcego novo, telas redesenhadas, sala de voz em roda, álbum de insígnias e avatares de bichos.',
-    isLatest: true,
     highlights: [
       {
         icon: '🦇',

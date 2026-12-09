@@ -1,0 +1,105 @@
+/* ── Botões redondos: topo da sala, lista de membros e cartão do usuário ── */
+body {
+  --rb-bg: #231c30;
+  --rb-text: #fff6ef;
+  --rb-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+}
+body.light-theme {
+  --rb-bg: #fffbf7;
+  --rb-text: #1b1524;
+  --rb-shadow: 0 8px 18px rgba(27, 21, 36, 0.14);
+}
+
+html body :is(.channel-header-action-btn, .members-search-toggle-btn, .profile-footer-btn):is(button):not(#rb) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--rb-bg) !important;
+  color: var(--rb-text) !important;
+  box-shadow: var(--rb-shadow) !important;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+html body :is(.channel-header-action-btn, .members-search-toggle-btn, .profile-footer-btn):is(button):not(#rb) svg { color: inherit !important; }
+
+/* Cada um acende na sua cor */
+html body .channel-header-action-btn[title^='Buscar']:not(#rb),
+html body .channel-header-action-btn[title$='Lista de Membros']:not(#rb) { --rb-tone: #ff6b52; }
+html body .channel-header-action-btn[title='Mensagens Fixadas']:not(#rb) { --rb-tone: #ffd166; }
+html body .channel-header-action-btn[title$='Chat de Texto']:not(#rb) { --rb-tone: #6fe0d2; }
+html body .members-search-toggle-btn:not(#rb) { --rb-tone: #8fb8ff; }
+html body .profile-footer-btn[title='Configurações']:not(#rb) { --rb-tone: #a78bfa; }
+html body .profile-footer-btn:not(#rb) { --rb-tone: #ffd166; }
+
+html body :is(.channel-header-action-btn, .members-search-toggle-btn, .profile-footer-btn):is(button):not(#rb):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px var(--rb-tone, #ff6b52), var(--rb-shadow) !important;
+}
+
+/* Ligado: painel aberto ou busca ativa. Ter mensagem fixada só mostra o número, sem acender. */
+html body .channel-header-action-btn[title$='Lista de Membros'].active:not(#rb),
+html body .channel-header-action-btn[title$='Chat de Texto'].active:not(#rb),
+html body .channel-header-action-btn[aria-pressed='true']:not(#rb),
+html body .members-search-toggle-btn.active:not(#rb) {
+  background: var(--rb-tone) !important;
+  color: #1b1524 !important;
+  transform: rotate(-6deg);
+}
+
+html body .channel-header-action-btn .channel-header-badge:not(#rb) {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 2px solid var(--rb-bg) !important;
+  border-radius: 999px;
+  background: #ff6b52 !important;
+  color: #1b1524 !important;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* A lista de membros e o cartão são estreitos: "Convidar" vira um círculo coral (o nome fica na dica) */
+html body .members-quick-invite-btn:not(#rb) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #ff6b52 !important;
+  color: #1b1524 !important;
+  box-shadow: var(--rb-shadow) !important;
+}
+html body .members-quick-invite-btn:not(#rb) svg { width: 17px !important; height: 17px !important; color: #1b1524 !important; }
+html body .members-quick-invite-btn span:not(#rb) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html body .members-quick-invite-btn:not(#rb):hover { transform: translateY(-2px); }
+html body .members-top-actions:not(#rb) { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+html body .members-search-toggle-btn:is(button):is(button):not(#rb) { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; }
+html body .profile-footer-actions:not(#rb) { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
+html body .profile-footer-btn:is(button):is(button):not(#rb) { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; box-shadow: none !important; }
+html body .profile-footer-btn:is(button):is(button):not(#rb):hover { box-shadow: 0 0 0 2px var(--rb-tone) !important; }
+html body .profile-footer-btn:is(button):is(button):not(#rb) svg { width: 15px !important; height: 15px !important; }
+/* O relógio fica na linha de baixo: ao lado de "Na chamada" a palavra era cortada */
+html body .sidebar-profile-footer .profile-footer-sub-status.in-call:not(#rb) { flex-wrap: wrap; row-gap: 1px; column-gap: 5px; }
+html body .sidebar-profile-footer .profile-footer-call-time:not(#rb) { flex-basis: 100%; white-space: nowrap; }
+html body .profile-footer-call-sep:not(#rb) { display: none; }

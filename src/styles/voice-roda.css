@@ -182,14 +182,17 @@ html body .roda .roda-expanded > button {
   .roda-center { display: none; }
 }
 
-/* ── Barra de controles: cada botão com o nome embaixo ── */
-.control-label { display: block; font: 700 11px Inter, system-ui, sans-serif; line-height: 1; white-space: nowrap; }
+/* ── Barra de controles: botões redondos e a supressão de ruído no centro, com o morcego em cima ── */
+html body .echo-app.is-chat .voice-controls-bar { display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; }
+.voice-denoise-status { font-size: 13px; color: var(--sala-soft, var(--text-muted)); }
 html body .echo-app.is-chat .voice-controls-bar .voice-controls-capsule.voice-controls-capsule {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
   height: auto !important;
   max-width: 100%;
-  gap: 6px;
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
@@ -197,44 +200,67 @@ html body .echo-app.is-chat .voice-controls-bar .voice-controls-capsule.voice-co
   backdrop-filter: none !important;
 }
 html body .echo-app.is-chat .voice-controls-bar .voice-dock-cluster.voice-dock-cluster {
-  gap: 6px;
-  padding: 0 !important;
-  background: transparent !important;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px !important;
   border: 0 !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--sala-panel) 55%, transparent) !important;
   box-shadow: none !important;
 }
 html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn {
   display: flex !important;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: auto !important;
-  min-width: 72px !important;
-  height: 60px !important;
-  padding: 0 8px !important;
+  width: 52px !important;
+  min-width: 52px !important;
+  height: 52px !important;
+  padding: 0 !important;
   border: 0 !important;
-  border-radius: 16px !important;
+  border-radius: 50% !important;
   background: var(--sala-panel) !important;
   color: var(--sala-text) !important;
   box-shadow: none !important;
 }
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:hover { filter: brightness(1.15); }
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:hover { filter: brightness(1.12); }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn:focus-visible { outline: 3px solid #ff6b52 !important; outline-offset: 2px; }
 html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn svg { color: currentColor !important; }
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.muted,
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.muted:hover { background: color-mix(in srgb, #ff5d6c 24%, var(--sala-panel)) !important; }
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.ai-btn.active,
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.sharing { background: #a78bfa !important; color: #1b1524 !important; }
-html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.leave-btn {
-  min-width: 96px !important;
-  background: #ff5d6c !important;
-  color: #1b1524 !important;
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.muted,
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn.active { background: #ff6b52 !important; color: #1b1524 !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.sharing { background: var(--sala-text) !important; color: var(--sala-bg) !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn { width: 92px !important; min-width: 92px !important; height: 92px !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn svg { width: 40px !important; height: 40px !important; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.leave-btn {
+  width: 68px !important;
+  min-width: 68px !important;
+  height: 68px !important;
+  margin-bottom: 12px;
+  background: #c9342b !important;
+  color: #ffffff !important;
 }
-html body .echo-app.is-chat .voice-controls-bar .control-btn-active-dot { display: none; }
+
+/* O morcego (components/auth/AuthBat) apoiado no botão */
+.voice-denoise {
+  --auth-bat: #ff6b52;
+  --auth-bat-ear: #ff6b52;
+  --auth-bat-face: #1b1524;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.voice-denoise .auth-bat { position: relative; z-index: 1; width: 68px; margin-bottom: -8px; pointer-events: none; }
+.voice-denoise .auth-bat path, .voice-denoise .auth-bat ellipse, .voice-denoise .auth-bat circle { transition: fill 0.2s ease, stroke 0.2s ease, opacity 0.12s ease; }
+/* Supressão desligada: o morcego fica cinza e o botão ganha contorno, para não sumir no fundo */
+.voice-denoise:has(.ai-btn:not(.active)) { --auth-bat: #8f8699; --auth-bat-ear: #8f8699; }
+html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn:not(.active) { border: 3px solid #8f8699 !important; }
 
 @media (max-width: 1100px) {
-  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn { min-width: 52px !important; }
-  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.leave-btn { min-width: 100px !important; }
-  html body .echo-app.is-chat .voice-controls-bar .control-btn:not(.leave-btn) .control-label { display: none; }
+  html body .echo-app.is-chat .voice-controls-bar .voice-controls-capsule.voice-controls-capsule { gap: 8px; }
+  html body .echo-app.is-chat .voice-controls-bar .voice-dock-cluster.voice-dock-cluster { gap: 4px; padding: 4px !important; margin-bottom: 8px; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn { width: 44px !important; min-width: 44px !important; height: 44px !important; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn { width: 68px !important; min-width: 68px !important; height: 68px !important; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.leave-btn { width: 52px !important; min-width: 52px !important; height: 52px !important; margin-bottom: 8px; }
+  .voice-denoise .auth-bat { width: 50px; margin-bottom: -6px; }
+  html body .echo-app.is-chat .voice-controls-bar .control-btn.control-btn.control-btn.ai-btn svg { width: 30px !important; height: 30px !important; }
 }

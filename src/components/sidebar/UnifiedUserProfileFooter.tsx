@@ -3,8 +3,8 @@ import { AvatarDecoration } from '../AvatarDecoration'
 import { GameLogo } from '../GameLogos'
 import { formatGameDuration } from '../../lib/formatters'
 import {
-  SparklesIcon,
-  SettingsIcon,
+  MegaphoneIcon,
+  SlidersIcon,
   MicIcon,
   MicOffIcon,
   HeadphonesIcon,
@@ -146,7 +146,7 @@ export function UnifiedUserProfileFooter({
                 // "Na chamada · 12:34": o tempo é curto e cabe; o nome da sala cortava no rodapé estreito (aparece ao passar o mouse)
                 <span className="profile-footer-sub-status in-call" title={call.channelName}>
                   <i className={`profile-call-dot${call.isReconnecting ? ' reconnecting' : ''}`} aria-hidden="true" />
-                  {call.isReconnecting ? 'Reconectando…' : <>Na chamada<span className="profile-footer-call-time"> · {call.elapsed}</span></>}
+                  {call.isReconnecting ? 'Reconectando…' : <>Na chamada<span className="profile-footer-call-time"><span className="profile-footer-call-sep"> · </span>{call.elapsed}</span></>}
                 </span>
               ) : (
                 <span className="profile-footer-sub-status">
@@ -162,12 +162,12 @@ export function UnifiedUserProfileFooter({
           <div className="profile-footer-actions">
             {onOpenWhatsNew && (
               <button type="button" className="profile-footer-btn" onClick={onOpenWhatsNew} title="Novidades & Versões">
-                <SparklesIcon style={{ width: '13px', height: '13px', color: '#facc15' }} />
+                <MegaphoneIcon />
               </button>
             )}
             {onOpenSettings && (
               <button type="button" className="profile-footer-btn" onClick={onOpenSettings} title="Configurações">
-                <SettingsIcon />
+                <SlidersIcon />
               </button>
             )}
           </div>

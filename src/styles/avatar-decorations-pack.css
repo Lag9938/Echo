@@ -253,24 +253,6 @@ body.light-theme .echo-avatar-decoration-wrap.deco-celestial_halo { filter: drop
 
 .echo-avatar-decoration-wrap.deco-quantum_vortex { filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6)); }
 body.light-theme .echo-avatar-decoration-wrap.deco-quantum_vortex { filter: drop-shadow(0 0 0.7px #4c1d95) drop-shadow(0 0 6px rgba(168, 85, 247, 0.5)); }
-/* ── Decorações de avatar em vídeo (anel com transparência) ── */
-.avatar-video-decoration {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: auto;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.echo-avatar-decoration-wrap.deco-sakura_ring { filter: drop-shadow(0 0 4px rgba(249, 168, 212, 0.5)); }
-body.light-theme .echo-avatar-decoration-wrap.deco-sakura_ring { filter: drop-shadow(0 0 0.7px #b94b86) drop-shadow(0 0 4px rgba(249, 168, 212, 0.55)); }
-.echo-avatar-decoration-wrap.deco-fox_spirit { filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.55)); }
-body.light-theme .echo-avatar-decoration-wrap.deco-fox_spirit { filter: drop-shadow(0 0 0.7px #6d28d9) drop-shadow(0 0 5px rgba(192, 132, 252, 0.5)); }
-.echo-avatar-decoration-wrap.deco-frost_ring { filter: drop-shadow(0 0 5px rgba(125, 211, 252, 0.55)); }
-body.light-theme .echo-avatar-decoration-wrap.deco-frost_ring { filter: drop-shadow(0 0 0.7px #0369a1) drop-shadow(0 0 5px rgba(56, 189, 248, 0.5)); }
-
 /* ── Versão leve para avatares pequenos (listas de membros, mensagens, chamadas) ──
    Numa lista com dezenas de avatares, cada chama, brasa, faísca e pétala é uma animação separada: com 30 chamas por
    decoração, 300 animações no total, medidas no app. Em avatares pequenos esse movimento miúdo mal se vê, então some;
@@ -295,5 +277,3 @@ body.light-theme .echo-avatar-decoration-wrap.deco-frost_ring { filter: drop-sha
   .pk-deco .pk-blink,
   .pk-deco .pk-comet { animation: none; }
 }
-.echo-avatar-decoration-wrap.deco-dragon_ring { filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.6)); }
-body.light-theme .echo-avatar-decoration-wrap.deco-dragon_ring { filter: drop-shadow(0 0 0.7px #9a3412) drop-shadow(0 0 5px rgba(249, 115, 22, 0.5)); }

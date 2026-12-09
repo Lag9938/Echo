@@ -110,6 +110,7 @@ export const ChannelHeader = memo(function ChannelHeader({
           type="button" 
           className={`channel-header-action-btn ${showPinnedMessagesPanel || pinnedCount > 0 ? 'active' : ''}`}
           onClick={() => setShowPinnedMessagesPanel(!showPinnedMessagesPanel)}
+          aria-pressed={showPinnedMessagesPanel}
           title="Mensagens Fixadas"
         >
           <PinIcon style={{ width: '15px', height: '15px' }} />

@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type { RolePermissions, ServerRole, Space } from '../../../types'
 import { ROLE_COLOR_PRESETS } from '../../../lib/formatters'
@@ -11,17 +12,15 @@ import {
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  HashtagIcon,
   LockIcon,
-  MicIcon,
   PaletteIcon,
   PlusIcon,
   SearchIcon,
-  ShieldIcon,
   TrashIcon,
-  UsersIcon,
   XIcon
 } from '../../icons'
+import { Switch } from './Switch'
+import { inkOn } from './tone'
 
 export interface SpaceRolesTabProps {
   editingSpace: Space
@@ -45,22 +44,6 @@ export interface SpaceRolesTabProps {
 }
 
 type EditorTab = 'display' | 'permissions' | 'members'
-
-const CATEGORY_ICONS = {
-  general: <ShieldIcon style={{ width: '13px', height: '13px' }} />,
-  membership: <UsersIcon style={{ width: '13px', height: '13px' }} />,
-  text: <HashtagIcon style={{ width: '13px', height: '13px' }} />,
-  voice: <MicIcon style={{ width: '13px', height: '13px' }} />,
-  advanced: <LockIcon style={{ width: '13px', height: '13px' }} />
-} as const
-
-const CATEGORY_BADGE = {
-  general: 'channels',
-  membership: 'mod',
-  text: 'channels',
-  voice: 'mod',
-  advanced: 'admin'
-} as const
 
 function sameRole(a: ServerRole | null, b: ServerRole | null): boolean {
   if (!a || !b) return a === b
@@ -223,111 +206,92 @@ export const SpaceRolesTab = memo(function SpaceRolesTab({
   const isAdminDraft = !!shownRole?.permissions?.administrator
 
   return (
-    <div className="space-settings-tab-pane">
-      <div className="space-settings-pane-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
+    <div className="ea">
+      <div className="ea-head">
         <div>
-          <h2>Cargos do Espaço</h2>
-          <p>Use cargos para organizar os membros e definir o que cada um pode fazer. Cargos mais altos na lista mandam nos de baixo.</p>
+          <h2>Cargos</h2>
+          <p>Organize a turma e escolha o que cada um pode fazer. Quem está mais alto manda nos de baixo.</p>
         </div>
-        <button
-          type="button"
-          className="add-space-card-btn"
-          style={{ width: 'auto', padding: '10px 18px', display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
-          onClick={onCreate}
-          disabled={creating || !myPermissions.manageRoles}
-        >
-          <PlusIcon />
-          <span>{creating ? 'Criando…' : 'Criar Cargo'}</span>
+        <button type="button" className="ea-btn coral" onClick={onCreate} disabled={creating || !myPermissions.manageRoles}>
+          <PlusIcon style={{ width: 14, height: 14 }} />
+          <span>{creating ? 'Criando…' : 'Criar cargo'}</span>
         </button>
       </div>
 
-      <div className="roles-management-layout" style={{ marginTop: '16px' }}>
+      <div className="ea-roles">
         {/* Lista de cargos: topo da hierarquia em cima, @everyone sempre por último */}
-        <div className="roles-sidebar-list">
-          <span className="roles-list-caption">CARGOS — {orderedRoles.length}</span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            {serverRoles.map(role => {
-              const isSelected = currentRole?.id === role.id
-              const manageable = canManageRole(role)
-              const idx = orderedRoles.findIndex(r => r.id === role.id)
-              const above = idx > 0 ? orderedRoles[idx - 1] : null
-              const below = idx >= 0 && idx < orderedRoles.length - 1 ? orderedRoles[idx + 1] : null
-              return (
-                <div key={role.id}>
-                  {role.isEveryone && orderedRoles.length > 0 && <div className="roles-list-divider" />}
-                  <div
-                    className={`role-list-item ${isSelected ? 'active' : ''}`}
-                    onClick={() => selectRole(role.id)}
-                    title={manageable ? undefined : 'Este cargo está no seu nível ou acima: você não pode editá-lo'}
-                  >
-                    <span className="role-list-dot" style={{ background: role.isEveryone ? 'var(--text-muted)' : role.color }} />
-                    <span className="role-list-name" style={{ color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
-                      <span className="role-list-name-text">{role.name}</span>
-                      {role.isDefault && <span className="role-default-pill">AUTO</span>}
-                    </span>
-                    {!manageable && <LockIcon style={{ width: '12px', height: '12px', color: 'var(--text-muted)', flexShrink: 0 }} />}
-                    <span className="role-list-count" title="Membros com este cargo">
-                      <UsersIcon style={{ width: '11px', height: '11px' }} />
-                      {memberCountFor(role)}
-                    </span>
-                    {!role.isEveryone && (
-                      <div style={{ display: 'flex', gap: '2px' }}>
-                        <button
-                          type="button"
-                          className="settings-channel-delete-btn"
-                          style={{ width: '22px', height: '22px', padding: 0 }}
-                          onClick={(e) => { e.stopPropagation(); if (dirty) nudgeUnsaved(); else moveRole(role.id, 'up') }}
-                          disabled={!manageable || !above || !canManageRole(above)}
-                          title="Subir cargo"
-                        >
-                          <ArrowUpIcon style={{ width: '12px', height: '12px' }} />
-                        </button>
-                        <button
-                          type="button"
-                          className="settings-channel-delete-btn"
-                          style={{ width: '22px', height: '22px', padding: 0 }}
-                          onClick={(e) => { e.stopPropagation(); if (dirty) nudgeUnsaved(); else moveRole(role.id, 'down') }}
-                          disabled={!manageable || !below}
-                          title="Descer cargo"
-                        >
-                          <ArrowDownIcon style={{ width: '12px', height: '12px' }} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          <p className="roles-list-hint">
-            Membros usam a cor do cargo mais alto que têm. O @everyone vale para todos que estão no espaço.
-          </p>
+        <div className="ea-role-list">
+          <span className="ea-cap">Cargos · {orderedRoles.length}</span>
+          {serverRoles.map(role => {
+            const isSelected = currentRole?.id === role.id
+            const manageable = canManageRole(role)
+            const idx = orderedRoles.findIndex(r => r.id === role.id)
+            const above = idx > 0 ? orderedRoles[idx - 1] : null
+            const below = idx >= 0 && idx < orderedRoles.length - 1 ? orderedRoles[idx + 1] : null
+            const tone = role.isEveryone ? '#9aa8b6' : role.color
+            return (
+              <div
+                key={role.id}
+                className={`ea-role ${isSelected ? 'active' : ''} ${role.isEveryone ? 'everyone' : ''}`}
+                style={{ '--ea-tone': tone, ...(isSelected ? { color: inkOn(tone) } : {}) } as CSSProperties}
+                onClick={() => selectRole(role.id)}
+                title={manageable ? undefined : 'Este cargo está no seu nível ou acima: você não pode editá-lo'}
+              >
+                <span className="ea-dot" />
+                <span className="ea-role-name">{role.name}</span>
+                {role.isDefault && <span className="ea-tag coral">AUTO</span>}
+                {!manageable && <LockIcon style={{ width: 12, height: 12, flexShrink: 0 }} />}
+                <span className="ea-role-count" title="Membros com este cargo">{memberCountFor(role)}</span>
+                {!role.isEveryone && (
+                  <span className="ea-role-move">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); if (dirty) nudgeUnsaved(); else moveRole(role.id, 'up') }} disabled={!manageable || !above || !canManageRole(above)} title="Subir cargo">
+                      <ArrowUpIcon style={{ width: 11, height: 11 }} />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); if (dirty) nudgeUnsaved(); else moveRole(role.id, 'down') }} disabled={!manageable || !below} title="Descer cargo">
+                      <ArrowDownIcon style={{ width: 11, height: 11 }} />
+                    </button>
+                  </span>
+                )}
+              </div>
+            )
+          })}
+          <p className="ea-hint">Quem tem mais de um cargo usa a cor do mais alto. O @everyone vale para todo mundo.</p>
         </div>
 
         {/* Editor do cargo selecionado */}
         {currentRole && shownRole && (
-          <div className="role-editor-pane">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0, minWidth: 0 }}>
-                <span style={{ width: '14px', height: '14px', borderRadius: '50%', background: currentRole.isEveryone ? 'var(--text-muted)' : shownRole.color, flexShrink: 0 }} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Editar cargo — {shownRole.name || 'sem nome'}</span>
-              </h3>
+          <div className="ea-editor">
+            <div className="ea-badge-row">
+              <div className="ea-badge" style={{ background: currentRole.isEveryone ? '#9aa8b6' : shownRole.color, color: inkOn(currentRole.isEveryone ? '#9aa8b6' : shownRole.color) }}>
+                <span className="ea-badge-cap">CARGO</span>
+                {currentRole.isEveryone ? (
+                  <strong>{shownRole.name}</strong>
+                ) : (
+                  <label className="ea-badge-name">
+                    <input
+                      type="text"
+                      value={shownRole.name}
+                      maxLength={64}
+                      onChange={(e) => setDraft(d => d ? { ...d, name: e.target.value } : d)}
+                      placeholder="Nome do cargo"
+                      aria-label="Nome do cargo"
+                      disabled={!editable}
+                    />
+                    {editable && <i aria-hidden="true">✎</i>}
+                  </label>
+                )}
+              </div>
               {editable && !currentRole.isEveryone && (
-                <button
-                  type="button"
-                  className={`role-delete-btn ${confirmDeleteId === currentRole.id ? 'confirming' : ''}`}
-                  onClick={onDelete}
-                  onBlur={() => setConfirmDeleteId(null)}
-                >
-                  <TrashIcon style={{ width: '13px', height: '13px' }} />
+                <button type="button" className={`ea-btn danger-line ${confirmDeleteId === currentRole.id ? 'confirming' : ''}`} onClick={onDelete} onBlur={() => setConfirmDeleteId(null)}>
+                  <TrashIcon style={{ width: 13, height: 13 }} />
                   <span>{confirmDeleteId === currentRole.id ? 'Clique de novo para excluir' : 'Excluir cargo'}</span>
                 </button>
               )}
             </div>
 
             {!editable && (
-              <div className="role-locked-banner">
-                <LockIcon style={{ width: '14px', height: '14px', flexShrink: 0 }} />
+              <div className="ea-locked">
+                <LockIcon style={{ width: 14, height: 14, flexShrink: 0 }} />
                 <span>
                   {myPermissions.manageRoles
                     ? 'Este cargo está no mesmo nível ou acima do seu cargo mais alto. Só quem está acima dele pode editá-lo.'
@@ -336,7 +300,7 @@ export const SpaceRolesTab = memo(function SpaceRolesTab({
               </div>
             )}
 
-            <div className="role-editor-tabs">
+            <div className="ea-segments">
               {!currentRole.isEveryone && (
                 <button type="button" className={activeEditorTab === 'display' ? 'active' : ''} onClick={() => setEditorTab('display')}>Exibição</button>
               )}
@@ -349,123 +313,88 @@ export const SpaceRolesTab = memo(function SpaceRolesTab({
             </div>
 
             {currentRole.isEveryone && (
-              <p className="role-everyone-note">
+              <p className="ea-hint big">
                 O <strong>@everyone</strong> é a base de permissões de todo mundo no espaço. Cargos só <em>somam</em> permissões a ele —
                 para restringir algo para todos, desligue aqui.
               </p>
             )}
 
             {activeEditorTab === 'display' && !currentRole.isEveryone && (
-              <div className="role-editor-section">
-                <div className="selector-card" style={{ marginBottom: '16px' }}>
-                  <label>Nome do cargo</label>
-                  <input
-                    type="text"
-                    className="role-name-input"
-                    value={shownRole.name}
-                    maxLength={64}
-                    onChange={(e) => setDraft(d => d ? { ...d, name: e.target.value } : d)}
-                    placeholder="Nome do cargo"
-                    disabled={!editable}
-                  />
-                </div>
-
-                <div className="selector-card" style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <PaletteIcon />
-                    <span>Cor do cargo</span>
-                  </label>
-                  <p className="role-field-hint">Membros usam a cor do cargo mais alto que têm.</p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+              <>
+                <div className="ea-box">
+                  <span className="ea-cap">Cor do cargo</span>
+                  <div className="ea-colors">
                     {ROLE_COLOR_PRESETS.map(c => (
                       <button
                         key={c}
                         type="button"
                         disabled={!editable}
                         onClick={() => setDraft(d => d ? { ...d, color: c } : d)}
-                        className={`role-color-swatch ${shownRole.color.toLowerCase() === c ? 'selected' : ''}`}
+                        className={`ea-color ${shownRole.color.toLowerCase() === c ? 'selected' : ''}`}
                         style={{ background: c }}
                         title={c}
                       />
                     ))}
-                    <input
-                      type="color"
-                      value={shownRole.color}
-                      disabled={!editable}
-                      onChange={(e) => setDraft(d => d ? { ...d, color: e.target.value } : d)}
-                      className="role-color-custom"
-                      title="Cor personalizada"
-                    />
+                    <label className="ea-custom">
+                      <PaletteIcon />
+                      <span>outra cor</span>
+                      <input type="color" value={shownRole.color} disabled={!editable} onChange={(e) => setDraft(d => d ? { ...d, color: e.target.value } : d)} title="Cor personalizada" />
+                    </label>
                   </div>
                 </div>
 
-                <div className="role-perm-card">
-                  <div className="role-perm-card-info">
-                    <strong className="role-perm-card-title">Exibir membros separadamente</strong>
-                    <span className="role-perm-card-desc">Quem tem este cargo aparece num grupo próprio na lista de membros online.</span>
+                <div className="ea-notes">
+                  <div className="ea-note sun">
+                    <div className="ea-note-row">
+                      <h3>Grupo próprio</h3>
+                      <Switch checked={!!shownRole.hoist} disabled={!editable} label="Exibir membros separadamente" onChange={v => setDraft(d => d ? { ...d, hoist: v } : d)} />
+                    </div>
+                    <p>Quem tem este cargo aparece separado na lista de quem está online.</p>
                   </div>
-                  <label className="echo-switch">
-                    <input type="checkbox" checked={!!shownRole.hoist} disabled={!editable} onChange={(e) => setDraft(d => d ? { ...d, hoist: e.target.checked } : d)} />
-                    <span className="echo-switch-slider"></span>
-                  </label>
-                </div>
-
-                <div className="role-perm-card">
-                  <div className="role-perm-card-info">
-                    <strong className="role-perm-card-title">
-                      Cargo automático para novos membros {shownRole.isDefault && <span className="role-default-pill">ATIVO</span>}
-                    </strong>
-                    <span className="role-perm-card-desc">Quem entrar no espaço por convite ganha este cargo na hora. Só um cargo pode ser automático.</span>
+                  <div className="ea-note coral">
+                    <div className="ea-note-row">
+                      <h3>Cargo automático</h3>
+                      <Switch checked={!!shownRole.isDefault} disabled={!editable} label="Cargo automático para novos membros" onChange={v => setDraft(d => d ? { ...d, isDefault: v } : d)} />
+                    </div>
+                    <p>Quem entrar por convite ganha este cargo na hora. Só um pode ser automático.</p>
                   </div>
-                  <label className="echo-switch">
-                    <input type="checkbox" checked={!!shownRole.isDefault} disabled={!editable} onChange={(e) => setDraft(d => d ? { ...d, isDefault: e.target.checked } : d)} />
-                    <span className="echo-switch-slider"></span>
-                  </label>
                 </div>
 
                 {/* Prévia do nome e da insígnia no chat */}
-                <div className="role-chat-preview-box" style={{ marginTop: '18px' }}>
-                  <span className="role-preview-label">PRÉVIA NO CHAT</span>
-                  <div className="role-chat-preview-msg">
-                    <div className="role-preview-avatar">{previewName[0].toUpperCase()}</div>
-                    <div className="role-preview-content">
-                      <div className="role-preview-meta">
-                        <span className="role-preview-author" style={{ color: shownRole.color }}>{previewName}</span>
-                        <span className="role-pill-badge" style={{ background: `${shownRole.color}22`, color: shownRole.color, borderColor: `${shownRole.color}66` }}>
-                          <span style={{ background: shownRole.color }} className="role-pill-dot" />
-                          {shownRole.name || 'Cargo'}
-                        </span>
-                        <span className="role-preview-time">Hoje às 12:00</span>
+                <div className="ea-box">
+                  <span className="ea-cap">Prévia no chat</span>
+                  <div className="ea-chat">
+                    <span className="ea-avatar" style={{ background: '#ff6b52' }}>{previewName[0].toUpperCase()}</span>
+                    <div>
+                      <div className="ea-chat-meta">
+                        <strong style={{ color: shownRole.color }}>{previewName}</strong>
+                        <span className="ea-tag" style={{ background: shownRole.color, color: inkOn(shownRole.color) }}>{shownRole.name || 'Cargo'}</span>
+                        <small>Hoje às 12:00</small>
                       </div>
-                      <p className="role-preview-text">Esta é a cor e a insígnia de quem tem este cargo.</p>
+                      <p>É assim que aparece quem tem este cargo.</p>
                     </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
             {activeEditorTab === 'permissions' && (
-              <div className="role-editor-section">
-                <div className="role-perm-toolbar">
-                  <div className="role-search-box">
-                    <SearchIcon style={{ width: '13px', height: '13px' }} />
+              <>
+                <div className="ea-toolbar">
+                  <label className="ea-search">
+                    <SearchIcon style={{ width: 13, height: 13 }} />
                     <input value={permSearch} onChange={e => setPermSearch(e.target.value)} placeholder="Buscar permissões" />
-                  </div>
-                  {editable && (
-                    <button type="button" className="role-link-btn" onClick={clearPermissions}>Limpar permissões</button>
-                  )}
+                  </label>
+                  {editable && <button type="button" className="ea-link" onClick={clearPermissions}>Limpar permissões</button>}
                 </div>
 
-                <div className="role-permissions-section">
-                  {PERMISSION_CATEGORIES.map(category => {
-                    const perms = category.permissions.filter(p => !permQuery || p.label.toLowerCase().includes(permQuery) || p.description.toLowerCase().includes(permQuery))
-                    if (perms.length === 0) return null
-                    return (
-                      <div key={category.id} className="role-perms-category">
-                        <div className="role-perms-category-header">
-                          <span className={`role-cat-icon-badge ${CATEGORY_BADGE[category.id]}`}>{CATEGORY_ICONS[category.id]}</span>
-                          <span>{category.title}</span>
-                        </div>
+                {PERMISSION_CATEGORIES.map(category => {
+                  const perms = category.permissions.filter(p => !permQuery || p.label.toLowerCase().includes(permQuery) || p.description.toLowerCase().includes(permQuery))
+                  if (perms.length === 0) return null
+                  return (
+                    <div key={category.id} className={`ea-perm-group ${category.id}`}>
+                      <h3><span className="ea-dot" />{category.title}</h3>
+                      <div className="ea-perm-grid">
                         {perms.map(p => {
                           const on = !!shownRole.permissions?.[p.key]
                           const coveredByAdmin = isAdminDraft && p.key !== 'administrator'
@@ -473,110 +402,99 @@ export const SpaceRolesTab = memo(function SpaceRolesTab({
                           const cannotGrant = !on && !myPermissions[p.key]
                           const disabled = !editable || coveredByAdmin || cannotGrant
                           return (
-                            <div key={p.key} className={`role-perm-card ${p.key === 'administrator' && on ? 'danger' : ''}`}>
-                              <div className="role-perm-card-info">
-                                <strong className="role-perm-card-title">{p.label}</strong>
-                                <span className="role-perm-card-desc">
+                            <div key={p.key} className={`role-perm-card ea-perm ${p.key === 'administrator' ? 'admin' : ''}`}>
+                              <div>
+                                <strong>{p.label}</strong>
+                                <span>
                                   {p.description}
-                                  {cannotGrant && editable && !coveredByAdmin && <em className="role-perm-missing"> Você não tem esta permissão, então não pode concedê-la.</em>}
+                                  {cannotGrant && editable && !coveredByAdmin && <em> Você não tem esta permissão, então não pode concedê-la.</em>}
                                 </span>
                               </div>
-                              <label className="echo-switch" title={coveredByAdmin ? 'Incluída em Administrador' : undefined}>
-                                <input type="checkbox" checked={on || coveredByAdmin} disabled={disabled} onChange={(e) => setPermission(p.key, e.target.checked)} />
-                                <span className="echo-switch-slider"></span>
-                              </label>
+                              <Switch checked={on || coveredByAdmin} disabled={disabled} label={p.label} title={coveredByAdmin ? 'Incluída em Administrador' : undefined} onChange={v => setPermission(p.key, v)} />
                             </div>
                           )
                         })}
                       </div>
-                    )
-                  })}
-                </div>
-              </div>
+                    </div>
+                  )
+                })}
+              </>
             )}
 
             {activeEditorTab === 'members' && !currentRole.isEveryone && (
-              <div className="role-editor-section">
-                <div className="role-perm-toolbar">
-                  <div className="role-search-box">
-                    <SearchIcon style={{ width: '13px', height: '13px' }} />
+              <>
+                <div className="ea-toolbar">
+                  <label className="ea-search">
+                    <SearchIcon style={{ width: 13, height: 13 }} />
                     <input value={memberSearch} onChange={e => setMemberSearch(e.target.value)} placeholder="Buscar membros" />
-                  </div>
+                  </label>
                   {editable && (
-                    <button type="button" className="role-add-members-btn" onClick={() => setShowAddMembers(v => !v)}>
-                      <PlusIcon style={{ width: '13px', height: '13px' }} />
+                    <button type="button" className="ea-btn coral" onClick={() => setShowAddMembers(v => !v)} aria-expanded={showAddMembers}>
+                      <PlusIcon style={{ width: 13, height: 13 }} />
                       <span>Adicionar membros</span>
                     </button>
                   )}
                 </div>
 
                 {showAddMembers && editable && (
-                  <div className="role-add-members-panel">
-                    {membersWithoutRole.filter(m => !memberQuery || m.user.display_name?.toLowerCase().includes(memberQuery)).map(m => {
-                      const allowed = canManageMember(m.user.id)
-                      return (
-                        <button
-                          key={m.user.id}
-                          type="button"
-                          className="role-member-pick"
-                          disabled={!allowed}
-                          title={allowed ? undefined : 'Esta pessoa está no seu nível ou acima'}
-                          onClick={() => toggleMemberRole(m.user.id, currentRole.id, m.user.display_name)}
-                        >
-                          <span className="role-member-avatar">
-                            {m.user.avatar_url ? <img src={m.user.avatar_url} alt="" /> : (m.user.display_name || '?')[0].toUpperCase()}
-                          </span>
-                          <span className="role-member-name">{m.user.display_name}</span>
-                          {allowed ? <PlusIcon style={{ width: '12px', height: '12px' }} /> : <LockIcon style={{ width: '12px', height: '12px' }} />}
-                        </button>
-                      )
-                    })}
-                    {membersWithoutRole.length === 0 && <span className="role-empty-text">Todos os membros já têm este cargo.</span>}
+                  <div className="ea-box">
+                    <span className="ea-cap">Toque para dar o cargo</span>
+                    <div className="ea-picks">
+                      {membersWithoutRole.filter(m => !memberQuery || m.user.display_name?.toLowerCase().includes(memberQuery)).map(m => {
+                        const allowed = canManageMember(m.user.id)
+                        return (
+                          <button
+                            key={m.user.id}
+                            type="button"
+                            className="ea-pick"
+                            disabled={!allowed}
+                            title={allowed ? undefined : 'Esta pessoa está no seu nível ou acima'}
+                            onClick={() => toggleMemberRole(m.user.id, currentRole.id, m.user.display_name)}
+                          >
+                            <span className="ea-avatar small">
+                              {m.user.avatar_url ? <img src={m.user.avatar_url} alt="" /> : (m.user.display_name || '?')[0].toUpperCase()}
+                            </span>
+                            <span>{m.user.display_name}</span>
+                            {allowed ? <PlusIcon style={{ width: 12, height: 12 }} /> : <LockIcon style={{ width: 12, height: 12 }} />}
+                          </button>
+                        )
+                      })}
+                      {membersWithoutRole.length === 0 && <span className="ea-hint">Todos os membros já têm este cargo.</span>}
+                    </div>
                   </div>
                 )}
 
-                <div className="role-members-list">
+                <div className="ea-have">
                   {membersWithRole.filter(m => !memberQuery || m.user.display_name?.toLowerCase().includes(memberQuery)).map(m => {
                     const allowed = editable && canManageMember(m.user.id)
                     return (
-                      <div key={m.user.id} className="role-member-row">
-                        <span className="role-member-avatar">
+                      <div key={m.user.id} className="ea-have-row">
+                        <span className="ea-avatar small">
                           {m.user.avatar_url ? <img src={m.user.avatar_url} alt="" /> : (m.user.display_name || '?')[0].toUpperCase()}
                         </span>
-                        <span className="role-member-name" style={{ color: shownRole.color }}>
+                        <span className="ea-have-name">
                           {m.user.display_name}
-                          {m.user.id === user.id && <span className="self-tag"> (Você)</span>}
-                          {m.user.id === editingSpace.creator_id && <span className="self-tag"> 👑</span>}
+                          {m.user.id === user.id && <small> (Você)</small>}
+                          {m.user.id === editingSpace.creator_id && <small> 👑</small>}
                         </span>
                         {allowed && (
-                          <button
-                            type="button"
-                            className="role-member-remove"
-                            title={`Remover o cargo de ${m.user.display_name}`}
-                            onClick={() => toggleMemberRole(m.user.id, currentRole.id, m.user.display_name)}
-                          >
-                            <XIcon style={{ width: '12px', height: '12px' }} />
+                          <button type="button" className="ea-remove" title={`Remover o cargo de ${m.user.display_name}`} onClick={() => toggleMemberRole(m.user.id, currentRole.id, m.user.display_name)}>
+                            <XIcon style={{ width: 12, height: 12 }} />
                           </button>
                         )}
                       </div>
                     )
                   })}
-                  {membersWithRole.length === 0 && (
-                    <span className="role-empty-text">Ninguém tem este cargo ainda.</span>
-                  )}
+                  {membersWithRole.length === 0 && <span className="ea-hint">Ninguém tem este cargo ainda.</span>}
                 </div>
-              </div>
+              </>
             )}
 
             {dirty && editable && (
-              <div className={`role-unsaved-bar ${flashUnsaved ? 'flash' : ''}`}>
-                <span>Cuidado — você tem alterações que não foram salvas!</span>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" className="role-link-btn" onClick={onReset} disabled={saving}>Redefinir</button>
-                  <button type="button" className="role-save-btn" onClick={onSave} disabled={saving}>
-                    {saving ? 'Salvando…' : 'Salvar alterações'}
-                  </button>
-                </div>
+              <div className={`ea-unsaved ${flashUnsaved ? 'flash' : ''}`}>
+                <span>Este cargo tem alterações que não foram salvas</span>
+                <button type="button" onClick={onReset} disabled={saving}>Redefinir</button>
+                <button type="button" className="save" onClick={onSave} disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button>
               </div>
             )}
           </div>

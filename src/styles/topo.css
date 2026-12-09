@@ -1,0 +1,71 @@
+/* ── Barra de cima: tudo redondo, como os outros botões ── */
+html body .topbar:not(#rb) { height: 56px; min-height: 56px; max-height: 56px; background: var(--cm-deep) !important; border-bottom: 0 !important; backdrop-filter: none !important; box-shadow: none !important; }
+html body .topbar-spacer:not(.collapsed):not(#rb) { height: 56px; }
+html body .topbar-center-dock:not(#rb) { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+html body .topbar-servers-track:not(#rb) { gap: 9px; align-items: center; padding: 5px 4px; }
+
+html body .topbar :is(.topbar-icon-btn, .topbar-server-add-btn):is(button):not(#rb) {
+  --tb-tone: #ff6b52;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--cm-card) !important;
+  color: var(--cm-text) !important;
+  box-shadow: var(--rb-shadow) !important;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+html body .topbar .topbar-icon-btn[aria-label='Descobrir']:not(#rb) { --tb-tone: #6fe0d2; }
+html body .topbar .topbar-icon-btn[aria-label='Loja']:not(#rb) { --tb-tone: #f7a8d8; }
+html body .topbar .topbar-saved-btn:not(#rb) { --tb-tone: #ffd166; }
+html body .topbar .topbar-icon-btn[aria-label='Configurações']:not(#rb) { --tb-tone: #a78bfa; }
+html body .topbar .topbar-pin-btn:not(#rb) { --tb-tone: #8fb8ff; }
+html body .topbar :is(.topbar-icon-btn, .topbar-server-add-btn):is(button):not(#rb):hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--tb-tone) !important; }
+html body .topbar .topbar-icon-btn.active:is(button):not(#rb) { background: var(--tb-tone) !important; color: #1b1524 !important; transform: rotate(-6deg); }
+html body .topbar .topbar-icon-btn:not(#rb) svg { color: inherit; }
+html body .topbar .topbar-icon-btn.active:not(#rb) svg * { stroke: #1b1524; }
+html body .topbar .topbar-saved-btn.has-saved:not(#rb) { background: #ffd166 !important; color: #1b1524 !important; }
+html body .topbar .topbar-saved-btn.has-saved:not(#rb) svg { fill: none; stroke: #1b1524; }
+html body .topbar .topbar-icon-badge:not(#rb) { background: #ff6b52 !important; color: #1b1524 !important; border: 2px solid var(--cm-deep) !important; font-weight: 900; }
+html body .topbar-actions-group:not(#rb) { gap: 8px; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+/* Espaços: círculos; o aberto ganha o anel coral e o nome */
+html body .topbar .topbar-server-btn:is(button):not(#rb) { width: 38px !important; height: 38px !important; border-radius: 50% !important; }
+html body .topbar .topbar-server-btn:not(#rb) :is(img, .topbar-server-img) { border-radius: 50% !important; }
+html body .topbar .topbar-server-btn.selected:not(#rb) { box-shadow: 0 0 0 3px #ff6b52 !important; }
+html body .topbar .topbar-server-indicator.active:not(#rb) { display: none; }
+html body .topbar .topbar-server-name:not(#rb) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--cm-text) !important; font-weight: 900; }
+html body .topbar .topbar-server-item-wrap.has-name:not(#rb) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+/* Cartão do espaço: quem está em call */
+html body .topbar-server-card.floating:not(#rb) { width: 272px; border: 0 !important; border-radius: 24px; overflow: hidden; background: var(--cm-card) !important; box-shadow: var(--cm-shadow) !important; backdrop-filter: none; color: var(--cm-text); }
+html body .topbar-server-card .topbar-server-card-banner:not(#rb) { display: flex; align-items: center; gap: 11px; height: auto; padding: 14px; }
+html body .topbar-server-card .topbar-server-card-banner:not(#rb)::after { content: none; }
+html body .topbar-server-card .topbar-server-card-avatar:not(#rb) { width: 50px; height: 50px; flex-shrink: 0; margin: 0; border: 0; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff6ef; }
+html body .topbar-server-card .topbar-server-card-titles:not(#rb) { min-width: 0; padding: 3px 10px; border-radius: 14px; background: #ff6b52; }
+html body .topbar-server-card .topbar-server-card-name:not(#rb) { margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: #1b1524 !important; }
+html body .topbar-server-card .topbar-server-card-category:not(#rb) { font-size: 11px; font-weight: 800; text-transform: none; letter-spacing: 0; color: #1b1524 !important; }
+html body .topbar-server-card .topbar-server-card-content:not(#rb) { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: transparent; }
+html body .topbar-server-card :is(.topbar-server-card-desc, .topbar-server-card-empty):not(#rb) { margin: 0; font-size: 12px; font-weight: 700; color: var(--cm-mute) !important; }
+html body .topbar-server-card .topbar-server-card-call:not(#rb) { display: flex; align-items: center; gap: 11px; }
+html body .topbar-server-card .topbar-card-faces:not(#rb) { display: flex; flex-shrink: 0; }
+html body .topbar-server-card .topbar-card-face:not(#rb) { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 3px var(--cm-card); background: #a78bfa; color: #1b1524; font-size: 12px; font-weight: 900; }
+html body .topbar-server-card .topbar-card-face + .topbar-card-face:not(#rb) { margin-left: -9px; }
+html body .topbar-server-card .topbar-card-face img:not(#rb) { width: 100%; height: 100%; object-fit: cover; }
+html body .topbar-server-card .topbar-card-call-text:not(#rb) { display: flex; flex-direction: column; min-width: 0; }
+html body .topbar-server-card .topbar-card-call-text strong:not(#rb) { font-size: 12.5px; font-weight: 900; color: var(--cm-text); }
+html body .topbar-server-card .topbar-card-call-text small:not(#rb) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 800; color: var(--cm-green); }
+html body .topbar-server-card .topbar-server-card-stats:not(#rb) { display: flex; gap: 7px; margin: 0; }
+html body .topbar-server-card .topbar-server-card-chip:not(#rb) { padding: 5px 11px; border: 0; border-radius: 999px; background: var(--cm-deep); color: var(--cm-text) !important; font-size: 11.5px; font-weight: 900; }
+html body .topbar-server-card .topbar-server-card-footer:not(#rb) { margin: 0; padding: 0; border: 0; }
+html body .topbar-server-card .topbar-server-card-hint:not(#rb) { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; border-radius: 999px; background: var(--cm-text); color: var(--cm-card) !important; font-size: 12.5px; font-weight: 900; }
+
+/* Os ícones redondos são mais largos: a trilha de espaços encolhe (e rola) antes de passar por baixo deles */
+html body .topbar .topbar-center-dock:not(#rb) { max-width: min(580px, max(180px, calc(100vw - 820px))); }
+html body .topbar .topbar-actions-group:not(#rb) { gap: 6px; }

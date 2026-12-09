@@ -13,7 +13,6 @@ import { StillAvatarImage } from '../components/voice/StillAvatarImage'
 import { VoiceRoda } from '../components/voice/VoiceRoda'
 import { StreamBarPeople, type StreamBarPerson } from '../components/streaming/StreamBarPeople'
 import {
-  BrainIcon,
   GridIcon,
   FocusIcon,
   HeadphonesIcon,
@@ -45,6 +44,7 @@ import { resolveMusicBotAvatarUrl } from '../lib/musicBotAvatars'
 import { MusicBotParticipantCard } from '../components/voice/MusicBotParticipantCard'
 import { MusicBotAvatarPickerModal } from '../components/modals/MusicBotAvatarPickerModal'
 import type { ForwardableMessage } from '../lib/messageActions'
+import { AuthBat } from '../components/auth/AuthBat'
 
 // Tile de vídeo de câmera (chamada de vídeo estilo Discord — versão simples).
 // MediaStream não pode ser passado como atributo JSX (precisa de srcObject via ref/efeito).
@@ -644,6 +644,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                         type="button" 
                         className={`channel-header-action-btn ${showPinnedMessagesPanel || (pinnedMessages[selectedChannel.id]?.length || 0) > 0 ? 'active' : ''}`}
                         onClick={() => setShowPinnedMessagesPanel(!showPinnedMessagesPanel)}
+                        aria-pressed={showPinnedMessagesPanel}
                         title="Mensagens Fixadas"
                       >
                         <PinIcon style={{ width: '15px', height: '15px' }} />
@@ -1085,6 +1086,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                             {/* Controls bottom bar */}
                             {activeVoiceChannelId === selectedChannel.id && isConnected ? (
                               <div className="voice-controls-bar">
+                                <span className="voice-denoise-status">Supressão de ruído {isAiDenoiseEnabled ? 'ligada' : 'desligada'}</span>
                                 <div className="voice-controls-capsule">
                                   {/* Cluster 1: Áudio Principal (Mic + Fone) */}
                                   <div className="voice-dock-cluster">
@@ -1092,49 +1094,55 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                       className={`control-btn mic-btn ${isMuted ? 'muted' : ''}`}
                                       onClick={handleToggleMute}
                                       title={isMuted ? "Desmutar microfone" : "Mutar microfone"}
+                                      aria-label="Microfone"
                                     >
                                       {isMuted ? <MicOffIcon style={{ width: 20, height: 20 }} /> : <MicIcon style={{ width: 20, height: 20 }} />}
-                                      <span className="control-label">{isMuted ? 'No mudo' : 'Microfone'}</span>
                                     </button>
 
                                     <button
                                       className={`control-btn deafen-btn ${isDeafened ? 'muted' : ''}`}
                                       onClick={handleToggleDeafen}
                                       title={isDeafened ? "Desensurdecer" : "Ensurdecer (Silenciar chamada)"}
+                                      aria-label="Fone"
                                     >
                                       {isDeafened ? <HeadphonesOffIcon style={{ width: 20, height: 20 }} /> : <HeadphonesIcon style={{ width: 20, height: 20 }} />}
-                                      <span className="control-label">{isDeafened ? 'Sem áudio' : 'Fone'}</span>
                                     </button>
-                                  </div>
 
-                                  {/* Cluster 2: Echo Studio AI (Destaque Central Squircle) */}
-                                  <button
-                                    type="button"
-                                    className={`control-btn ai-btn ${isAiDenoiseEnabled ? 'active' : ''}`}
-                                    onClick={() => toggleAiDenoise()}
-                                    title={isAiDenoiseEnabled ? "Supressão de Ruído Echo AI: ATIVADA (Clique para desligar)" : "Supressão de Ruído Echo AI: DESATIVADA (Clique para ligar)"}
-                                  >
-                                    <BrainIcon style={{ width: 20, height: 20 }} />
-                                    <span className="control-label">Sem ruído</span>
-                                    {isAiDenoiseEnabled && <span className="control-btn-active-dot" />}
-                                  </button>
-
-                                  {/* Cluster 3: Transmissão & Vídeo (Câmera + Tela) */}
-                                  <div className="voice-dock-cluster">
                                     <button
                                       type="button"
                                       className={`control-btn camera-btn ${localCameraStream ? 'sharing' : ''}`}
                                       onClick={handleToggleCamera}
                                       title={localCameraStream ? "Desligar Câmera" : "Ligar Câmera"}
+                                      aria-label="Câmera"
                                     >
                                       {localCameraStream ? (
                                         <VideoOffIcon style={{ width: 20, height: 20 }} />
                                       ) : (
                                         <VideoCallIcon style={{ width: 20, height: 20 }} />
                                       )}
-                                      <span className="control-label">Câmera</span>
                                     </button>
+                                  </div>
 
+                                  {/* Centro: supressão de ruído, com o morcego em cima (fecha os olhos com o fone desligado) */}
+                                  <div className="voice-denoise">
+                                    <AuthBat eyes={isDeafened ? 'shut' : 'wink'} />
+                                    <button
+                                      type="button"
+                                      className={`control-btn ai-btn ${isAiDenoiseEnabled ? 'active' : ''}`}
+                                      onClick={() => toggleAiDenoise()}
+                                      title={isAiDenoiseEnabled ? "Desligar supressão de ruído" : "Ligar supressão de ruído"}
+                                      aria-label="Supressão de ruído"
+                                      aria-pressed={isAiDenoiseEnabled}
+                                    >
+                                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                                        <path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4" />
+                                        {!isAiDenoiseEnabled && <path d="M3 3l18 18" />}
+                                      </svg>
+                                    </button>
+                                  </div>
+
+                                  {/* Tela, efeitos e música */}
+                                  <div className="voice-dock-cluster">
                                     <div className="screen-control-wrapper" style={{ position: 'relative' }}>
                                       <button 
                                         className={`control-btn screen-btn ${localScreenStream ? 'sharing' : ''}`} 
@@ -1146,9 +1154,9 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                           }
                                         }}
                                         title={localScreenStream ? "Opções de Transmissão" : "Transmitir Tela"}
+                                        aria-label="Transmitir tela"
                                       >
                                         <ScreenIcon style={{ width: 20, height: 20 }} />
-                                        <span className="control-label">{localScreenStream ? 'Transmitindo' : 'Mostrar tela'}</span>
                                       </button>
                                       {showScreenMenu && localScreenStream && (
                                         <div className="screen-share-dropdown">
@@ -1200,26 +1208,22 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                         </div>
                                       )}
                                     </div>
-                                  </div>
-
-                                  {/* Cluster 4: Entretenimento (Soundboard + Música) */}
-                                  <div className="voice-dock-cluster">
                                     <button
                                       className="control-btn soundboard-btn"
                                       onClick={() => setShowSoundboardModal?.(true)}
                                       title="Mesa de Efeitos Sonoros (Soundboard)"
+                                      aria-label="Efeitos sonoros"
                                     >
                                       <SoundboardIcon style={{ width: 20, height: 20 }} />
-                                      <span className="control-label">Efeitos</span>
                                     </button>
 
                                     <button
                                       className="control-btn music-btn"
                                       onClick={() => setShowMusicBotModal(true)}
                                       title="Bot de Música"
+                                      aria-label="Música"
                                     >
                                       <MusicIcon style={{ width: 20, height: 20 }} />
-                                      <span className="control-label">Música</span>
                                     </button>
                                   </div>
 
@@ -1228,12 +1232,12 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                     className="control-btn leave-btn"
                                     onClick={handleLeaveVoice}
                                     title="Sair da chamada"
+                                    aria-label="Sair da chamada"
                                   >
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                       <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.8 19.8 0 0 1-3.12-8.69A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
                                       <line x1="22" y1="2" x2="2" y2="22"/>
                                     </svg>
-                                    <span className="control-label">Sair da call</span>
                                   </button>
                                 </div>
                               </div>

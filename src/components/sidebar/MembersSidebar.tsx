@@ -503,7 +503,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
       <div className="members-sidebar-top">
         <div className="members-sidebar-top-header">
           <div className="members-top-title-row">
-            <span className="members-top-title">Membros</span>
+            <span className="members-top-title">A galera</span>
             <span className="members-total-count-pill">{spaceMembers.length}</span>
           </div>
           <div className="members-top-actions">

@@ -2036,6 +2036,8 @@ function Echo({ user }: { user: User }) {
         <ErrorBoundary name="Canais">
           <ChannelsSidebar
             isActive={page === 'Servidores'}
+            userVolumes={userVolumes}
+            setUserVolumes={setUserVolumes}
             spaces={spaces}
             expandedSpace={expandedSpace}
             sidebarLayout={sidebarLayout}

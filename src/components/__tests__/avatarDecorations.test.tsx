@@ -3,7 +3,6 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { AVATAR_DECORATIONS } from '../AvatarDecoration'
 import { HighTierDecorationRenderer } from '../HighTierDecorations'
-import { getAvatarVideoDecoration } from '../../lib/avatarVideoDecorations'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -34,7 +33,7 @@ describe('decorações de avatar', () => {
 
   it('toda decoração registrada tem desenho próprio (nenhuma cai no padrão por esquecimento)', () => {
     const fallbackClass = 'pk-orb'
-    for (const deco of AVATAR_DECORATIONS.filter((d) => !getAvatarVideoDecoration(d.id))) {
+    for (const deco of AVATAR_DECORATIONS) {
       const el = render(<HighTierDecorationRenderer id={deco.id} />)
       const svg = el.querySelector('svg')
       expect(svg, deco.id).not.toBeNull()
@@ -47,10 +46,7 @@ describe('decorações de avatar', () => {
   })
 
   it('as decorações em SVG não têm filtro e seguem o contrato do 120×120 (leves em listas)', () => {
-    // todas as desenhadas em SVG (as de vídeo não têm <svg>)
-    const light = AVATAR_DECORATIONS.map((d) => d.id).filter((id) => !getAvatarVideoDecoration(id))
-    const videos = AVATAR_DECORATIONS.filter((d) => getAvatarVideoDecoration(d.id)).length
-    expect(light.length).toBe(AVATAR_DECORATIONS.length - videos)
+    const light = AVATAR_DECORATIONS.map((d) => d.id)
     for (const id of light) {
       const el = render(<HighTierDecorationRenderer id={id} />)
       expect(el.querySelector('filter'), id).toBeNull()
@@ -63,7 +59,7 @@ describe('decorações de avatar', () => {
   })
 
   it('uma decoração que saiu do catálogo (ex.: a antiga Raposa Astral) não desenha nada em vez de cair numa errada', () => {
-    for (const id of ['astral_kitsune', 'soundwave_orb', 'fire_storm', 'prismatic_crown', 'cyber_hud', 'hex_shield']) {
+    for (const id of ['astral_kitsune', 'sakura_ring', 'fox_spirit', 'frost_ring', 'dragon_ring', 'soundwave_orb', 'fire_storm', 'prismatic_crown', 'cyber_hud', 'hex_shield']) {
       const el = render(<HighTierDecorationRenderer id={id} />)
       expect(el.innerHTML, id).toBe('')
       act(() => root!.unmount())

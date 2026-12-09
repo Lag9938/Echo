@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type { Space, ServerRole } from '../../../types'
 import {
@@ -6,6 +6,7 @@ import {
   LockIcon,
   UserMinusIcon
 } from '../../icons'
+import { inkOn } from './tone'
 
 export interface SpaceMembersTabProps {
   editingSpace: Space
@@ -48,29 +49,33 @@ export const SpaceMembersTab = memo(function SpaceMembersTab({
 }: SpaceMembersTabProps) {
   const assignableRoles = serverRoles.filter(r => !r.isEveryone)
 
-  return (
-    <div className="space-settings-tab-pane">
-      <div className="space-settings-pane-header">
-        <h2>Integrantes do Espaço</h2>
-        <p>Total de {editingSpaceMembers.length} integrante(s) cadastrados no espaço <strong>{editingSpace.name}</strong>.</p>
-      </div>
+  // A janelinha de opções fecha ao clicar fora dela
+  const openRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!selectedMemberId) return
+    const close = (e: MouseEvent) => {
+      if (openRef.current && !openRef.current.contains(e.target as Node)) setSelectedMemberId(null)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [selectedMemberId, setSelectedMemberId])
 
-      <div className="members-search-wrapper">
-        <input 
-          type="text"
-          value={memberSearchQuery}
-          onChange={(e) => setMemberSearchQuery(e.target.value)}
-          placeholder="Buscar integrantes no espaço..."
-          className="members-search-input"
-        />
+  return (
+    <div className="ea">
+      <div className="ea-head">
+        <div>
+          <h2>Pessoas</h2>
+          <p>{editingSpaceMembers.length} no espaço <strong>{editingSpace.name}</strong></p>
+        </div>
+        <label className="ea-search">
+          <input type="text" value={memberSearchQuery} onChange={(e) => setMemberSearchQuery(e.target.value)} placeholder="Buscar pessoas…" aria-label="Buscar integrantes no espaço" />
+        </label>
       </div>
 
       {loadingEditingMembers ? (
-        <div className="members-loading-state" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-          Carregando lista de membros...
-        </div>
+        <p className="ea-empty">Carregando lista de membros...</p>
       ) : (
-        <div className="space-settings-members-list-full">
+        <div className="ea-people">
           {editingSpaceMembers
             .filter(m => !memberSearchQuery.trim() || m.user?.display_name?.toLowerCase().includes(memberSearchQuery.toLowerCase().trim()))
             .map(member => {
@@ -81,159 +86,85 @@ export const SpaceMembersTab = memo(function SpaceMembersTab({
               const assignedRoles = assignableRoles.filter(r => assignedRoleIds.includes(r.id))
               const canKick = !!member.user?.id && canKickMember(member.user.id)
               const memberManageable = !!member.user?.id && canManageMember(member.user.id)
-
               const isSelected = selectedMemberId === member.user?.id
 
               return (
-                <div key={member.user?.id} className="settings-member-row-wrapper">
-                  <div 
-                    className={`settings-member-item-full ${isSelected ? 'selected' : ''}`}
-                    onClick={() => setSelectedMemberId(isSelected ? null : member.user?.id)}
-                  >
-                    <div className="settings-member-avatar-full">
-                      {member.user?.avatar_url ? (
-                        <img src={member.user.avatar_url} alt={member.user.display_name} />
-                      ) : (
-                        <span>{(member.user?.display_name || '?')[0].toUpperCase()}</span>
-                      )}
-                    </div>
-                    
-                    <div className="settings-member-info-full">
-                      <div className="settings-member-name-row">
-                        <span className="settings-member-name-full" style={{ color: highestRole?.color || 'var(--text-primary)' }}>
-                          {member.user?.display_name}
-                        </span>
-                        {isSelf && <span className="self-tag">(Você)</span>}
-                      </div>
-                      <span className="settings-member-joined">
-                        {member.joined_at ? `Entrou em ${new Date(member.joined_at).toLocaleDateString('pt-BR')}` : 'Membro'}
-                      </span>
-                    </div>
-
-                    {/* Cargos Badges */}
-                    <div className="settings-member-role-badges">
-                      {isOwner && (
-                        <span className="role-badge role-owner">
-                          <CrownIcon /> Dono
-                        </span>
-                      )}
-
-                      {assignedRoles.map(r => (
-                        <span 
-                          key={r.id}
-                          style={{ 
-                            background: `${r.color}22`, 
-                            color: r.color, 
-                            border: `1px solid ${r.color}66`, 
-                            padding: '3px 8px', 
-                            borderRadius: '6px', 
-                            fontSize: '11px', 
-                            fontWeight: 700, 
-                            display: 'inline-flex', 
-                            alignItems: 'center', 
-                            gap: '4px' 
-                          }}
-                        >
-                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: r.color }} />
-                          {r.name}
-                        </span>
-                      ))}
-                    </div>
-
-                    <span className={`member-row-manage-pill ${isSelected ? 'active' : ''}`}>
-                      {isSelected ? 'Gerenciando ▴' : 'Opções ▾'}
+                <div
+                  key={member.user?.id}
+                  className="ea-person-slot"
+                  ref={isSelected ? openRef : undefined}
+                  onKeyDown={(e) => { if (isSelected && e.key === 'Escape') { e.stopPropagation(); setSelectedMemberId(null) } }}
+                >
+                  <div className={`ea-person ${isSelected ? 'open' : ''}`} onClick={() => setSelectedMemberId(isSelected ? null : member.user?.id)}>
+                    <span className="ea-avatar">
+                      {member.user?.avatar_url ? <img src={member.user.avatar_url} alt="" /> : (member.user?.display_name || '?')[0].toUpperCase()}
                     </span>
+                    <div className="ea-person-info">
+                      <div>
+                        <strong style={highestRole?.color ? { color: highestRole.color } : undefined}>{member.user?.display_name}</strong>
+                        {isOwner && <span className="ea-tag sun"><CrownIcon /> Dono</span>}
+                        {assignedRoles.map(r => <span key={r.id} className="ea-tag" style={{ background: r.color, color: inkOn(r.color) }}>{r.name}</span>)}
+                      </div>
+                      <small>
+                        {isSelf && 'Você · '}
+                        {member.joined_at ? `Entrou em ${new Date(member.joined_at).toLocaleDateString('pt-BR')}` : 'Membro'}
+                      </small>
+                    </div>
+                    <button type="button" className={`ea-btn small ${isSelected ? 'coral' : ''}`} aria-expanded={isSelected}>
+                      {isSelected ? 'Fechar ▴' : 'Opções ▾'}
+                    </button>
                   </div>
 
-                  {/* Painel de Gestão do Integrante ao Clicar na Linha */}
                   {isSelected && (
-                    <div className="member-management-panel" onClick={e => e.stopPropagation()}>
-                      <div className="member-mgmt-header">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className="member-mgmt-title">Gerenciar {member.user?.display_name}</span>
-                          {isSelf && <span className="self-tag">(Você)</span>}
-                        </div>
-                        <button 
-                          type="button" 
-                          className="member-mgmt-close-btn"
-                          onClick={() => setSelectedMemberId(null)}
-                          title="Fechar opções"
-                        >
-                          ✕ Fechar
-                        </button>
-                      </div>
-
-                      {/* Atribuição de Cargos do Espaço */}
-                      <div className="member-mgmt-section">
-                        <label className="member-mgmt-label">Cargos do Espaço</label>
-                        {!memberManageable && (
-                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                            {isOwner
-                              ? 'Os cargos do dono só podem ser alterados por ele mesmo.'
-                              : 'Esta pessoa está no seu nível ou acima na hierarquia: você não pode alterar os cargos dela.'}
-                          </span>
-                        )}
-                        <div className="member-mgmt-roles-grid">
-                          {assignableRoles.map(r => {
-                            const hasRole = assignedRoleIds.includes(r.id)
-                            const allowed = memberManageable && canManageRole(r)
-                            return (
-                              <button
-                                key={r.id}
-                                type="button"
-                                disabled={!allowed}
-                                title={allowed ? undefined : 'Só dá para atribuir cargos abaixo do seu cargo mais alto (e a quem está abaixo de você).'}
-                                className={`member-mgmt-role-pill ${hasRole ? 'active' : ''}`}
-                                style={{
-                                  borderColor: hasRole ? r.color : 'var(--border-color)',
-                                  color: hasRole ? r.color : 'var(--text-secondary)',
-                                  background: hasRole ? `${r.color}22` : 'rgba(255, 255, 255, 0.04)',
-                                  opacity: allowed ? 1 : 0.55
-                                }}
-                                onClick={() => toggleMemberRole(member.user?.id, r.id, member.user?.display_name)}
-                              >
-                                <span className="role-pill-check">{hasRole ? '✓' : '＋'}</span>
-                                <span className="role-pill-dot" style={{ background: r.color }} />
-                                <span>{r.name}</span>
-                                {!allowed && <LockIcon style={{ width: '11px', height: '11px' }} />}
-                              </button>
-                            )
-                          })}
-                          {assignableRoles.length === 0 && (
-                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Nenhum cargo personalizado criado neste espaço.</span>
-                          )}
-                        </div>
+                    <div className="ea-pop" role="dialog" aria-label={`Gerenciar ${member.user?.display_name}`} ref={node => node?.scrollIntoView?.({ block: 'nearest' })}>
+                      <span className="ea-cap">Cargos no espaço</span>
+                      {!memberManageable && (
+                        <p className="ea-hint">
+                          {isOwner
+                            ? 'Os cargos do dono só podem ser alterados por ele mesmo.'
+                            : 'Esta pessoa está no seu nível ou acima na hierarquia: você não pode alterar os cargos dela.'}
+                        </p>
+                      )}
+                      <div className="ea-pop-list">
+                        {assignableRoles.map(r => {
+                          const hasRole = assignedRoleIds.includes(r.id)
+                          const allowed = memberManageable && canManageRole(r)
+                          return (
+                            <button
+                              key={r.id}
+                              type="button"
+                              className="ea-pop-item"
+                              disabled={!allowed}
+                              aria-pressed={hasRole}
+                              title={allowed ? undefined : 'Só dá para atribuir cargos abaixo do seu cargo mais alto (e a quem está abaixo de você).'}
+                              onClick={() => toggleMemberRole(member.user?.id, r.id, member.user?.display_name)}
+                            >
+                              <span className="ea-dot" style={{ background: r.color }} />
+                              <span className="ea-pop-name">{r.name}</span>
+                              {!allowed && <LockIcon style={{ width: 11, height: 11 }} />}
+                              <span className="ea-pop-check" aria-hidden="true">{hasRole ? '✓' : ''}</span>
+                            </button>
+                          )
+                        })}
+                        {assignableRoles.length === 0 && <span className="ea-hint">Nenhum cargo personalizado criado neste espaço.</span>}
                       </div>
 
                       {/* Posse do espaço. (Moderador e outros cargos são os "Cargos do Espaço" acima: o banco só
                           conhece "dono" e "membro" como cargo básico, então não há mais "Cargo Básico: Moderador".) */}
-                      {editingSpace.creator_id === user.id && !isOwner && (
-                        <div className="member-mgmt-section">
-                          <label className="member-mgmt-label">Posse do Espaço</label>
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <button
-                              type="button"
-                              className="member-mgmt-role-pill"
-                              style={{ color: '#eab308', borderColor: 'rgba(234, 179, 8, 0.4)' }}
-                              onClick={() => handleRoleChange(member.user?.id, 'owner', member.user?.display_name)}
-                            >
-                              <span>👑 Transferir Posse</span>
+                      {((editingSpace.creator_id === user.id && !isOwner) || canKick) && (
+                        <div className="ea-pop-actions">
+                          {editingSpace.creator_id === user.id && !isOwner && (
+                            <button type="button" className="ea-pop-item" onClick={() => handleRoleChange(member.user?.id, 'owner', member.user?.display_name)}>
+                              <span aria-hidden="true">👑</span>
+                              <span className="ea-pop-name">Transferir posse</span>
                             </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Zona de Moderação / Expulsar */}
-                      {canKick && (
-                        <div className="member-mgmt-danger-zone">
-                          <button 
-                            type="button" 
-                            className="member-mgmt-kick-btn"
-                            onClick={() => handleKickMember(member.user?.id, member.user?.display_name)}
-                          >
-                            <UserMinusIcon style={{ width: '14px', height: '14px' }} />
-                            <span>Expulsar {member.user?.display_name} do Espaço</span>
-                          </button>
+                          )}
+                          {canKick && (
+                            <button type="button" className="ea-pop-item danger" onClick={() => handleKickMember(member.user?.id, member.user?.display_name)}>
+                              <UserMinusIcon style={{ width: 14, height: 14 }} />
+                              <span className="ea-pop-name">Expulsar do espaço</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -241,11 +172,7 @@ export const SpaceMembersTab = memo(function SpaceMembersTab({
                 </div>
               )
             })}
-          {editingSpaceMembers.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '13.5px' }}>
-              Nenhum membro encontrado.
-            </div>
-          )}
+          {editingSpaceMembers.length === 0 && <p className="ea-empty">Nenhum membro encontrado.</p>}
         </div>
       )}
     </div>

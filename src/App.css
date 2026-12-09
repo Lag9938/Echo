@@ -97,6 +97,10 @@
 @import './styles/voice-roda.css';
 @import './styles/dm-faixa.css';
 @import './styles/ajustes.css';
+@import './styles/janelas.css';
+@import './styles/album.css';
+@import './styles/estudio.css';
+@import './styles/estudio-abas.css';
 
 /* 8. Acessibilidade: foco visível, movimento reduzido e contraste (por último, vale sobre tudo) */
 @import './styles/accessibility.css';
@@ -104,5 +108,7 @@
 
 /* 9. Responsividade para Android, iOS e telas menores */
 @import './styles/mobile.css';
-
-
+@import './styles/botoes.css';
+@import './styles/chamada.css';
+@import './styles/topo.css';
+@import './styles/espaco.css';

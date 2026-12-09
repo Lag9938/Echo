@@ -19,9 +19,11 @@ export const DIALOG_SELECTOR = [
   '.invite-modal',
   '.channel-invite-modal',
   '.space-studio-container',
+  '.est',
   '.member-audio-modal',
   '.soundboard-modal',
-  '.shop-news-modal'
+  '.shop-news-modal',
+  '.dj-window:not(.dj-call)'
 ].join(',')
 
 const FOCUSABLE =
