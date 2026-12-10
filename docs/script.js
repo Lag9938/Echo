@@ -4,7 +4,7 @@
  */
 
 const GITHUB_REPO = 'Lag9938/Echo';
-const DEFAULT_DIRECT_EXE = 'https://github.com/Lag9938/Echo/releases/download/v0.33.7/Echo-Setup-0.33.7.exe';
+const DEFAULT_DIRECT_EXE = 'https://github.com/Lag9938/Echo/releases/latest';
 
 async function configureDirectDownload() {
   const downloadBtn = document.getElementById('download-btn');
@@ -24,7 +24,7 @@ async function configureDirectDownload() {
     
     const releases = await response.json();
     let directExeUrl = null;
-    let targetVersion = 'v0.33.7';
+    let targetVersion = '';
 
     for (const rel of releases) {
       if (rel.assets && Array.isArray(rel.assets)) {
@@ -49,7 +49,7 @@ async function configureDirectDownload() {
       }
 
       if (btnSub) {
-        btnSub.textContent = `Instalador oficial ${targetVersion} (.exe) • Download Direto`;
+        btnSub.textContent = `Versão ${targetVersion.replace(/^v/, '')} · Windows 10 e 11 · instalador oficial`;
       }
     }
   } catch (error) {
@@ -57,34 +57,6 @@ async function configureDirectDownload() {
   }
 }
 
-/**
- * Seletor de Temas Leve no Bento Grid
- */
-function setupThemePicker() {
-  const themeChips = document.querySelectorAll('.theme-chip');
-  const temasCard = document.getElementById('temas-card');
-
-  const themeGlows = {
-    obsidian: 'rgba(0, 242, 254, 0.4)',
-    cyberpunk: 'rgba(238, 140, 121, 0.4)',
-    dracula: 'rgba(189, 147, 249, 0.4)',
-    nord: 'rgba(136, 192, 208, 0.4)'
-  };
-
-  themeChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      themeChips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      
-      const theme = chip.getAttribute('data-theme');
-      if (temasCard && themeGlows[theme]) {
-        temasCard.style.borderColor = themeGlows[theme];
-      }
-    });
-  });
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   configureDirectDownload();
-  setupThemePicker();
 });
