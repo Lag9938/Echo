@@ -1,0 +1,231 @@
+/* Ajustes, jeito novo: trilho de ícones coloridos na esquerda e o conteúdo em blocos redondos */
+body .echo-app .settings-workspace {
+  --aj-c1: #a78bfa; --aj-c2: #ffd166; --aj-c3: #6fe0d2; --aj-c4: #f7a8d8; --aj-c5: #ff6b52; --aj-c6: #8fb8ff; --aj-c7: #7bd14b; --aj-c8: #a78bfa; --aj-c9: #bdb4cb;
+  --aj-block: #231c30;
+  grid-template-columns: 104px minmax(0, 1fr) !important;
+}
+body.light-theme .echo-app .settings-workspace { --aj-block: #fffbf7; }
+
+/* Trilho */
+body .echo-app .settings-workspace .settings-sidebar { background: var(--aj-block) !important; border-right: 0 !important; align-items: center; }
+body .echo-app .settings-workspace .settings-sidebar-scrollable { padding: 16px 0 8px; align-items: center; width: 100%; scrollbar-width: none; }
+body .echo-app .settings-workspace .settings-sidebar .sidebar-header { padding: 0 !important; width: 100%; justify-content: center !important; margin-bottom: 4px; }
+body .echo-app .settings-workspace .settings-sidebar .sidebar-header .ajustes-title { display: none; }
+body .echo-app .settings-workspace .settings-sidebar .sidebar-header button { width: 40px !important; height: 40px !important; border-radius: 50% !important; font-size: 15px !important; background: var(--aj-bg) !important; color: var(--aj-text) !important; border: 0 !important; }
+body .echo-app .settings-workspace .settings-menu { align-items: center; gap: 8px; margin-top: 4px; width: 100%; }
+body .echo-app .settings-workspace .settings-menu-category { display: none !important; }
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item {
+  position: relative; width: 84px; flex-direction: column !important; justify-content: flex-start !important; align-items: center !important;
+  gap: 5px !important; padding: 2px 0 !important; text-align: center; height: auto;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item > span,
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item > div > span {
+  font-size: 11px; font-weight: 800; line-height: 1.15; max-width: 84px; white-space: normal; color: var(--aj-text);
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item > div { flex-direction: column !important; gap: 5px !important; align-items: center !important; }
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item > svg,
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item > div > svg {
+  width: 46px !important; height: 46px !important; padding: 12px; box-sizing: border-box; border-radius: 50%;
+  background: var(--aj-bg); color: var(--aj-text) !important; stroke: currentColor;
+  transition: border-radius 0.15s ease, background 0.15s ease;
+}
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item:hover > svg,
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item:hover > div > svg { background: color-mix(in srgb, var(--aj-text) 12%, var(--aj-bg)); }
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active { background: transparent !important; }
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active > svg,
+body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active > div > svg {
+  background: #ff6b52; color: #1b1524 !important; border-radius: 20px;
+}
+html body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active:not(#rb) > span,
+html body .echo-app .settings-workspace .settings-menu.settings-menu .menu-item.menu-item.active:not(#rb) > div > span { color: var(--aj-text) !important; }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(1) { --tile: var(--aj-c1); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(2) { --tile: var(--aj-c2); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(3) { --tile: var(--aj-c3); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(4) { --tile: var(--aj-c4); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(5) { --tile: var(--aj-c5); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(6) { --tile: var(--aj-c6); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(7) { --tile: var(--aj-c7); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(8) { --tile: var(--aj-c8); }
+body .echo-app .settings-workspace .settings-menu .menu-item:nth-of-type(9) { --tile: var(--aj-c9); }
+/* Avisos PRO / ATIVO / NOVO viram um selinho no canto do ícone */
+body .echo-app .settings-workspace .settings-menu .menu-item > div + span,
+body .echo-app .settings-workspace .settings-menu .menu-item .echo-inv-menu-badge {
+  position: absolute; top: -2px; right: 6px; font-size: 9px !important; padding: 1px 6px !important; border-radius: 99px !important; line-height: 1.3;
+  background: var(--aj-text) !important; color: var(--aj-bg) !important; border: 0 !important; max-width: none !important;
+}
+html body.echo-layout-glass .echo-app section.settings-workspace.settings-workspace.settings-workspace { background: var(--aj-bg) !important; background-image: none !important; background-attachment: scroll !important; }
+html body .echo-app .settings-workspace .settings-signout-btn:not(#rb) {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 46px; height: 46px; margin: 10px auto 0; padding: 0 !important;
+  border-radius: 50% !important; background: var(--aj-bg) !important; border: 0 !important; color: var(--aj-text) !important; font-size: 13px !important; font-weight: 700; cursor: pointer; flex: none;
+}
+html body .echo-app .settings-workspace .settings-signout-btn:not(#rb):hover { background: color-mix(in srgb, #ff6b52 24%, var(--aj-bg)) !important; color: #ff8a76 !important; }
+html body .echo-app .settings-workspace .settings-signout-btn .signout-label { display: none; }
+
+/* Conteúdo: títulos grandes e blocos soltos, sem moldura de linha */
+body .echo-app .settings-workspace .settings-content { background: var(--aj-bg) !important; }
+body .echo-app .settings-workspace .settings-content :is(h1, h2):not(.cracha-title) {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-weight: 800 !important; letter-spacing: -0.03em; font-size: 34px !important; color: var(--aj-text) !important;
+}
+html body .echo-app .settings-workspace .echo-audio-card:not(#rb) {
+  background: var(--aj-block) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; padding: 24px !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+body .echo-app .settings-workspace .echo-audio-card:nth-of-type(1) { box-shadow: inset 0 0 0 0 transparent !important; }
+html body .echo-app .settings-workspace :is(.echo-audio-select, .echo-clean-vu-box, .echo-transmit-card, .echo-filter-item):not(#rb) {
+  background: var(--aj-bg) !important; border: 2px solid var(--aj-line) !important; border-radius: 22px !important; box-shadow: none !important;
+}
+html body .echo-app .settings-workspace .echo-audio-select:not(#rb) { border-radius: 99px !important; padding-left: 18px !important; }
+html body .echo-app .settings-workspace .echo-transmit-card.selected:not(#rb) { border-color: var(--aj-c5) !important; }
+html body .echo-app .settings-workspace .echo-audio-card h3:not(#rb) { font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-weight: 800 !important; font-size: 20px !important; letter-spacing: -0.02em; }
+
+/* Abas feitas com estilo direto no código (atalhos, Windows, privacidade): troca o azul-ciano antigo e arredonda os blocos */
+html body .echo-app .settings-workspace .settings-content [style*="color: rgb(0, 242, 254)"]:not(#rb) { color: var(--aj-c1) !important; }
+html body .echo-app .settings-workspace .settings-content [style*="solid rgb(0, 242, 254)"]:not(#rb) { border-color: var(--aj-c1) !important; }
+html body .echo-app .settings-workspace .settings-content [style*="rgba(0, 242, 254"]:not(#rb) { background-color: color-mix(in srgb, var(--aj-c1) 16%, transparent) !important; border-color: color-mix(in srgb, var(--aj-c1) 40%, transparent) !important; }
+html body .echo-app .settings-workspace .settings-content :is(.settings-container, .settings-content-pane) > div[style*="border"]:not(#rb) {
+  background: var(--aj-block) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important;
+}
+
+/* Mascote decorativo no topo do trilho e cabeçalho da tela, como na prévia aprovada */
+body .echo-app .settings-workspace .settings-sidebar .sidebar-header .ajustes-back {
+  width: 56px !important; height: 56px !important; background: transparent !important; color: var(--aj-text) !important; display: flex; align-items: center; justify-content: center;
+}
+body .echo-app .settings-workspace .settings-sidebar .ajustes-bat { color: var(--aj-text); width: 40px; height: 40px; }
+.aj-kicker { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--aj-soft); margin-bottom: 6px; }
+html body .echo-app .settings-workspace .settings-content h2:not(#rb) { font-size: 44px !important; line-height: 1.05; }
+/* Microfone e saída: dois blocos de cor, texto em tinta */
+html body .echo-app .settings-workspace .echo-audio-card.aj-mic:not(#rb) { background: #ff6b52 !important; color: #1b1524 !important; }
+html body .echo-app .settings-workspace .echo-audio-card.aj-out:not(#rb) { background: #a78bfa !important; color: #1b1524 !important; }
+html body .echo-app .settings-workspace .echo-audio-card:is(.aj-mic, .aj-out):not(#rb) :is(h1, h2, h3, h4, p, span, div, svg, label):not(.echo-audio-select) { color: #1b1524 !important; }
+html body .echo-app .settings-workspace .echo-audio-card:is(.aj-mic, .aj-out):not(#rb) .echo-audio-select {
+  background: #1b1524 !important; color: #fff6ef !important; border: 0 !important;
+}
+
+/* Detalhes da prévia: chaves verdes, botão de teste em coral, barras em coral e blocos mais folgados */
+html body .echo-app .settings-workspace .echo-switch:not(#rb) { width: 52px; height: 30px; }
+html body .echo-app .settings-workspace .echo-switch-slider:not(#rb) { background: var(--aj-line) !important; border-radius: 99px !important; border: 0 !important; }
+html body .echo-app .settings-workspace .echo-switch-slider:not(#rb)::before { width: 22px !important; height: 22px !important; left: 4px !important; bottom: 4px !important; background: #fff6ef !important; }
+html body .echo-app .settings-workspace .echo-switch input:checked + .echo-switch-slider:not(#rb) { background: #7bd14b !important; }
+html body .echo-app .settings-workspace .echo-switch input:checked + .echo-switch-slider:not(#rb)::before { background: #1b1524 !important; transform: translateX(22px) !important; }
+html body .echo-app .settings-workspace .mic-test-btn:not(#rb) {
+  background: #ff6b52 !important; color: #1b1524 !important; border-radius: 99px !important; padding: 13px 24px !important; font-size: 14px !important; font-weight: 800 !important; box-shadow: none !important; border: 0 !important;
+}
+html body .echo-app .settings-workspace .settings-content input[type='range'] { accent-color: #ff6b52 !important; height: 8px !important; }
+html body .echo-app .settings-workspace .echo-audio-hotkeys-btn:not(#rb) { background: #ffd166 !important; color: #1b1524 !important; border-radius: 99px !important; box-shadow: none !important; }
+html body .echo-app .settings-workspace .echo-audio-card.aj-mic:not(#rb), html body .echo-app .settings-workspace .echo-audio-card.aj-out:not(#rb) { padding: 28px !important; border-radius: 32px !important; }
+html body .echo-app .settings-workspace .echo-audio-card.aj-mic:not(#rb) h3, html body .echo-app .settings-workspace .echo-audio-card.aj-out:not(#rb) h3 { font-size: 24px !important; }
+html body .echo-app .settings-workspace .echo-audio-card:not(#rb) { margin-bottom: 4px; }
+html body .echo-app .settings-workspace .echo-audio-hotkeys-card:not(#rb) { background: var(--aj-block) !important; border: 0 !important; border-radius: 28px !important; }
+html body .echo-app .settings-workspace .echo-switch .echo-slider:not(#rb) { background: var(--aj-line) !important; border-radius: 99px !important; border: 0 !important; }
+html body .echo-app .settings-workspace .echo-switch .echo-slider:not(#rb)::before { width: 22px !important; height: 22px !important; left: 4px !important; top: 4px !important; bottom: auto !important; background: #fff6ef !important; }
+html body .echo-app .settings-workspace .echo-switch input:checked + .echo-slider:not(#rb) { background: #7bd14b !important; box-shadow: none !important; }
+html body .echo-app .settings-workspace .echo-switch input:checked + .echo-slider:not(#rb)::before { background: #1b1524 !important; transform: translateX(22px) !important; }
+/* Seletores: a seta nativa fica a mesma distância da borda que o texto */
+html body .echo-app .settings-workspace .echo-audio-select:not(#rb) { padding-right: 18px !important; }
+html body .echo-app .settings-workspace .aj-chip-select:not(#rb) { padding-right: 12px !important; }
+
+/* Menu recolhido (só ícones, painel flutuante) e expandido (com os nomes) */
+body .echo-app .settings-workspace { background: var(--aj-bg) !important; }
+/* O menu flutua por cima da tela: recolhido ocupa 84px, ao passar o mouse abre por cima do conteúdo e, fixo, empurra o conteúdo */
+body .echo-app .settings-workspace { position: relative; transition: grid-template-columns 0.26s ease; }
+body .echo-app .settings-workspace:has(.settings-sidebar.rail-pinned) { grid-template-columns: 286px minmax(0, 1fr) !important; }
+body .echo-app .settings-workspace .settings-content { grid-column: 2; min-width: 0; }
+body .echo-app .settings-workspace .settings-sidebar {
+  position: absolute !important; top: 10px; bottom: 10px; left: 10px; height: auto !important; margin: 0 !important; width: 84px; z-index: 30;
+  border-radius: 32px !important; overflow: hidden; box-sizing: border-box;
+  transition: width 0.26s cubic-bezier(0.3, 0.9, 0.3, 1), box-shadow 0.26s ease;
+}
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded { width: 266px; box-shadow: 0 18px 44px rgba(10, 6, 20, 0.45) !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-pinned { box-shadow: none !important; }
+body .echo-app .settings-workspace .settings-sidebar .settings-menu .menu-item { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  body .echo-app .settings-workspace, body .echo-app .settings-workspace .settings-sidebar { transition: none !important; }
+}
+body .echo-app .settings-workspace .settings-menu .menu-item > svg + span,
+body .echo-app .settings-workspace .settings-menu .menu-item > div > span {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0;
+}
+body .echo-app .settings-workspace .settings-sidebar:not(.rail-expanded) .settings-menu .menu-item { height: auto; }
+/* Expandido */
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-sidebar-scrollable { align-items: stretch; padding: 16px 14px 8px; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-header { justify-content: flex-start !important; padding: 0 4px !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-header .ajustes-title { display: inline; margin-left: 8px; font-size: 26px !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-header { gap: 10px; flex-direction: row; justify-content: flex-start !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-header .ajustes-back { order: -1; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-header .ajustes-title { margin-left: 0; white-space: nowrap; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu { align-items: stretch; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu-category { display: block !important; padding: 8px 12px 0; font-size: 11px !important; font-weight: 800; letter-spacing: 0.12em !important; text-transform: uppercase !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu.settings-menu .menu-item.menu-item {
+  width: 100%; flex-direction: row !important; justify-content: flex-start !important; gap: 12px !important; padding: 5px 10px !important; text-align: left; border-radius: 99px !important;
+}
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu.settings-menu .menu-item.menu-item > div { flex-direction: row !important; gap: 12px !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu .menu-item > svg + span,
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu .menu-item > div > span {
+  position: static !important; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; font-size: 14px !important; max-width: none !important; text-align: left;
+}
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu .menu-item > div + span,
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu .menu-item .echo-inv-menu-badge { position: static !important; margin-left: auto; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-menu .menu-item.active { background: color-mix(in srgb, #ff6b52 20%, transparent) !important; }
+html body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-signout-btn:not(#rb) { width: 100%; height: 46px; border-radius: 23px !important; justify-content: flex-start; padding: 0 13px !important; background: transparent !important; }
+html body .echo-app .settings-workspace .settings-sidebar.rail-expanded .settings-signout-btn .signout-label { display: inline; }
+
+/* Recolhido: sem cartão do usuário (a pessoa já aparece na barra de cima); expandido: o cartão normal */
+body .echo-app .settings-workspace .settings-sidebar:not(.rail-expanded) .sidebar-profile-footer { display: none !important; }
+body .echo-app .settings-workspace .settings-sidebar.rail-expanded .sidebar-profile-footer { padding: 8px 12px 14px; width: 100%; box-sizing: border-box; }
+
+/* ===== Voz e áudio, parte de baixo: jeito "C" (teste, abertura em pílula, filtros em chips, atalhos em faixa) ===== */
+html body .echo-app .settings-workspace .echo-audio-card h3:not(#rb) { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px !important; letter-spacing: -0.03em; }
+
+/* Medidor do teste: gradiente suave */
+html body .echo-app .settings-workspace .echo-vu-track .echo-vu-bar-fill:not(#rb) { background: linear-gradient(90deg, #6fe0d2, #7bd14b 60%, #ffd166) !important; border-radius: 99px; }
+
+/* Modo de transmissão: pílula com dois lados */
+html body .echo-app .settings-workspace .aj-seg:not(#rb) { display: flex !important; gap: 4px; padding: 5px; border-radius: 99px; background: var(--aj-bg); grid-template-columns: none !important; }
+html body .echo-app .settings-workspace .aj-seg .echo-transmit-card:not(#rb) {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 10px !important; border: 0 !important; border-radius: 99px !important;
+  background: transparent !important; color: var(--aj-soft) !important; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: none !important; transition: background 0.2s ease, color 0.2s ease;
+}
+html body .echo-app .settings-workspace .aj-seg .echo-transmit-card:not(#rb):hover { color: var(--aj-text) !important; }
+html body .echo-app .settings-workspace .aj-seg .echo-transmit-card.selected:not(#rb) { background: var(--aj-text) !important; color: var(--aj-bg) !important; }
+html body .echo-app .settings-workspace .aj-seg-note { margin: -6px 6px 0; font-size: 13px; color: var(--aj-soft); }
+
+/* Filtros: chips que acendem quando ligados */
+html body .echo-app .settings-workspace .aj-chips { display: flex; flex-wrap: wrap; gap: 12px; }
+html body .echo-app .settings-workspace .aj-chip {
+  --c: #6fe0d2; position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 99px; border: 2px solid var(--aj-line);
+  background: transparent; color: var(--aj-text); font-weight: 800; font-size: 15px; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+html body .echo-app .settings-workspace .aj-chip.aj-teal { --c: #6fe0d2; }
+html body .echo-app .settings-workspace .aj-chip.aj-pink { --c: #f7a8d8; }
+html body .echo-app .settings-workspace .aj-chip.aj-blue { --c: #8fb8ff; }
+html body .echo-app .settings-workspace .aj-chip.on { background: var(--c); border-color: var(--c); color: #1b1524; }
+html body .echo-app .settings-workspace .aj-chip:focus-within { outline: 2px solid var(--aj-text); outline-offset: 2px; }
+html body .echo-app .settings-workspace .aj-chip-input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+html body .echo-app .settings-workspace .aj-chip-ic { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--aj-line); color: var(--aj-soft); flex: none; }
+html body .echo-app .settings-workspace .aj-chip.on .aj-chip-ic { background: #1b1524; color: var(--c); }
+html body .echo-app .settings-workspace .aj-chip-select:not(#rb) {
+  border: 0 !important; border-radius: 99px !important; padding: 6px 10px !important; margin-left: 2px; background: rgba(27, 21, 36, 0.16) !important; color: inherit !important; font-weight: 800; font-size: 13px; outline: none; cursor: pointer;
+}
+html body .echo-app .settings-workspace .aj-chip:not(.on) .aj-chip-select:not(#rb) { background: var(--aj-line) !important; }
+html body .echo-app .settings-workspace .aj-chip-select option { color: #1b1524; background: #fff6ef; }
+html body .echo-app .settings-workspace .aj-chips-note { margin: -4px 4px 0; font-size: 13px; color: var(--aj-soft); }
+
+/* Efeitos sonoros: linha com ícone amarelo e controle */
+html body .echo-app .settings-workspace .aj-sfx { display: flex; align-items: center; gap: 16px; }
+html body .echo-app .settings-workspace .aj-sfx-ic { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #ffd166; color: #1b1524; flex: none; }
+html body .echo-app .settings-workspace .aj-sfx-t { font-weight: 800; font-size: 15px; width: 140px; flex: none; color: var(--aj-text); }
+html body .echo-app .settings-workspace .aj-sfx-range { flex: 1; min-width: 0; accent-color: #ff6b52; cursor: pointer; }
+html body .echo-app .settings-workspace .aj-sfx-v { font-weight: 800; font-size: 14px; width: 44px; text-align: right; color: var(--aj-text); }
+
+/* Atalhos: faixa redonda com ícone amarelo e botão amarelo */
+html body .echo-app .settings-workspace .aj-hot {
+  display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 14px 18px 14px 14px; border-radius: 99px; background: var(--aj-block); flex-wrap: wrap;
+}
+html body .echo-app .settings-workspace .aj-hot-ic { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #ffd166; color: #1b1524; flex: none; }
+html body .echo-app .settings-workspace .aj-hot-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 180px; }
+html body .echo-app .settings-workspace .aj-hot-title { font-weight: 800; font-size: 16px; color: var(--aj-text); }
+html body .echo-app .settings-workspace .aj-hot-sub { font-size: 13px; font-weight: 600; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .aj-hot-btn:not(#rb) {
+  padding: 13px 22px; border: 0; border-radius: 99px; background: #ffd166; color: #1b1524; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: transform 0.15s ease;
+}
+html body .echo-app .settings-workspace .aj-hot-btn:not(#rb):hover { transform: translateY(-1px); }

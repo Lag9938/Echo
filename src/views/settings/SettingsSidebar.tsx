@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { Page } from '../../types'
 import {
   MicIcon,
@@ -9,7 +9,6 @@ import {
   ShieldIcon,
   KeyboardIcon
 } from '../../components/icons'
-import { ColoredBackpackIcon } from '../../components/ColoredIcons'
 import { UnifiedUserProfileFooter } from '../../components/sidebar/UnifiedUserProfileFooter'
 
 export type SettingsTab = 'profile' | 'subscription' | 'inventory' | 'audio' | 'keybinds' | 'appearance' | 'windows' | 'changelog' | 'privacy'
@@ -51,25 +50,53 @@ export const SettingsSidebar = memo(function SettingsSidebar({
   myGamePresence,
   avatarDecoration
 }: SettingsSidebarProps) {
+  // O menu fica só com ícones. Passar o mouse (ou o foco do teclado) abre os nomes; clicar nele o deixa fixo;
+  // clicar fora dele recolhe de novo.
+  const asideRef = useRef<HTMLElement>(null)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  const expanded = hovered || focused || pinned
+
+  useEffect(() => {
+    if (!pinned) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (asideRef.current && !asideRef.current.contains(event.target as Node)) setPinned(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [pinned])
   return (
-    <aside className="settings-sidebar">
+    <aside
+      ref={asideRef}
+      className={`settings-sidebar${expanded ? ' rail-expanded' : ''}${pinned ? ' rail-pinned' : ''}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}
+      onClick={() => setPinned(true)}
+    >
       <div className="settings-sidebar-scrollable">
         <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 14px 8px 14px' }}>
           <span className="ajustes-title">Ajustes</span>
-          <button 
-            type="button" 
-            onClick={() => setPage('Servidores')} 
-            style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid var(--border-color)', borderRadius: '8px', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', color: 'var(--text-secondary)', cursor: 'pointer', transition: 'all 0.15s ease' }}
-            title="Voltar para os espaços"
-          >
-            ✕
-          </button>
+          <span className="ajustes-back" aria-hidden="true" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true" className="ajustes-bat">
+              <path d="M15 12 L39 31 Q50 27.5 61 31 L85 12 Q93 33 87 51 Q91 55 89 59 Q84 88 50 88 Q16 88 11 59 Q9 55 13 51 Q7 33 15 12 Z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M18 21 L33 33 Q25 36 20 43 Q16 32 18 21 Z" fill="#ff6b52" />
+              <path d="M82 21 L67 33 Q75 36 80 43 Q84 32 82 21 Z" fill="#ff6b52" />
+              <ellipse cx="35" cy="55" rx="9" ry="10.5" fill="#1b1524" />
+              <ellipse cx="65" cy="55" rx="9" ry="10.5" fill="#1b1524" />
+              <circle cx="36" cy="56.5" r="4.8" fill="#fff6ef" />
+              <circle cx="66" cy="56.5" r="4.8" fill="#fff6ef" />
+            </svg>
+          </span>
         </div>
         <div className="settings-menu">
           <span className="settings-menu-category">Sua Conta</span>
           <button 
             className={`menu-item ${activeSettingsTab === 'profile' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('profile')}
+            title="Meu Perfil"
           >
             <UserIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Meu Perfil</span>
@@ -77,21 +104,12 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'subscription' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('subscription')}
+            title="Assinatura"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" style={{ verticalAlign: 'middle', flexShrink: 0 }}>
-                <defs>
-                  <linearGradient id="menuProCrownGrad" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#fbbf24" />
-                    <stop offset="100%" stopColor="#d97706" />
-                  </linearGradient>
-                </defs>
-                <path d="M3 6L6.5 16H17.5L21 6L15.5 11L12 4L8.5 11L3 6Z" fill="url(#menuProCrownGrad)" stroke="#f59e0b" strokeWidth="1.2" strokeLinejoin="round" />
-                <circle cx="3" cy="6" r="1.5" fill="#fef08a" />
-                <circle cx="12" cy="4" r="1.5" fill="#fef08a" />
-                <circle cx="21" cy="6" r="1.5" fill="#fef08a" />
-                <rect x="6.5" y="17.5" width="11" height="2" rx="1" fill="url(#menuProCrownGrad)" stroke="#f59e0b" strokeWidth="0.8" />
+              <svg className="menu-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <path d="M3 7l4 4 5-7 5 7 4-4-2 11H5Z" />
               </svg>
               <span>Assinatura</span>
             </div>
@@ -111,10 +129,14 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'inventory' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('inventory')}
+            title="Inventário"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ColoredBackpackIcon size={17} style={{ verticalAlign: 'middle' }} />
+              <svg className="menu-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <path d="M6 8h12l1 12H5Z" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
               <span>Inventário</span>
             </div>
             <span className="echo-inv-menu-badge">NOVO</span>
@@ -122,6 +144,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'appearance' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('appearance')}
+            title="Aparência"
           >
             <PaletteIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Aparência</span>
@@ -131,6 +154,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'audio' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('audio')}
+            title="Voz e Áudio"
           >
             <MicIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Voz e Áudio</span>
@@ -138,6 +162,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'keybinds' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('keybinds')}
+            title="Teclas de Atalho"
           >
             <KeyboardIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Teclas de Atalho</span>
@@ -145,6 +170,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'windows' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('windows')}
+            title="Windows & Overlay"
           >
             <WindowsIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Windows & Overlay</span>
@@ -152,6 +178,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'changelog' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('changelog')}
+            title="Novidades & Versões"
           >
             <SparklesIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Novidades & Versões</span>
@@ -159,6 +186,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
           <button 
             className={`menu-item ${activeSettingsTab === 'privacy' ? 'active' : ''}`}
             onClick={() => setActiveSettingsTab('privacy')}
+            title="Privacidade & Bloqueios"
           >
             <ShieldIcon className="menu-icon" style={{ width: '17px', height: '17px' }} />
             <span>Privacidade & Bloqueios</span>
@@ -169,9 +197,15 @@ export const SettingsSidebar = memo(function SettingsSidebar({
               type="button" 
               className="settings-signout-btn" 
               onClick={onSignOut}
-              title="Desconectar do Echo"
+              title="Sair da conta"
+              aria-label="Sair da conta"
             >
-              <span>Sair da Conta</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+              <span className="signout-label">Sair da conta</span>
             </button>
           )}
         </div>

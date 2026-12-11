@@ -99,10 +99,11 @@ async function main() {
   write('assets/echo-icon.ico', buildIco(ico))
 
   // Microsoft Store
-  for (const size of [44, 50, 150]) {
-    await png(`assets/store/SampleAppx.${size}x${size}.png`, icon(size, { simple: false }), size)
+  // Os nomes são os que o electron-builder procura em <buildResources>/appx
+  for (const [name, size] of [['StoreLogo', 50], ['Square44x44Logo', 44], ['Square150x150Logo', 150]]) {
+    await png(`assets/store/appx/${name}.png`, icon(size, { simple: false }), size)
   }
-  await png('assets/store/SampleAppx.310x150.png', banner(310, 150, 0.8), 310, 150)
+  await png('assets/store/appx/Wide310x150Logo.png', banner(310, 150, 0.8), 310, 150)
 
   // App (favicon e notificações) e site
   write('public/favicon.svg', icon(64, { simple: true }) + '\n')

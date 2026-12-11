@@ -320,10 +320,10 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               hideTopbar(800)
             }}
           >
-            <div
-              className="topbar-server-card-banner"
-              style={{ background: space.banner_url ? `url(${space.banner_url}) center/cover` : '#ff6b52' }}
-            >
+            {space.banner_url && (
+              <div className="topbar-server-card-cover" style={{ background: `url(${space.banner_url}) center/cover` }} />
+            )}
+            <div className={`topbar-server-card-banner${space.banner_url ? ' has-cover' : ''}`}>
               <div
                 className="topbar-server-card-avatar"
                 style={{ background: space.icon_url ? '#10131a' : getServerGradient(space.name) }}
@@ -331,7 +331,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
                 {space.icon_url ? <img src={space.icon_url} alt={space.name} /> : getServerInitials(space.name)}
               </div>
               <div className="topbar-server-card-titles">
-                <h4 className="topbar-server-card-name" title={space.name}>{space.name}</h4>
+                <h4 className="topbar-server-card-name">{space.name}</h4>
                 <span className="topbar-server-card-category">
                   Espaço Echo
                   {space.creator_id === currentUserId && <span title="Você é o Criador do Espaço"> · seu</span>}

@@ -9,7 +9,8 @@ import { useSpacesStore } from '../../stores/useSpacesStore'
 import { useUIStore } from '../../stores/useUIStore'
 import { useVoiceStore } from '../../stores/useVoiceStore'
 import { SPACE_SETTINGS_PERMISSIONS } from '../../lib/permissions'
-import { isMusicBotIdentity } from '../../lib/musicBotState'
+import { isMusicBotIdentity, isMusicBotIdle } from '../../lib/musicBotState'
+import { useMusicBotStore } from '../../stores/useMusicBotStore'
 import { SERVER_BANNER_PRESETS } from '../../lib/formatters'
 import { MusicBotMiniPlayer } from './MusicBotMiniPlayer'
 import { useHoverPeek } from '../../hooks/useHoverPeek'
@@ -42,6 +43,7 @@ import { nameFontStyle, resolveNameFontId } from '../../lib/nameFonts'
 import { useNameFontStore } from '../../stores/useNameFontStore'
 import { CallElapsed } from '../voice/CallHeaderMeta'
 import { BatMascot } from '../icons/EchoLogo'
+import { pttKeyLabel } from '../../lib/pttKey'
 
 /**
  * Quantos membros do espaço estão por aí agora (para o "25 membros · 3 online" do topo): você, se não estiver
@@ -165,6 +167,7 @@ export interface ChannelsSidebarProps {
 
 export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSidebarProps) {
   const myNameFont = useNameFontStore((s) => s.fontId)
+  const botIdle = useMusicBotStore((s) => isMusicBotIdle(s.state))
   const storeSpaces = useSpacesStore((s) => s.spaces)
   const storeExpandedSpace = useSpacesStore((s) => s.expandedSpace)
   const storeSpaceChannels = useSpacesStore((s) => s.spaceChannels)
@@ -555,6 +558,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
               }
               channelVoiceUsers = Array.from(map.values())
             }
+            // O bot de música parado na sala (sem música nem fila) não aparece: só quando alguém pede uma música
+            if (botIdle) channelVoiceUsers = channelVoiceUsers.filter(p => !isMusicBotIdentity(p.userId))
 
             return (
               <div 
@@ -1358,7 +1363,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                   connectionQuality: isVoiceReconnecting
                     ? 'reconnecting'
                     : (rtcStats && rtcStats.ping < 100 ? 'good' : rtcStats && rtcStats.ping < 200 ? 'medium' : rtcStats ? 'bad' : 'good'),
-                  pttLabel: isPttMode ? (isPttActive ? 'Transmitindo voz' : `PTT: [${pttKey.replace('Key', '')}]`) : null,
+                  pttLabel: isPttMode ? (isPttActive ? 'Transmitindo voz' : `PTT: [${pttKeyLabel(pttKey)}]`) : null,
                   pttActive: isPttActive
                 } : null}
               />

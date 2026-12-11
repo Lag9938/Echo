@@ -22,7 +22,7 @@ function log(dir, message) {
 export async function guardedStart(loadMain, {
   isPackaged = app.isPackaged,
   smoke = Boolean(process.env.ECHO_SMOKE_TEST),
-  dir = isPackaged && !smoke ? app.getPath('userData') : null,
+  dir = isPackaged && !smoke && !process.windowsStore ? app.getPath('userData') : null,
   appVersion = app.getVersion(),
   exePath = process.execPath,
   exit = (code) => app.exit(code),

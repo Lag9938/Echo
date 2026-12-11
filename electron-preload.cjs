@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('notification-clicked', (_event, data) => callback(data))
   },
   flashFrame: (flag) => ipcRenderer.invoke('flash-frame', flag),
+  setBackgroundRelease: (allowed) => ipcRenderer.invoke('set-background-release', allowed),
   setBadgeCount: (count) => ipcRenderer.invoke('set-badge-count', count),
 
   // LiveKit SFU API

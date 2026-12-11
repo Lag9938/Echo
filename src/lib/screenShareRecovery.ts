@@ -7,9 +7,11 @@
 // volta na hora; se o aperto continuar, ele só reduz de novo.
 
 /** Quanto tempo a resolução precisa ficar reduzida antes da primeira tentativa */
-export const FIRST_RETRY_MS = 20_000
+export const FIRST_RETRY_MS = 6_000
 /** Teto do intervalo entre tentativas, para quando o aperto é permanente */
-export const MAX_RETRY_MS = 120_000
+export const MAX_RETRY_MS = 48_000
+/** Com o computador no limite, tentar cedo só causa engasgo: o intervalo nunca fica abaixo disto */
+export const CPU_RETRY_MS = 20_000
 /** Tempo entre as duas trocas de preferência */
 const SWITCH_GAP_MS = 300
 
@@ -23,18 +25,21 @@ export interface RecoverySample {
   availableBitrate: number | null
   /** Teto configurado para a transmissão, em bits por segundo */
   maxBitrate: number | null
+  /** O WebRTC diz que a redução é por falta de processador ou placa de vídeo */
+  cpuLimited?: boolean
 }
 
 /**
  * Decide quando tentar recuperar. Só tenta com a resolução reduzida por um tempo seguido e com banda para
  * aproveitar (metade do teto ou mais); a cada tentativa o intervalo dobra, até a resolução cheia voltar.
+ * Quando a banda faltou e voltou, a situação mudou: o intervalo recomeça do início.
  */
 export function createResolutionRecovery() {
   let reducedSince: number | null = null
   let wait = FIRST_RETRY_MS
 
   return {
-    shouldReset({ now, sentHeight, sourceHeight, availableBitrate, maxBitrate }: RecoverySample): boolean {
+    shouldReset({ now, sentHeight, sourceHeight, availableBitrate, maxBitrate, cpuLimited }: RecoverySample): boolean {
       if (sentHeight <= 0 || sourceHeight <= 0) return false
       if (sentHeight >= sourceHeight * 0.9) {
         reducedSince = null
@@ -43,10 +48,11 @@ export function createResolutionRecovery() {
       }
       if (availableBitrate !== null && maxBitrate && availableBitrate < maxBitrate * 0.5) {
         reducedSince = null
+        wait = FIRST_RETRY_MS
         return false
       }
       if (reducedSince === null) reducedSince = now
-      if (now - reducedSince < wait) return false
+      if (now - reducedSince < (cpuLimited ? Math.max(wait, CPU_RETRY_MS) : wait)) return false
       reducedSince = now
       wait = Math.min(wait * 2, MAX_RETRY_MS)
       return true

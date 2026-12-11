@@ -1,0 +1,61 @@
+/* Novidades e versões dentro dos Ajustes, jeito novo: capa coral com o morcego, novidades em cartões coloridos e versões anteriores em faixas */
+html body .echo-app .settings-workspace .wn-letter.embedded { display: flex; flex-direction: column; gap: 16px; overflow: visible; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-hero {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 30px; border-radius: 32px; background: #ff6b52; color: #1b1524;
+}
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-bat { grid-row: 1 / span 3; width: 96px; height: 96px; border-radius: 50%; background: #1b1524; display: flex; align-items: center; justify-content: center; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-ver { color: #1b1524; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-ver b { background: #1b1524; color: #ff6b52; font-family: ui-monospace, 'Cascadia Mono', monospace; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-title { margin: 8px 0 6px; padding: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; color: #1b1524; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-tagline { max-width: 560px; font-size: 15px; font-weight: 600; line-height: 1.5; color: #1b1524; opacity: 0.85; }
+
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item { --c: #a78bfa; flex-direction: column; gap: 14px; padding: 22px; border-radius: 28px; background: var(--c); color: #1b1524; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item:nth-child(4n + 1) { --c: #a78bfa; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item:nth-child(4n + 2) { --c: #6fe0d2; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item:nth-child(4n + 3) { --c: #ffd166; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item:nth-child(4n) { --c: #f7a8d8; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item:hover { background: var(--c); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-icon:not(#rb) { width: 46px; height: 46px; border-radius: 50%; background: #1b1524 !important; color: var(--c); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item-text { gap: 6px; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item-text b { font-size: 18px; font-weight: 800; color: #1b1524; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-item-text span { font-size: 14px; font-weight: 600; line-height: 1.5; color: #1b1524; opacity: 0.82; }
+
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-previous { margin: 6px 0 0; padding: 0; background: transparent; gap: 10px; }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-previous::before { content: 'Versões anteriores'; margin-bottom: 4px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-prev-item { padding: 16px 24px; border-radius: 28px; background: var(--aj-block); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-prev-top b { font-size: 16px; font-weight: 800; color: var(--aj-text); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-prev-top span { font-size: 12.5px; font-weight: 800; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-prev-item p { margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .wn-letter.embedded .wn-foot { display: none; }
+
+@media (max-width: 900px) {
+  html body .echo-app .settings-workspace .wn-letter.embedded .wn-list { grid-template-columns: 1fr; }
+  html body .echo-app .settings-workspace .wn-letter.embedded .wn-hero { grid-template-columns: 1fr; row-gap: 12px; }
+  html body .echo-app .settings-workspace .wn-letter.embedded .wn-bat { grid-row: auto; }
+}
+html body .echo-app .settings-workspace .wn-page-title { margin: 0 0 8px; }
+html body .echo-app .settings-workspace .wn-page-sub { margin: 0 0 20px; font-size: 15px; color: var(--aj-soft); }
+
+/* Privacidade e bloqueios: grade de cartões */
+html body .echo-app .settings-workspace .pv-page { display: flex; flex-direction: column; gap: 4px; }
+html body .echo-app .settings-workspace .pv-title-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+html body .echo-app .settings-workspace .pv-title-row h3 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .pv-count { padding: 4px 12px; border-radius: 999px; background: var(--aj-line); color: var(--aj-text); font-size: 13px; font-weight: 800; }
+html body .echo-app .settings-workspace .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+html body .echo-app .settings-workspace .pv-card { --c: #a78bfa; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 20px 22px; border-radius: 30px; background: var(--aj-block); text-align: center; }
+html body .echo-app .settings-workspace .pv-card:nth-child(3n + 1) { --c: #a78bfa; }
+html body .echo-app .settings-workspace .pv-card:nth-child(3n + 2) { --c: #6fe0d2; }
+html body .echo-app .settings-workspace .pv-card:nth-child(3n) { --c: #ffd166; }
+html body .echo-app .settings-workspace .pv-avatar { position: relative; width: 86px; height: 86px; border-radius: 50%; background: var(--c); display: flex; align-items: center; justify-content: center; color: #1b1524; font-weight: 800; font-size: 34px; }
+html body .echo-app .settings-workspace .pv-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+html body .echo-app .settings-workspace .pv-badge { position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; background: #ff6b52; color: #1b1524; border: 4px solid var(--aj-block); display: flex; align-items: center; justify-content: center; }
+html body .echo-app .settings-workspace .pv-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+html body .echo-app .settings-workspace .pv-name b { font-size: 18px; font-weight: 800; color: var(--aj-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .echo-app .settings-workspace .pv-name span { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 12.5px; font-weight: 700; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .pv-unblock { width: 100%; padding: 13px; border: 0; border-radius: 999px; background: var(--c); color: #1b1524; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: filter .15s, transform .15s; }
+html body .echo-app .settings-workspace .pv-unblock:hover { filter: brightness(1.08); transform: translateY(-1px); }
+html body .echo-app .settings-workspace .pv-empty { display: flex; align-items: center; gap: 22px; padding: 28px; border-radius: 32px; background: #ff6b52; color: #1b1524; }
+html body .echo-app .settings-workspace .pv-empty-icon { flex: none; width: 72px; height: 72px; border-radius: 50%; background: #1b1524; color: #ff6b52; display: flex; align-items: center; justify-content: center; }
+html body .echo-app .settings-workspace .pv-empty h3 { margin: 0 0 6px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.03em; color: #1b1524; }
+html body .echo-app .settings-workspace .pv-empty p { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; opacity: .85; }

@@ -57,13 +57,14 @@ export interface ElectronAPI {
   showNotification: (options: { title: string; body?: string; data?: any }) => Promise<{ success: boolean; error?: string }>
   onNotificationClicked: (callback: (data: any) => void) => void
   flashFrame?: (flag: boolean) => Promise<{ success: boolean }>
+  setBackgroundRelease?: (allowed: boolean) => Promise<boolean>
   setBadgeCount?: (count: number) => Promise<{ success: boolean; count?: number }>
 
   // LiveKit SFU Connection & JWT Generation
   getLiveKitConnection: (params?: { room?: string; identity?: string; name?: string; avatarUrl?: string }) => Promise<LiveKitConnectionResult>
 
   // Windows Startup Settings
-  getAutoStartSettings: () => Promise<{ openAtLogin: boolean }>
+  getAutoStartSettings: () => Promise<{ openAtLogin: boolean; managedByWindows?: boolean }>
   setAutoStartSettings: (settings: AutoStartSettings) => Promise<{ success: boolean; openAtLogin?: boolean; error?: string }>
 
   // Window Controls

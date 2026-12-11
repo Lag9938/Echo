@@ -11,3 +11,10 @@ export const supabase = isSupabaseConfigured
       auth: { persistSession: true, autoRefreshToken: true },
     })
   : null
+
+// O supabase-js para de renovar o login quando a página fica escondida. No app de computador ela passa a ficar
+// escondida na bandeja (hooks/useEchoBackgroundRelease.ts), e as notificações dependem do login válido.
+if (supabase && typeof window !== 'undefined' && window.electronAPI) {
+  const { auth } = supabase
+  void auth.initialize().then(() => auth.startAutoRefresh())
+}

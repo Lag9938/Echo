@@ -16,10 +16,7 @@ import {
   VideoQuality,
   DisconnectReason
 } from 'livekit-client'
-import { RnnoiseWorkletNode, loadRnnoise } from '@sapphi-red/web-noise-suppressor'
-import rnnoiseWorkletPath from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url'
-import rnnoiseWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url'
-import rnnoiseSimdWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url'
+import { createAiDenoiseNode, type AiDenoiseNode } from './audio/aiDenoise'
 import noiseGateWorkletPath from './audio/noiseGateWorklet.ts?worker&url'
 import { NOISE_GATE_PROCESSOR, type NoiseGateParams } from './audio/noiseGate'
 import { browserNoiseSuppression, restoreBrowserNoiseSuppression } from './audio/noiseSuppression'
@@ -67,7 +64,8 @@ export interface StudioMicrophoneDSPNodes {
   compressor: DynamicsCompressorNode;
   limiter: DynamicsCompressorNode;
   dest: MediaStreamAudioDestinationNode;
-  rnnoiseNode: any | null;
+  /** Supressão de ruído por IA (GTCRN, ou RNNoise se ele não carregar); null = desligada ou não carregou */
+  aiNode: AiDenoiseNode | null;
   /** Noise Gate (null se o worklet não carregou: o áudio segue sem portão) */
   gate: AudioWorkletNode | null;
   audioCtx: AudioContext;
@@ -84,18 +82,6 @@ function applyNoiseGateParams(gate: AudioWorkletNode | null, params: NoiseGatePa
     : DEFAULT_NOISE_GATE.thresholdDb
   gate.parameters.get('enabled')?.setValueAtTime(params.enabled ? 1 : 0, now)
   gate.parameters.get('thresholdDb')?.setValueAtTime(threshold, now)
-}
-
-let rnnoiseWasmBinaryCache: ArrayBuffer | null = null
-
-async function getRnnoiseWasmBinary(): Promise<ArrayBuffer> {
-  if (!rnnoiseWasmBinaryCache) {
-    rnnoiseWasmBinaryCache = await loadRnnoise({
-      url: rnnoiseWasmPath,
-      simdUrl: rnnoiseSimdWasmPath
-    })
-  }
-  return rnnoiseWasmBinaryCache
 }
 
 /** De quanto em quanto tempo o app confere se a própria pessoa está falando (50 ms = 20x por segundo) */
@@ -162,20 +148,8 @@ async function createStudioMicrophoneDSP(
   highpass.connect(lowpass);
 
   // O modelo de IA só é carregado quando a supressão por IA está ligada (antes carregava em toda chamada)
-  let rnnoiseNode: any = null;
-  if (enableAi) {
-    try {
-      const wasmBinary = await getRnnoiseWasmBinary();
-      await audioCtx.audioWorklet.addModule(rnnoiseWorkletPath);
-      rnnoiseNode = new RnnoiseWorkletNode(audioCtx, {
-        wasmBinary,
-        maxChannels: 1
-      });
-    } catch (err) {
-      console.warn('[RNNoise] Falha ao carregar worklet de IA:', err);
-      rnnoiseNode = null;
-    }
-  }
+  let aiNode: AiDenoiseNode | null = null;
+  if (enableAi) aiNode = await createAiDenoiseNode(audioCtx);
 
   // Noise Gate depois da IA (mede a voz já sem o ruído de fundo) e antes do compressor (que levantaria o ruído)
   let gate: AudioWorkletNode | null = null;
@@ -201,7 +175,7 @@ async function createStudioMicrophoneDSP(
     gate = null;
   }
 
-  const nodes: StudioMicrophoneDSPNodes = { source, highpass, lowpass, compressor, limiter, dest, rnnoiseNode, gate, audioCtx };
+  const nodes: StudioMicrophoneDSPNodes = { source, highpass, lowpass, compressor, limiter, dest, aiNode, gate, audioCtx };
   routeAiDenoise(nodes, enableAi);
 
   compressor.connect(limiter);
@@ -217,19 +191,19 @@ async function createStudioMicrophoneDSP(
 function routeAiDenoise(nodes: StudioMicrophoneDSPNodes, enabled: boolean) {
   try {
     nodes.lowpass.disconnect();
-    if (nodes.rnnoiseNode) {
-      try { nodes.rnnoiseNode.disconnect(); } catch (e) {}
+    if (nodes.aiNode) {
+      try { nodes.aiNode.disconnect(); } catch (e) {}
     }
 
     const next: AudioNode = nodes.gate ?? nodes.compressor;
-    if (enabled && nodes.rnnoiseNode) {
-      nodes.lowpass.connect(nodes.rnnoiseNode);
-      nodes.rnnoiseNode.connect(next);
+    if (enabled && nodes.aiNode) {
+      nodes.lowpass.connect(nodes.aiNode);
+      nodes.aiNode.connect(next);
     } else {
       nodes.lowpass.connect(next);
     }
   } catch (err) {
-    console.warn('[RNNoise] Erro ao alternar roteamento:', err);
+    console.warn('[IA de ruído] Erro ao alternar roteamento:', err);
     try {
       nodes.lowpass.connect(nodes.compressor);
     } catch (e) {}
@@ -293,7 +267,7 @@ export function useVoiceChannel(options?: {
   const isPttModeRef = useRef(false)
   const isPttActiveRef = useRef(false)
 
-  // AI Noise Suppression (RNNoise - ativado por padrão para voz cristalina)
+  // Supressão de ruído por IA (GTCRN - ativada por padrão para voz cristalina)
   const [isAiDenoiseEnabled, setIsAiDenoiseEnabled] = useState<boolean>(() => {
     return localStorage.getItem('echo-ai-denoise-enabled') !== 'false'
   })
@@ -517,7 +491,8 @@ export function useVoiceChannel(options?: {
               sentHeight: share.outbound.height,
               sourceHeight: track.mediaStreamTrack.getSettings().height ?? 0,
               availableBitrate: availableOutgoingBitrate(publisherStats),
-              maxBitrate: sender.getParameters().encodings?.[0]?.maxBitrate ?? null
+              maxBitrate: sender.getParameters().encodings?.[0]?.maxBitrate ?? null,
+              cpuLimited: share.outbound.limitation === 'cpu'
             })
             if (shouldReset) {
               resetResolutionAdaptation(sender).catch((err) => console.warn('[ScreenShare] Falha ao recuperar a resolução:', err))
@@ -563,9 +538,10 @@ export function useVoiceChannel(options?: {
     const scheduleNext = (delayMs?: number) => {
       if (cancelled) return
       if (timerId) clearTimeout(timerId)
-      // Quando a janela está minimizada ou em segundo plano, reduz a frequência para economizar CPU
+      // Quando a janela está minimizada ou em segundo plano, reduz a frequência para economizar CPU.
+      // Transmitindo não: quem transmite está no jogo, e a recuperação da qualidade depende destas medições.
       const isHidden = typeof document !== 'undefined' && document.hidden
-      const delay = delayMs ?? (isHidden ? 6000 : 2000)
+      const delay = delayMs ?? (isHidden && !localScreenStreamRef.current ? 6000 : 2000)
       timerId = setTimeout(async () => {
         await measure()
         scheduleNext()
@@ -578,7 +554,7 @@ export function useVoiceChannel(options?: {
         void measure()
         scheduleNext(2000)
       } else {
-        scheduleNext(6000)
+        scheduleNext()
       }
     }
 
@@ -959,7 +935,7 @@ export function useVoiceChannel(options?: {
       localStorage.setItem('echo-ai-denoise-enabled', nextVal ? 'true' : 'false')
     } catch (e) {}
 
-    // Em chamada: recria o microfone. Além de ligar/desligar o RNNoise, isso liga/desliga a supressão do
+    // Em chamada: recria o microfone. Além de ligar/desligar a IA, isso liga/desliga a supressão do
     // navegador (que não pode ser trocada num microfone já aberto) para as duas não rodarem juntas.
     if (localRawStreamRef.current && isConnected) {
       await rebuildMicrophoneRef.current?.()
@@ -1187,8 +1163,8 @@ export function useVoiceChannel(options?: {
       localDspCtxRef.current.close().catch(() => {})
       localDspCtxRef.current = null
     }
-    if (localDspNodesRef.current?.rnnoiseNode) {
-      try { localDspNodesRef.current.rnnoiseNode.destroy() } catch (e) {}
+    if (localDspNodesRef.current?.aiNode) {
+      try { localDspNodesRef.current.aiNode.destroy() } catch (e) {}
     }
     localDspNodesRef.current = null
 
@@ -1355,7 +1331,7 @@ export function useVoiceChannel(options?: {
         )
         localDspCtxRef.current = audioCtx
         localDspNodesRef.current = nodes
-        aiActive = !!nodes.rnnoiseNode
+        aiActive = !!nodes.aiNode
         // O portão pode ter mudado nas configurações enquanto o worklet carregava
         applyNoiseGateParams(nodes.gate, noiseGateRef.current)
         finalStream = dspStream
@@ -2472,8 +2448,8 @@ export function useVoiceChannel(options?: {
         try { localDspCtxRef.current.close() } catch (e) {}
         localDspCtxRef.current = null
       }
-      if (localDspNodesRef.current?.rnnoiseNode) {
-        try { localDspNodesRef.current.rnnoiseNode.destroy() } catch (e) {}
+      if (localDspNodesRef.current?.aiNode) {
+        try { localDspNodesRef.current.aiNode.destroy() } catch (e) {}
       }
       localDspNodesRef.current = null
 
@@ -2500,7 +2476,7 @@ export function useVoiceChannel(options?: {
         )
         localDspCtxRef.current = audioCtx
         localDspNodesRef.current = nodes
-        aiActive = !!nodes.rnnoiseNode
+        aiActive = !!nodes.aiNode
         // O portão pode ter mudado nas configurações enquanto o worklet carregava
         applyNoiseGateParams(nodes.gate, noiseGateRef.current)
         finalStream = dspStream

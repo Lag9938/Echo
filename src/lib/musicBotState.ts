@@ -65,6 +65,15 @@ const asText = (value: unknown, fallback = ''): string =>
 const asNumber = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback
 
+/**
+ * O bot está na sala sem fazer nada: sem música, sem fila e sem carregar nada (ou sem estado publicado).
+ * Nesse caso ele não aparece na lista da sala nem no cartão da chamada; assim que alguém dá um "!play" ele volta.
+ */
+export function isMusicBotIdle(state: MusicBotState | null | undefined): boolean {
+  if (!state) return true
+  return state.status === 'idle' && !state.current && state.queueTotal === 0
+}
+
 /** Interpreta os metadados do bot. Devolve null se estiverem vazios, inválidos ou de outra versão. */
 export function parseMusicBotState(raw: string | null | undefined): MusicBotState | null {
   if (!raw) return null

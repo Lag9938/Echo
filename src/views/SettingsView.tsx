@@ -357,102 +357,62 @@ export function SettingsView({
 
         {activeSettingsTab === 'changelog' && (
           <div className="settings-content-card" style={{ padding: '0', background: 'transparent', border: 'none', boxShadow: 'none' }}>
+            <h2 className="wn-page-title">Novidades e versões</h2>
+            <p className="wn-page-sub">Veja o que mudou no Echo, da versão mais nova às anteriores.</p>
             <WhatsNewModal isOpen={true} isEmbedded={true} />
           </div>
         )}
 
         {activeSettingsTab === 'privacy' && (
-          <div className="settings-content-card" style={{ padding: '24px 32px' }}>
-            <div style={{ marginBottom: 20 }}>
-              <h2 style={{ fontSize: 20, fontWeight: 700, color: '#fff', margin: '0 0 6px 0' }}>Privacidade & Bloqueios</h2>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>
-                Gerencie os usuários que você bloqueou no Echo. Usuários bloqueados não podem enviar mensagens diretas para você nem interagir no privado.
-              </p>
-            </div>
+          <div className="pv-page">
+            <h2 className="wn-page-title">Privacidade e bloqueios</h2>
+            <p className="wn-page-sub">
+              Gerencie os usuários que você bloqueou no Echo. Quem está bloqueado não pode enviar mensagens diretas para você nem interagir no privado.
+            </p>
 
-            <div style={{ marginTop: 20 }}>
-              <h3 style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 12 }}>
-                Usuários Bloqueados ({blockedProfiles.length})
-              </h3>
-
-              {blockedProfiles.length === 0 ? (
-                <div style={{
-                  padding: '36px 20px',
-                  background: 'var(--bg-secondary)',
-                  borderRadius: 10,
-                  border: '1px solid var(--border-color)',
-                  textAlign: 'center',
-                  color: 'var(--text-muted)'
-                }}>
-                  <p style={{ margin: 0, fontSize: 13 }}>Nenhum usuário bloqueado no momento.</p>
+            {blockedProfiles.length === 0 ? (
+              <div className="pv-empty">
+                <span className="pv-empty-icon" aria-hidden="true">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></svg>
+                </span>
+                <div>
+                  <h3>Tudo em paz por aqui</h3>
+                  <p>Nenhum usuário bloqueado no momento. Se alguém incomodar, bloqueie pelo perfil da pessoa e ela aparece aqui.</p>
                 </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              </div>
+            ) : (
+              <>
+                <div className="pv-title-row">
+                  <h3>Usuários bloqueados</h3>
+                  <span className="pv-count">{blockedProfiles.length}</span>
+                </div>
+                <div className="pv-grid">
                   {blockedProfiles.map(p => (
-                    <div
-                      key={p.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '10px 14px',
-                        background: 'var(--bg-secondary)',
-                        borderRadius: 8,
-                        border: '1px solid var(--border-color)'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div key={p.id} className="pv-card">
+                      <div className="pv-avatar">
                         {p.avatar_url ? (
-                          <img src={p.avatar_url} alt={p.display_name} style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} />
+                          <img src={p.avatar_url} alt={p.display_name} />
                         ) : (
-                          <div style={{
-                            width: 34,
-                            height: 34,
-                            borderRadius: '50%',
-                            background: 'var(--bg-tertiary)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#fff',
-                            fontWeight: 700,
-                            fontSize: 13
-                          }}>
-                            {p.display_name?.slice(0, 1)?.toUpperCase() || '?'}
-                          </div>
+                          <span>{p.display_name?.slice(0, 1)?.toUpperCase() || '?'}</span>
                         )}
-                        <div>
-                          <span style={{ color: '#fff', fontWeight: 600, fontSize: 13.5, display: 'block' }}>
-                            {p.display_name}
-                          </span>
-                          <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>
-                            ID: {p.id.slice(0, 8)}...
-                          </span>
-                        </div>
+                        <i className="pv-badge" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
+                        </i>
                       </div>
-
+                      <div className="pv-name">
+                        <b>{p.display_name}</b>
+                        <span>ID: {p.id.slice(0, 8)}...</span>
+                      </div>
                       {onUnblockUser && (
-                        <button
-                          type="button"
-                          onClick={() => onUnblockUser(p.id, p.display_name)}
-                          style={{
-                            padding: '6px 14px',
-                            borderRadius: 6,
-                            background: 'rgba(234, 179, 8, 0.15)',
-                            border: '1px solid rgba(234, 179, 8, 0.4)',
-                            color: '#facc15',
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: 'pointer'
-                          }}
-                        >
+                        <button type="button" className="pv-unblock" onClick={() => onUnblockUser(p.id, p.display_name)}>
                           Desbloquear
                         </button>
                       )}
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         )}
       </section>

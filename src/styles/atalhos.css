@@ -1,0 +1,78 @@
+/* Teclas de atalho, jeito novo: cartões coloridos, uma cor por ação (usa as variáveis de ajustes.css e ajustes-blocos.css) */
+html body .echo-app .settings-workspace .at-page { display: flex; flex-direction: column; gap: 18px; }
+html body .echo-app .settings-workspace .at-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+html body .echo-app .settings-workspace .at-head-line { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .at-head h2 { margin: 0; }
+html body .echo-app .settings-workspace .at-head p { margin: 0; font-size: 15px; color: var(--aj-soft); line-height: 1.5; max-width: 760px; }
+html body .echo-app .settings-workspace .at-badge { padding: 5px 12px; border-radius: 99px; background: #a78bfa; color: #1b1524; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+
+/* Faixas redondas (dica e Push-to-Talk) */
+html body .echo-app .settings-workspace .at-strip { display: flex; align-items: center; gap: 16px; padding: 16px 22px; border-radius: 99px; background: var(--aj-block); flex-wrap: wrap; }
+html body .echo-app .settings-workspace .at-strip-txt { flex: 1; min-width: 220px; display: block; font-size: 14px; color: var(--aj-soft); line-height: 1.5; font-weight: 500; }
+html body .echo-app .settings-workspace .at-ptt-strip .at-strip-txt { display: flex; flex-direction: column; gap: 3px; }
+html body .echo-app .settings-workspace .at-strip-txt strong { color: var(--aj-text); font-weight: 800; font-size: 15px; }
+html body .echo-app .settings-workspace .at-strip-txt code { padding: 2px 7px; border-radius: 7px; background: var(--aj-bg); color: var(--aj-text); font-weight: 700; font-size: 12.5px; }
+html body .echo-app .settings-workspace .at-strip-btn:not(#rb) { padding: 12px 20px; border-radius: 99px; background: transparent; border: 2px solid var(--aj-line); color: var(--aj-text); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+html body .echo-app .settings-workspace .at-strip-btn:not(#rb):hover { border-color: var(--aj-text); }
+html body .echo-app .settings-workspace .at-ptt-ic { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #ffd166; color: #1b1524; flex: none; }
+html body .echo-app .settings-workspace .at-ptt-ic svg { width: 24px; height: 24px; }
+html body .echo-app .settings-workspace .at-ptt-body { margin-top: 10px; padding: 20px 24px; border-radius: 28px; background: var(--aj-block); display: flex; flex-direction: column; gap: 16px; }
+html body .echo-app .settings-workspace .at-ptt-label { font-weight: 800; font-size: 14px; color: var(--aj-soft); margin-right: auto; }
+
+html body .echo-app .settings-workspace .at-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .at-section-head h3 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .at-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #7bd14b; }
+html body .echo-app .settings-workspace .at-list { display: flex; flex-direction: column; gap: 16px; }
+
+/* Cartão de cada atalho */
+html body .echo-app .settings-workspace .at-card {
+  --c: #ff6b52; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 30px; background: var(--c); color: #1b1524; border: 0; box-shadow: none; transition: box-shadow 0.2s ease;
+}
+html body .echo-app .settings-workspace .at-card.recording { box-shadow: 0 0 0 4px var(--aj-bg), 0 0 0 7px var(--c); }
+html body .echo-app .settings-workspace .at-card.off { opacity: 0.7; }
+html body .echo-app .settings-workspace .at-card-head { display: flex; align-items: center; gap: 16px; }
+html body .echo-app .settings-workspace .at-card-ic { width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #1b1524; color: var(--c); flex: none; }
+html body .echo-app .settings-workspace .at-card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html body .echo-app .settings-workspace .at-card-title { font-weight: 800; font-size: 19px; }
+html body .echo-app .settings-workspace .at-card-desc { font-size: 14px; font-weight: 600; opacity: 0.8; }
+html body .echo-app .settings-workspace .at-card-state { padding: 5px 12px; border-radius: 99px; background: #1b1524; color: var(--c); font-size: 11px; font-weight: 800; flex: none; }
+html body .echo-app .settings-workspace .at-card-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+html body .echo-app .settings-workspace .at-keybox:not(#rb) {
+  flex: 1; min-width: 200px; min-height: 58px; padding: 10px 16px; border: 0; border-radius: 20px; background: #1b1524; color: #fff6ef; cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; outline: none;
+}
+html body .echo-app .settings-workspace .at-keybox:not(#rb):focus-visible { outline: 3px solid #1b1524; outline-offset: 3px; }
+html body .echo-app .settings-workspace .at-keys { display: inline-flex; align-items: center; gap: 8px; }
+html body .echo-app .settings-workspace .at-plus { font-weight: 800; opacity: 0.6; }
+html body .echo-app .settings-workspace .at-kbd { font-family: ui-monospace, 'Cascadia Mono', monospace; font-weight: 800; font-size: 24px; color: #fff6ef; background: transparent; border: 0; padding: 0 4px; }
+html body .echo-app .settings-workspace .at-kbd.big { font-size: 18px; padding: 10px 20px; border-radius: 14px; background: var(--aj-bg); color: var(--aj-text); border-bottom: 4px solid var(--aj-line); }
+html body .echo-app .settings-workspace .at-rec { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: #fff6ef; }
+html body .echo-app .settings-workspace .at-rec .at-kbd { font-size: 16px; }
+html body .echo-app .settings-workspace .at-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff6b52; flex: none; }
+html body .echo-app .settings-workspace .at-keybox-off { font-size: 14px; font-weight: 700; font-style: italic; opacity: 0.7; }
+
+html body .echo-app .settings-workspace .at-btn:not(#rb) {
+  display: inline-flex; align-items: center; gap: 8px; padding: 16px 24px; border: 0; border-radius: 99px; background: #1b1524; color: #fff6ef; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: transform 0.15s ease;
+}
+html body .echo-app .settings-workspace .at-btn:not(#rb):hover { transform: translateY(-1px); }
+html body .echo-app .settings-workspace .at-btn.ghost:not(#rb) { background: rgba(27, 21, 36, 0.16); color: #1b1524; }
+html body .echo-app .settings-workspace .at-btn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c, #ff6b52); flex: none; }
+html body .echo-app .settings-workspace .at-ptt-body .at-btn:not(#rb) { background: #ff6b52; color: #1b1524; }
+html body .echo-app .settings-workspace .at-ptt-body .at-btn.ghost:not(#rb) { background: var(--aj-bg); color: var(--aj-text); }
+html body .echo-app .settings-workspace .at-ptt-body .at-btn-dot { background: #1b1524; }
+html body .echo-app .settings-workspace .at-round:not(#rb) { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(27, 21, 36, 0.16); color: #1b1524; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0; }
+html body .echo-app .settings-workspace .at-round:not(#rb):hover { background: rgba(27, 21, 36, 0.3); }
+html body .echo-app .settings-workspace .at-input:not(#rb) { flex: 1; min-width: 200px; padding: 16px 18px; border: 0; border-radius: 20px; background: #1b1524; color: #fff6ef; font: inherit; font-weight: 800; font-size: 15px; outline: none; }
+
+html body .echo-app .settings-workspace .at-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 18px; background: rgba(27, 21, 36, 0.16); font-size: 13px; font-weight: 600; line-height: 1.45; }
+html body .echo-app .settings-workspace .at-notice-tag { padding: 2px 9px; border-radius: 99px; background: #1b1524; color: #fff6ef; font-size: 10.5px; font-weight: 800; text-transform: uppercase; flex: none; }
+
+html body .echo-app .settings-workspace .at-presets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .at-presets-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+html body .echo-app .settings-workspace .at-chip:not(#rb) { padding: 7px 13px; border: 0; border-radius: 99px; background: rgba(27, 21, 36, 0.14); color: #1b1524; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: background 0.15s ease; }
+html body .echo-app .settings-workspace .at-chip:not(#rb):hover { background: rgba(27, 21, 36, 0.28); }
+html body .echo-app .settings-workspace .at-chip.on:not(#rb) { background: #1b1524; color: var(--c, #fff6ef); }
+html body .echo-app .settings-workspace .at-ptt-body .at-presets-label { color: var(--aj-soft); opacity: 1; }
+html body .echo-app .settings-workspace .at-ptt-body .at-chip:not(#rb) { background: var(--aj-bg); color: var(--aj-soft); }
+html body .echo-app .settings-workspace .at-ptt-body .at-chip.on:not(#rb) { background: #ff6b52; color: #1b1524; }
+html body .echo-app .settings-workspace .at-reset:not(#rb) { margin-left: auto; padding: 4px 6px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; opacity: 0.8; }

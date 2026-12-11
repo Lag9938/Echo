@@ -10,7 +10,9 @@ import { setupOverlayIpc } from './services/overlay.js'
 import { setupShortcutsIpc } from './services/shortcuts.js'
 import { scanRunningGames, setupGameDetectionIpc, getActiveGamePayload, setGameScanInterval, getGameScanInterval, GAME_SCAN_INTERVAL_MS } from './ipc/gameDetection.js'
 import { setupLivekitIpc, ensureLocalLivekitServer, getLivekitProcess } from './ipc/livekit.js'
-import { setupUpdatesIpc, checkForUpdatesFromTray } from './ipc/updates.js'
+import { setupUpdatesIpc, checkForUpdatesFromTray, updateBeforeOpening } from './ipc/updates.js'
+import { createSplash } from './services/splash.js'
+import { readStoredTheme } from './services/themeProbe.js'
 import { setupAudioIpc, stopAudioCapture } from './ipc/audio.js'
 import { setupWindowIpc } from './ipc/window.js'
 import { appendUpdateLog } from './services/updateRelaunch.js'
@@ -34,7 +36,8 @@ const isDevelopment = !app.isPackaged
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 
-if (process.platform === 'win32') {
+// Na Store o próprio pacote define o ID; trocar aqui quebraria as notificações
+if (process.platform === 'win32' && !process.windowsStore) {
   // Precisa ser igual ao appId do electron-builder (package.json): é o que liga as notificações do Windows
   // ao atalho instalado. Com IDs diferentes o Windows pode não exibir os avisos ou agrupá-los à parte.
   // No desenvolvimento o ID é outro: com o mesmo, a barra de tarefas usa o ícone do atalho do Echo instalado
@@ -385,13 +388,35 @@ if (setupDeeplink(getMainWindow, createWindow)) {
       console.error('[Echo Main] Falha ao ligar o atualizador:', err)
       if (smokeFile) noteSmokeMainError(err)
     }
-    try {
-      createWindow()
-    } catch (err) {
-      console.error('[Echo Main] Falha ao criar a janela:', err)
-      if (smokeFile) noteSmokeMainError(err)
-      if (!isDevelopment) {
-        appendUpdateLog(path.join(app.getPath('userData'), 'update.log'), `a janela não pôde ser criada: ${String((err && err.stack) || err).slice(0, 400)}`)
+    const openMainWindow = () => {
+      try {
+        createWindow()
+      } catch (err) {
+        console.error('[Echo Main] Falha ao criar a janela:', err)
+        if (smokeFile) noteSmokeMainError(err)
+        if (!isDevelopment) {
+          appendUpdateLog(path.join(app.getPath('userData'), 'update.log'), `a janela não pôde ser criada: ${String((err && err.stack) || err).slice(0, 400)}`)
+        }
+      }
+    }
+    // Atualiza antes de abrir. Fica de fora: desenvolvimento, teste de fumaça, Microsoft Store (quem atualiza é a
+    // loja), início escondido com o Windows e a primeira abertura depois de atualizar
+    const startsHidden = process.argv.includes('--hidden') || process.argv.includes('--minimized')
+    if (isDevelopment || smokeFile || process.windowsStore || startsHidden || updatedFromVersion) {
+      openMainWindow()
+    } else {
+      let splash = null
+      const open = () => {
+        if (isQuitting || getMainWindow()) return
+        openMainWindow()
+        splash?.close()
+      }
+      try {
+        splash = createSplash({ rootDir, theme: readStoredTheme(app.getPath('userData')) })
+        updateBeforeOpening(splash).then((action) => { if (action === 'open') open() }).catch(open)
+      } catch (err) {
+        console.error('[Echo Main] Falha na janelinha de abertura:', err)
+        open()
       }
     }
     if (!isDevelopment) {
@@ -415,7 +440,8 @@ if (setupDeeplink(getMainWindow, createWindow)) {
     try {
       const autostartConfigFile = path.join(app.getPath('userData'), 'autostart_preference.json')
       if (!fs.existsSync(autostartConfigFile) && !smokeFile) {
-        if (app.isPackaged) {
+        // Na Store o início com o Windows é declarado no pacote (addAutoLaunchExtension)
+        if (app.isPackaged && !process.windowsStore) {
           app.setLoginItemSettings({
             openAtLogin: true,
             openAsHidden: false,

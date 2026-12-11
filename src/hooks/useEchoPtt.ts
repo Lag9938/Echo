@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { normalizePttKey, pttKeyAccelerator } from '../lib/pttKey'
 
 export interface UseEchoPttOptions {
   isConnected: boolean
@@ -12,7 +13,12 @@ export function useEchoPtt({
   setPttActive
 }: UseEchoPttOptions) {
   // Push-to-Talk settings
-  const [pttKey, setPttKey] = useState<string>(() => localStorage.getItem('echo-ptt-key') || 'KeyV')
+  const [pttKey, setPttKeyState] = useState<string>(() => normalizePttKey(localStorage.getItem('echo-ptt-key')))
+  const setPttKey = useCallback((key: string) => {
+    const code = normalizePttKey(key)
+    localStorage.setItem('echo-ptt-key', code)
+    setPttKeyState(code)
+  }, [])
   const [pttModeSetting, setPttModeSetting] = useState<boolean>(() => localStorage.getItem('echo-ptt-mode') === 'true')
 
   // Sync PTT mode with useVoiceChannel
@@ -23,7 +29,7 @@ export function useEchoPtt({
   // Register Global PTT Shortcut if in Electron
   useEffect(() => {
     if (pttModeSetting && (window as any).electronAPI?.registerGlobalPTT) {
-      const electronKey = pttKey === 'KeyV' ? 'V' : pttKey === 'Space' ? 'Space' : pttKey === 'CapsLock' ? 'CapsLock' : pttKey
+      const electronKey = pttKeyAccelerator(pttKey)
       ;(window as any).electronAPI.registerGlobalPTT(electronKey)
     } else if ((window as any).electronAPI?.unregisterGlobalPTT) {
       ;(window as any).electronAPI.unregisterGlobalPTT()

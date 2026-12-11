@@ -7,6 +7,7 @@ import { isVersionBlocked, keepInstallerCopy, recordPendingUpdate } from '../ser
 import { createUpdateState, isRendererHealthy, runReadyFallback } from '../services/updateFallback.js'
 import { isWithinRollout, rolloutOf } from '../services/rollout.js'
 import { probeTheme, readStoredTheme } from '../services/themeProbe.js'
+import { alreadyTried, rememberAttempt, waitForStartupUpdate } from '../services/startupUpdate.js'
 
 /** Tempo para a tela mostrar (e confirmar) o aviso antes de o processo principal assumir */
 const FALLBACK_DELAY_MS = 30000
@@ -23,6 +24,8 @@ let beforeInstall = () => {}
 let manualCheck = false
 // Tema (claro/escuro) em uso na tela, para as janelinhas do atualizador, que rodam com o app fechado
 let lastTheme = null
+// Cópia do instalador baixado (para a volta automática): quem instala na abertura espera ela terminar
+let installerCopy = Promise.resolve()
 let themeWindow = () => null
 const rememberTheme = () => probeTheme(themeWindow(), app.getPath('userData')).then((theme) => { lastTheme = theme; return theme })
 
@@ -50,6 +53,11 @@ export function installDownloadedUpdate(reason = 'pedido pela tela') {
 
 /** "Buscar atualizações" no menu da bandeja: funciona mesmo com a tela do app quebrada */
 export async function checkForUpdatesFromTray() {
+  // Na versão da Microsoft Store quem atualiza o Echo é a Store (process.windowsStore só existe no pacote dela)
+  if (process.windowsStore) {
+    dialog.showMessageBox({ type: 'info', title: 'Echo', message: 'O Echo é atualizado pela Microsoft Store.', buttons: ['OK'] }).catch(() => {})
+    return
+  }
   if (developmentMode) {
     dialog.showMessageBox({ type: 'info', title: 'Echo', message: 'A busca por atualizações só existe no Echo instalado.', buttons: ['OK'] }).catch(() => {})
     return
@@ -108,6 +116,7 @@ export function setupUpdatesIpc(safeHandle, isDevelopment, onInstallUpdate, getM
   safeHandle('get-update-state', () => ({ status: state.status === 'idle' ? 'idle' : state.status, version: state.version, percent: state.percent }))
 
   safeHandle('check-for-updates', async () => {
+    if (process.windowsStore) return { success: false, message: 'Atualizado pela Microsoft Store' }
     if (!isDevelopment) {
       try {
         const result = await autoUpdater.checkForUpdates()
@@ -119,7 +128,8 @@ export function setupUpdatesIpc(safeHandle, isDevelopment, onInstallUpdate, getM
     return { success: false, message: 'Em modo de desenvolvimento' }
   })
 
-  if (isDevelopment) return
+  // A Store não permite que o app baixe e instale a própria atualização
+  if (isDevelopment || process.windowsStore) return
 
   const dataDir = app.getPath('userData')
   // O download é pedido aqui, e não automático, para dar tempo de recusar uma versão que já foi desfeita
@@ -173,7 +183,7 @@ export function setupUpdatesIpc(safeHandle, isDevelopment, onInstallUpdate, getM
       log(`volta automática preparada: ${info.version} -> ${current} se a nova não abrir`)
     }
     if (info.downloadedFile) {
-      keepInstallerCopy(dataDir, { version: info.version, downloadedFile: info.downloadedFile, currentVersion: current })
+      installerCopy = keepInstallerCopy(dataDir, { version: info.version, downloadedFile: info.downloadedFile, currentVersion: current })
         .catch(() => {})
     }
     state.status = 'ready'; state.version = info.version; state.percent = 100
@@ -208,6 +218,27 @@ export function setupUpdatesIpc(safeHandle, isDevelopment, onInstallUpdate, getM
   })
 
   setInterval(() => {
+    // Guarda o tema em uso para a janelinha de abertura nascer com a mesma cara
+    rememberTheme().catch(() => {})
     autoUpdater.checkForUpdates().catch(() => {})
   }, 10 * 60 * 1000)
+}
+
+/**
+ * Atualiza antes de abrir o app, mostrando o andamento na janelinha. Chamar logo depois de setupUpdatesIpc, que
+ * já começou a busca. Devolve 'open' (abrir o app) ou 'install' (o Echo vai fechar, instalar e reabrir).
+ */
+export async function updateBeforeOpening(splash) {
+  const dataDir = app.getPath('userData')
+  const result = await waitForStartupUpdate({
+    updater: autoUpdater,
+    canInstall: (version) => !isVersionBlocked(dataDir, version) && !alreadyTried(dataDir, version),
+    onStatus: (status) => splash.setStatus(status)
+  })
+  // Sem conseguir anotar a tentativa não instala: uma falha se repetiria a cada abertura
+  if (result.action !== 'install' || !rememberAttempt(dataDir, result.version)) return 'open'
+  splash.setStatus({ stage: 'installing' })
+  await Promise.race([installerCopy, new Promise((resolve) => setTimeout(resolve, 15000))])
+  installDownloadedUpdate('ao abrir o Echo')
+  return 'install'
 }

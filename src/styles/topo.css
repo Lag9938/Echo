@@ -45,10 +45,10 @@ html body .topbar .topbar-server-item-wrap.has-name:not(#rb) { background: trans
 
 /* Cartão do espaço: quem está em call */
 html body .topbar-server-card.floating:not(#rb) { width: 272px; border: 0 !important; border-radius: 24px; overflow: hidden; background: var(--cm-card) !important; box-shadow: var(--cm-shadow) !important; backdrop-filter: none; color: var(--cm-text); }
-html body .topbar-server-card .topbar-server-card-banner:not(#rb) { display: flex; align-items: center; gap: 11px; height: auto; padding: 14px; }
+html body .topbar-server-card .topbar-server-card-banner:not(#rb) { display: flex; align-items: center; gap: 11px; height: auto; padding: 14px; background: #ff6b52; }
 html body .topbar-server-card .topbar-server-card-banner:not(#rb)::after { content: none; }
 html body .topbar-server-card .topbar-server-card-avatar:not(#rb) { width: 50px; height: 50px; flex-shrink: 0; margin: 0; border: 0; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff6ef; }
-html body .topbar-server-card .topbar-server-card-titles:not(#rb) { min-width: 0; padding: 3px 10px; border-radius: 14px; background: #ff6b52; }
+html body .topbar-server-card .topbar-server-card-titles:not(#rb) { min-width: 0; }
 html body .topbar-server-card .topbar-server-card-name:not(#rb) { margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: #1b1524 !important; }
 html body .topbar-server-card .topbar-server-card-category:not(#rb) { font-size: 11px; font-weight: 800; text-transform: none; letter-spacing: 0; color: #1b1524 !important; }
 html body .topbar-server-card .topbar-server-card-content:not(#rb) { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: transparent; }
@@ -69,3 +69,10 @@ html body .topbar-server-card .topbar-server-card-hint:not(#rb) { display: flex;
 /* Os ícones redondos são mais largos: a trilha de espaços encolhe (e rola) antes de passar por baixo deles */
 html body .topbar .topbar-center-dock:not(#rb) { max-width: min(580px, max(180px, calc(100vw - 820px))); }
 html body .topbar .topbar-actions-group:not(#rb) { gap: 6px; }
+
+/* Com banner: a imagem aparece inteira e o nome vai logo abaixo, sem nada por cima */
+html body .topbar-server-card .topbar-server-card-cover:not(#rb) { height: 104px; }
+html body .topbar-server-card .topbar-server-card-banner.has-cover:not(#rb) { align-items: flex-end; padding: 0 14px; background: transparent; }
+html body .topbar-server-card .has-cover .topbar-server-card-avatar:not(#rb) { position: relative; margin-top: -24px; box-shadow: 0 0 0 4px var(--cm-card); }
+html body .topbar-server-card .has-cover .topbar-server-card-titles:not(#rb) { padding-top: 8px; }
+html body .topbar-server-card .has-cover :is(.topbar-server-card-name, .topbar-server-card-category):not(#rb) { color: var(--cm-text) !important; }

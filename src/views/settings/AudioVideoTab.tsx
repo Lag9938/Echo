@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { normalizePttKey } from '../../lib/pttKey'
 
 export interface AudioVideoTabProps {
   audioInputs: MediaDeviceInfo[]
@@ -104,14 +105,6 @@ function VolumeSpeakerIcon({ size = 18 }: { size?: number }) {
   )
 }
 
-function CheckmarkIcon({ size = 11 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  )
-}
-
 function KeyboardIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -184,7 +177,7 @@ export function AudioVideoTab({
 
   const [prevPttKey, setPrevPttKey] = useState(pttKey)
   const [localPttKey, setLocalPttKey] = useState<string>(() =>
-    pttKey || localStorage.getItem('echo-ptt-key') || 'KeyV'
+    normalizePttKey(pttKey || localStorage.getItem('echo-ptt-key'))
   )
 
   if (pttKey && pttKey !== prevPttKey) {
@@ -260,8 +253,9 @@ export function AudioVideoTab({
       {/* ── Cabeçalho Principal ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '8px' }}>
         <div>
+          <span className="aj-kicker">Ajustes</span>
           <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
-            Voz &bull; Configurações de Áudio
+            Voz e áudio
           </h2>
           <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', margin: '4px 0 0', lineHeight: 1.5 }}>
             Configure seus dispositivos de som, teste o microfone e calibre o cancelamento de ruído.
@@ -305,7 +299,7 @@ export function AudioVideoTab({
       {/* ── 1. Dispositivos de Entrada e Saída (Lado a Lado em Cards Modernos) ── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginTop: '20px' }}>
         {/* Microfone (Entrada) */}
-        <div className="echo-audio-card">
+        <div className="echo-audio-card aj-mic">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
@@ -342,7 +336,7 @@ export function AudioVideoTab({
         </div>
 
         {/* Fones / Alto-falantes (Saída) */}
-        <div className="echo-audio-card">
+        <div className="echo-audio-card aj-out">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <span style={{ color: '#38bdf8', display: 'flex', alignItems: 'center' }}>
@@ -449,9 +443,11 @@ export function AudioVideoTab({
           </p>
         </div>
 
-        <div className="echo-transmit-grid">
-          {/* Detecção por Voz */}
-          <div
+        <div className="echo-transmit-grid aj-seg" role="radiogroup" aria-label="Modo de transmissão">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!localPttMode}
             className={`echo-transmit-card ${!localPttMode ? 'selected' : ''}`}
             onClick={() => {
               localStorage.setItem('echo-ptt-mode', 'false')
@@ -459,23 +455,12 @@ export function AudioVideoTab({
               onPttModeChange?.(false)
             }}
           >
-            <div>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
-                Detecção por Voz (Automático)
-              </span>
-              <p style={{ margin: '3px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                O microfone abre sozinho quando você fala.
-              </p>
-            </div>
-            {!localPttMode && (
-              <span style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'var(--accent-color)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <CheckmarkIcon size={11} />
-              </span>
-            )}
-          </div>
-
-          {/* Push-to-Talk */}
-          <div
+            <MicIcon size={18} /> Detecção por voz
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={localPttMode}
             className={`echo-transmit-card ${localPttMode ? 'selected' : ''}`}
             onClick={() => {
               localStorage.setItem('echo-ptt-mode', 'true')
@@ -483,21 +468,14 @@ export function AudioVideoTab({
               onPttModeChange?.(true)
             }}
           >
-            <div>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
-                Push-to-Talk (Aperte para Falar)
-              </span>
-              <p style={{ margin: '3px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                Transmite som apenas enquanto você segura a tecla.
-              </p>
-            </div>
-            {localPttMode && (
-              <span style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'var(--accent-color)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <CheckmarkIcon size={11} />
-              </span>
-            )}
-          </div>
+            <KeyboardIcon size={18} /> Apertar para falar
+          </button>
         </div>
+        <p className="aj-seg-note">
+          {localPttMode
+            ? 'Push-to-Talk: transmite som apenas enquanto você segura a tecla.'
+            : 'Detecção por voz: o microfone abre sozinho quando você fala.'}
+        </p>
 
         {/* Sensibilidade do Portão de Ruído (Noise Gate) - Sem gráfico confuso */}
         {!localPttMode ? (
@@ -606,127 +584,60 @@ export function AudioVideoTab({
           </p>
         </div>
 
-        <div className="echo-filters-grid">
-          {/* Supressão de Ruído: IA (RNNoise), padrão do navegador ou nenhuma */}
-          <div className="echo-filter-item">
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: '#c084fc', display: 'flex', alignItems: 'center' }}>
-                  <SparklesAiIcon size={16} />
-                </span>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Supressão de Ruído
-                </span>
-              </div>
-              <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: 1.35 }}>
-                {noiseMode === 'ai'
-                  ? 'IA (RNNoise): remove teclado, respiração e ruído elétrico. Se a voz ficar metálica, tente o padrão.'
-                  : noiseMode === 'browser'
-                    ? 'Padrão do navegador: leve, bom para ventilador e ar-condicionado; voz mais natural.'
-                    : 'Sem supressão: só o portão de ruído age.'}
-              </p>
-            </div>
+        <div className="aj-chips">
+          {/* Supressão de Ruído: IA (GTCRN), padrão do navegador ou nenhuma */}
+          <div className={`aj-chip aj-teal${noiseMode !== 'off' ? ' on' : ''}`}>
+            <span className="aj-chip-ic"><SparklesAiIcon size={17} /></span>
+            <span className="aj-chip-t">Supressão de ruído</span>
             <select
               value={noiseMode}
               onChange={(e) => handleNoiseModeChange(e.target.value as NoiseMode)}
               aria-label="Supressão de ruído"
-              style={{
-                padding: '8px 10px',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                background: 'var(--bg-primary)',
-                color: 'var(--text-primary)',
-                fontWeight: 700,
-                outline: 'none',
-                flexShrink: 0
-              }}
+              className="aj-chip-select"
             >
-              <option value="ai">IA (RNNoise)</option>
+              <option value="ai">IA</option>
               <option value="browser">Padrão</option>
               <option value="off">Nenhuma</option>
             </select>
           </div>
 
           {/* Cancelamento de Eco */}
-          <div className="echo-filter-item">
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: '#10b981', display: 'flex', alignItems: 'center' }}>
-                  <ShieldCheckIcon size={16} />
-                </span>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Cancelamento de Eco
-                </span>
-              </div>
-              <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: 1.35 }}>
-                Impede que o som dos fones ou caixas volte e cause retorno.
-              </p>
-            </div>
-            <label className="echo-switch">
-              <input
-                type="checkbox"
-                checked={echoCancellationEnabled}
-                onChange={(e) => onEchoCancellationChange(e.target.checked)}
-              />
-              <span className="echo-slider" />
-            </label>
-          </div>
+          <label className={`aj-chip aj-pink${echoCancellationEnabled ? ' on' : ''}`} title="Impede que o som dos fones ou caixas volte e cause retorno.">
+            <input type="checkbox" className="aj-chip-input" checked={echoCancellationEnabled} onChange={(e) => onEchoCancellationChange(e.target.checked)} />
+            <span className="aj-chip-ic"><ShieldCheckIcon size={17} /></span>
+            <span className="aj-chip-t">Cancelamento de eco</span>
+          </label>
 
           {/* Áudio Espacial 3D */}
-          <div className="echo-filter-item">
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
-                  <SpatialAudioIcon size={16} />
-                </span>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Áudio Espacial 3D
-                </span>
-                <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 6px', borderRadius: '4px', background: 'rgba(0, 242, 254, 0.15)', color: 'var(--accent-color)' }}>
-                  Posicional
-                </span>
-              </div>
-              <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: 1.35 }}>
-                Separa a voz de cada amigo no espaço estéreo (esquerda/direita).
-              </p>
-            </div>
-            <label className="echo-switch">
-              <input
-                type="checkbox"
-                checked={spatialAudioEnabled}
-                onChange={(e) => onToggleSpatialAudio(e.target.checked)}
-              />
-              <span className="echo-slider" />
-            </label>
-          </div>
+          <label className={`aj-chip aj-blue${spatialAudioEnabled ? ' on' : ''}`} title="Separa a voz de cada amigo no espaço estéreo (esquerda/direita).">
+            <input type="checkbox" className="aj-chip-input" checked={spatialAudioEnabled} onChange={(e) => onToggleSpatialAudio(e.target.checked)} />
+            <span className="aj-chip-ic"><SpatialAudioIcon size={17} /></span>
+            <span className="aj-chip-t">Áudio espacial 3D</span>
+          </label>
+        </div>
+        <p className="aj-chips-note">
+          {noiseMode === 'ai'
+            ? 'IA: remove vento, ventilador, teclado, respiração e ruído elétrico. Se a voz ficar metálica, tente o padrão.'
+            : noiseMode === 'browser'
+              ? 'Padrão do navegador: leve, bom para ventilador e ar-condicionado; voz mais natural.'
+              : 'Sem supressão: só o portão de ruído age.'}
+        </p>
 
-          {/* Efeitos Sonoros do Aplicativo (SFX Volume) */}
-          <div className="echo-filter-item">
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center' }}>
-                    <VolumeSpeakerIcon size={16} />
-                  </span>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Efeitos Sonoros (SFX)
-                  </span>
-                </div>
-                <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {Math.round(sfxVolume * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={sfxVolume}
-                onChange={(e) => onSfxVolumeChange(parseFloat(e.target.value))}
-                style={{ width: '100%', accentColor: 'var(--accent-color)', cursor: 'pointer', height: '5px', marginTop: '6px' }}
-              />
-            </div>
-          </div>
+        {/* Efeitos Sonoros do Aplicativo (SFX Volume) */}
+        <div className="aj-sfx">
+          <span className="aj-sfx-ic"><VolumeSpeakerIcon size={18} /></span>
+          <span className="aj-sfx-t">Efeitos sonoros</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={sfxVolume}
+            onChange={(e) => onSfxVolumeChange(parseFloat(e.target.value))}
+            aria-label="Volume dos efeitos sonoros"
+            className="aj-sfx-range"
+          />
+          <span className="aj-sfx-v">{Math.round(sfxVolume * 100)}%</span>
         </div>
 
         {spatialAudioEnabled && (
@@ -757,34 +668,15 @@ export function AudioVideoTab({
         )}
       </div>
 
-      {/* ── 5. Atalhos Globais In-Game ── */}
-      <div className="echo-audio-hotkeys-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
-            <KeyboardIcon size={22} />
-          </span>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="echo-audio-hotkeys-title">
-                Teclas de Atalho Globais (In-Game)
-              </span>
-              <span className="echo-audio-hotkeys-badge">
-                Aba Dedicada
-              </span>
-            </div>
-            <p className="echo-audio-hotkeys-desc">
-              Mudo ({localMuteKey}), Deafen ({localDeafenKey}), Filtro IA ({localAiDenoiseKey}) e atalhos rápidos possuem uma aba própria.
-            </p>
-          </div>
+      <div className="aj-hot">
+        <span className="aj-hot-ic"><KeyboardIcon size={24} /></span>
+        <div className="aj-hot-txt">
+          <span className="aj-hot-title">Teclas de atalho</span>
+          <span className="aj-hot-sub">Mudo {localMuteKey} · Deafen {localDeafenKey} · Filtro de IA {localAiDenoiseKey}</span>
         </div>
-
         {onNavigateToKeybinds && (
-          <button
-            type="button"
-            onClick={onNavigateToKeybinds}
-            className="echo-audio-hotkeys-btn"
-          >
-            Abrir Teclas de Atalho &rarr;
+          <button type="button" onClick={onNavigateToKeybinds} className="aj-hot-btn">
+            Abrir atalhos &rarr;
           </button>
         )}
       </div>

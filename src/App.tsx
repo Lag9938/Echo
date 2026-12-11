@@ -5,6 +5,7 @@ import { Auth } from './components/auth/Auth'
 import { VoiceSessionController } from './components/voice/VoiceSessionController'
 import { useVoiceStore, findTargetVoiceChannel } from './stores/useVoiceStore'
 import { useEchoPeerAudio } from './hooks/useEchoPeerAudio'
+import { useEchoBackgroundRelease } from './hooks/useEchoBackgroundRelease'
 import { useEchoDesktopShell } from './hooks/useEchoDesktopShell'
 import { useEchoGlobalPresence } from './hooks/useEchoGlobalPresence'
 import './App.css'
@@ -1368,6 +1369,11 @@ function Echo({ user }: { user: User }) {
     triggerDesktopNotification,
     playLeaveSound
   })
+
+  // Na bandeja e fora de chamada, o app devolve memória; em chamada ou transmissão, nada muda
+  useEchoBackgroundRelease(Boolean(
+    isConnected || activeVoiceChannelId || activeDirectCall || incomingCall || localScreenStream || localCameraStream
+  ))
 
   useEffect(() => {
     loadSpaces()

@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, fireEvent, act } from '@testing-library/react'
 import { VoiceChannelView } from '../VoiceChannelView'
 import { useUIStore } from '../../stores/useUIStore'
+import { useMusicBotStore } from '../../stores/useMusicBotStore'
 
 const ME = 'me'
 const ANA = 'ana'
@@ -121,8 +122,20 @@ const inCall = (extra: Record<string, unknown> = {}) =>
     ...extra
   })
 
+// O bot só aparece na chamada quando está tocando ou tem fila: aqui ele está tocando
+const botTocando: any = { v: 1, status: 'playing', volume: 100, liveVolume: true, queue: [], queueTotal: 0, history: [], current: { title: 'Faixa', durationSeconds: 200, positionMs: 0, source: null } }
+
 describe('Tela da chamada de voz', () => {
+  beforeEach(() => { useMusicBotStore.getState().update(true, botTocando) })
+
   const button = (container: HTMLElement, selector: string) => container.querySelector(selector) as HTMLButtonElement
+
+  it('o bot parado na sala (sem música nem fila) não ganha cartão; as pessoas continuam', () => {
+    act(() => useMusicBotStore.getState().update(true, { ...botTocando, status: 'idle', current: null }))
+    const { container } = render(<VoiceChannelView {...inCall()} />)
+    expect(container.querySelector('.music-bot-card')).toBeNull()
+    expect(container.querySelectorAll('.roda-seat').length).toBe(2)
+  })
 
   it('fora da chamada: mostra "Entrar na chamada" e entra no canal certo', () => {
     const props = makeProps()

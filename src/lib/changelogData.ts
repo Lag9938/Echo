@@ -1,8 +1,15 @@
+/** Ícones do Echo para cada novidade (desenhados no app, iguais em qualquer computador). O emoji em `icon` fica só como reserva. */
+export type ChangelogGlyph =
+  | 'round' | 'volume' | 'eye' | 'palette' | 'spark' | 'bolt' | 'shield' | 'chat' | 'mic'
+  | 'game' | 'screen' | 'up' | 'check' | 'star'
+
 export interface ChangelogItem {
   badge?: string
   title: string
   description: string
   icon: string
+  /** Escolha o ícone aqui ao escrever uma novidade nova; sem isso o Echo usa o tipo (NOVO, DESEMPENHO...) */
+  glyph?: ChangelogGlyph
 }
 
 export interface ReleaseNote {
@@ -18,32 +25,79 @@ export { APP_CURRENT_VERSION } from './version'
 
 export const CHANGELOG_DATA: ReleaseNote[] = [
   {
+    version: '0.72.0',
+    title: 'Echo v0.72.0 - Sempre em Dia',
+    date: '11 de Dezembro de 2026',
+    tagline: 'O Echo já abre atualizado, filtra melhor o barulho do microfone, recupera a qualidade da tela mais rápido e gasta menos memória na bandeja.',
+    isLatest: true,
+    highlights: [
+      {
+        icon: '⬆️',
+        glyph: 'up',
+        badge: 'NOVO',
+        title: 'Abre Já Atualizado',
+        description: 'Ao abrir, o Echo procura a versão nova e instala antes de entrar. Sem internet ou se demorar, ele abre normalmente.'
+      },
+      {
+        icon: '🎙️',
+        glyph: 'mic',
+        badge: 'MELHORIA',
+        title: 'Supressão de Ruído Mais Forte',
+        description: 'A IA do microfone ficou bem melhor em tirar teclado, ventilador e vento, deixando a voz mais limpa.'
+      },
+      {
+        icon: '📺',
+        glyph: 'screen',
+        badge: 'MELHORIA',
+        title: 'Tela Volta à Qualidade Mais Rápido',
+        description: 'Quando a internet oscila, a transmissão de tela recupera a resolução bem mais cedo, mesmo com o Echo minimizado.'
+      },
+      {
+        icon: '⚡',
+        glyph: 'bolt',
+        badge: 'DESEMPENHO',
+        title: 'Menos Memória na Bandeja',
+        description: 'Fora de chamada, o Echo devolve memória quando fica escondido ou minimizado.'
+      },
+      {
+        icon: '🎨',
+        glyph: 'palette',
+        badge: 'NOVO',
+        title: 'Ajustes e Notificações Repaginados',
+        description: 'Áudio e vídeo, teclas de atalho, Windows e notificações ganharam visual novo. O bot de música parado some da lista da sala.'
+      }
+    ]
+  },
+  {
     version: '0.71.0',
     title: 'Echo v0.71.0 - Redondinho',
     date: '9 de Dezembro de 2026',
     tagline: 'A cara nova chegou ao resto do app: botões redondos, cartões repaginados, janelas do dia a dia e o estúdio do espaço.',
-    isLatest: true,
     highlights: [
       {
         icon: '🔘',
+        glyph: 'round',
         badge: 'NOVO',
         title: 'Botões e Barras Redondas',
         description: 'A barra do topo, a lista A galera, o rodapé do perfil, o cartão da sala e o menu do espaço ganharam botões novos.'
       },
       {
         icon: '🔊',
+        glyph: 'volume',
         badge: 'NOVO',
         title: 'Volume Direto no Menu',
         description: 'Clique numa pessoa da sala para ajustar o volume ali mesmo, assistir a tela, conversar ou moderar.'
       },
       {
         icon: '👀',
+        glyph: 'eye',
         badge: 'NOVO',
         title: 'Veja Quem Está na Call',
         description: 'Passe o mouse num espaço para ver quem está em chamada antes de entrar.'
       },
       {
         icon: '🎨',
+        glyph: 'palette',
         badge: 'NOVO',
         title: 'Janelas, Álbum e Estúdio Repaginados',
         description: 'As janelas do dia a dia, a loja, o inventário, o estúdio do espaço e o bot de música ganharam o visual novo.'

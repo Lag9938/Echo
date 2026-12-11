@@ -3,7 +3,7 @@
   "description": "Comunidades e conversas em tempo real.",
   "author": "Echo Lobby",
   "private": true,
-  "version": "0.71.0",
+  "version": "0.72.0",
   "main": "electron-main.js",
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "build": "tsc -b && vite build",
     "dist": "npm run build && electron-builder --win",
     "icons": "electron scripts/generate-icons.cjs",
-    "store:package": "npm run icons && npm run build && electron-builder --win dir --x64 && node scripts/create-store-package.cjs",
+    "store:package": "npm run icons && npm run build && node scripts/store-package.cjs",
     "lint": "oxlint",
     "audit:css": "node scripts/audit-css.mjs",
     "test": "vitest run",
@@ -68,7 +68,8 @@
     "appId": "com.echo.app",
     "productName": "Echo",
     "directories": {
-      "output": "dist-desktop"
+      "output": "dist-desktop",
+      "buildResources": "assets/store"
     },
     "extraResources": [
       {
@@ -104,6 +105,27 @@
       "owner": "Lag9938",
       "repo": "Echo",
       "releaseType": "release"
+    },
+    "protocols": [
+      {
+        "name": "Echo",
+        "schemes": [
+          "echo"
+        ]
+      }
+    ],
+    "appx": {
+      "applicationId": "EchoLobby",
+      "identityName": "EchoLobby.EchoLobby",
+      "publisher": "CN=0E985F11-74C3-4CB8-B232-9BDFC00A4719",
+      "publisherDisplayName": "Echo Lobby",
+      "displayName": "Echo Lobby",
+      "backgroundColor": "#FF6B52",
+      "languages": [
+        "pt-BR"
+      ],
+      "addAutoLaunchExtension": true,
+      "artifactName": "EchoLobby-${version}.${ext}"
     }
   }
 }

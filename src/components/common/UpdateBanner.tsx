@@ -1,63 +1,40 @@
 import { useState } from 'react'
-import { CheckIcon, DownloadIcon, EchoLogo } from '../icons'
+import { CheckIcon, EchoLogo } from '../icons'
 
 export interface UpdateBannerProps {
   updateStatus: 'idle' | 'downloading' | 'ready' | string
   updateVersion: string
-  updateProgress: number
+  updateProgress?: number
   onRestart: () => void
 }
 
-export function UpdateBanner({ updateStatus, updateVersion, updateProgress, onRestart }: UpdateBannerProps) {
+export function UpdateBanner({ updateStatus, updateVersion, onRestart }: UpdateBannerProps) {
   const [isApplying, setIsApplying] = useState(false)
 
-  if (updateStatus === 'idle' && !isApplying) return null
+  // O download é silencioso: a pessoa só vê algo quando a versão está pronta (ou na janelinha ao abrir o app)
+  if (updateStatus !== 'ready' && !isApplying) return null
 
   const handleRestart = () => {
     setIsApplying(true)
     onRestart()
   }
 
-  const percent = Math.max(0, Math.min(100, Math.round(updateProgress || 0)))
-
   return (
     <>
-      {updateStatus !== 'idle' && !isApplying && (
-        <div className={`update-banner ${updateStatus === 'ready' ? 'is-ready' : 'is-downloading'}`} role="status" aria-live="polite">
+      {!isApplying && (
+        <div className="update-banner is-ready" role="status" aria-live="polite">
           <div className="update-banner-icon" aria-hidden="true">
-            {updateStatus === 'downloading' ? (
-              <>
-                <span className="update-banner-ring" />
-                <DownloadIcon style={{ width: 16, height: 16 }} />
-              </>
-            ) : (
-              <CheckIcon style={{ width: 16, height: 16 }} />
-            )}
+            <CheckIcon style={{ width: 16, height: 16 }} />
           </div>
-
-          {updateStatus === 'downloading' ? (
-            <div className="update-banner-body">
-              <div className="update-banner-line">
-                <strong>Baixando a versão {updateVersion}</strong>
-                <span className="update-banner-percent">{percent}%</span>
-              </div>
-              <div className="update-progress-bar">
-                <div className="update-progress-fill" style={{ width: `${Math.max(percent, 4)}%` }} />
-              </div>
+          <div className="update-banner-body">
+            <div className="update-banner-line">
+              <strong>Nova versão {updateVersion} pronta</strong>
             </div>
-          ) : (
-            <>
-              <div className="update-banner-body">
-                <div className="update-banner-line">
-                  <strong>Nova versão {updateVersion} pronta</strong>
-                </div>
-                <span className="update-banner-sub">Reinicie o Echo para usar as novidades.</span>
-              </div>
-              <button className="update-restart-btn" onClick={handleRestart}>
-                Reiniciar para atualizar
-              </button>
-            </>
-          )}
+            <span className="update-banner-sub">Reinicie o Echo para usar as novidades.</span>
+          </div>
+          <button className="update-restart-btn" onClick={handleRestart}>
+            Reiniciar para atualizar
+          </button>
         </div>
       )}
 

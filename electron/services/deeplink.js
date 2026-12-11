@@ -36,6 +36,9 @@ export function setupDeeplink(getMainWindow, createWindow) {
     }
   })
 
+  // Na Store o link echo:// é declarado no pacote (build.protocols)
+  if (process.windowsStore) return true
+
   if (process.defaultApp) {
     if (process.argv.length >= 2) {
       app.setAsDefaultProtocolClient('echo', process.execPath, [path.resolve(process.argv[1])])

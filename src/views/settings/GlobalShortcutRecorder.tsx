@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, type ReactNode } from 'react'
 
 export interface GlobalShortcutRecorderProps {
   label: string
@@ -7,6 +7,9 @@ export interface GlobalShortcutRecorderProps {
   defaultValue: string
   actionKey: string
   popularPresets?: string[]
+  /** Cor do cartão (ex.: #ff6b52) e ícone ao lado do nome */
+  accent?: string
+  icon?: ReactNode
   onChange: (newShortcut: string) => void
 }
 
@@ -121,6 +124,8 @@ export function GlobalShortcutRecorder({
   value,
   defaultValue,
   popularPresets = [],
+  accent = '#ff6b52',
+  icon,
   onChange
 }: GlobalShortcutRecorderProps) {
   const [isRecording, setIsRecording] = useState(false)
@@ -209,79 +214,38 @@ export function GlobalShortcutRecorder({
   return (
     <div
       ref={cardRef}
-      style={{
-        background: 'var(--bg-primary)',
-        padding: '14px 16px',
-        borderRadius: '10px',
-        border: isRecording ? '1.5px solid #00f2fe' : '1px solid var(--border-color)',
-        boxShadow: isRecording ? '0 0 16px rgba(0, 242, 254, 0.25)' : 'none',
-        transition: 'all 0.2s ease',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px'
-      }}
+      className={`at-card${isRecording ? ' recording' : ''}${isCustomDisabled ? ' off' : ''}`}
+      style={{ ['--c' as string]: accent }}
     >
-      {/* Header com Nome e Descrição */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
-            {label}
-          </span>
-          {description && (
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              {description}
-            </span>
-          )}
+      {/* Nome, descrição e estado */}
+      <div className="at-card-head">
+        {icon && <span className="at-card-ic">{icon}</span>}
+        <div className="at-card-txt">
+          <span className="at-card-title">{label}</span>
+          {description && <span className="at-card-desc">{description}</span>}
         </div>
-
-        {/* Status Badge */}
-        {!isCustomDisabled ? (
-          <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>
-            ATIVO
-          </span>
-        ) : (
-          <span style={{ fontSize: '10px', background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-muted)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-            DESATIVADO
-          </span>
-        )}
+        <span className="at-card-state">{isCustomDisabled ? 'DESATIVADO' : 'ATIVO'}</span>
       </div>
 
-      {/* Caixa de Exibição / Gravação do Atalho */}
+      {/* Tecla, gravar, editar, limpar */}
       {!isManualEdit ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="at-card-row">
           <button
             type="button"
+            className="at-keybox"
             onClick={() => {
               setIsRecording(true)
               setFeedbackNotice(null)
             }}
-            style={{
-              flex: 1,
-              minHeight: '38px',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              border: isRecording ? '1.5px solid #00f2fe' : '1px solid var(--border-color)',
-              background: isRecording ? 'rgba(0, 242, 254, 0.08)' : 'var(--bg-secondary)',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.15s ease',
-              outline: 'none'
-            }}
             title="Clique para gravar um atalho personalizado do seu teclado"
           >
             {isRecording ? (
-              <span style={{ color: '#00f2fe', fontSize: '12px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+              <span className="at-rec">
+                <span className="at-rec-dot" />
                 {heldModifiers.length > 0 ? (
                   <>
                     {heldModifiers.map(m => (
-                      <kbd key={m} style={{ background: 'rgba(0,242,254,0.2)', color: '#00f2fe', padding: '2px 6px', borderRadius: '4px', border: '1px solid #00f2fe', fontSize: '11px' }}>
-                        {m}
-                      </kbd>
+                      <kbd key={m} className="at-kbd">{m}</kbd>
                     ))}
                     <span>+ Pressione a próxima tecla...</span>
                   </>
@@ -290,50 +254,22 @@ export function GlobalShortcutRecorder({
                 )}
               </span>
             ) : isCustomDisabled ? (
-              <span style={{ color: 'var(--text-muted)', fontSize: '12px', fontStyle: 'italic' }}>
-                Atalho Desativado (Clique para Gravar)
-              </span>
+              <span className="at-keybox-off">Atalho desativado (clique para gravar)</span>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <span className="at-keys">
                 {keyParts.map((part, idx) => (
                   <React.Fragment key={idx}>
-                    <kbd
-                      style={{
-                        background: 'rgba(0, 0, 0, 0.4)',
-                        color: '#00f2fe',
-                        border: '1px solid rgba(0, 242, 254, 0.35)',
-                        padding: '3px 8px',
-                        borderRadius: '5px',
-                        fontSize: '12px',
-                        fontWeight: 800,
-                        fontFamily: 'monospace',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.3)'
-                      }}
-                    >
-                      {part}
-                    </kbd>
-                    {idx < keyParts.length - 1 && (
-                      <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 700 }}>+</span>
-                    )}
+                    <kbd className="at-kbd">{part}</kbd>
+                    {idx < keyParts.length - 1 && <span className="at-plus">+</span>}
                   </React.Fragment>
                 ))}
-              </div>
+              </span>
             )}
           </button>
 
-          {/* Botão de Gravar / Mudar */}
           <button
             type="button"
-            className="picker-close-btn"
-            style={{
-              margin: 0,
-              padding: '7px 12px',
-              fontSize: '11.5px',
-              fontWeight: 600,
-              background: isRecording ? 'rgba(239, 68, 68, 0.2)' : 'var(--bg-secondary)',
-              borderColor: isRecording ? '#ef4444' : 'var(--border-color)',
-              color: isRecording ? '#ef4444' : 'var(--text-primary)'
-            }}
+            className="at-btn"
             onClick={() => {
               if (isRecording) {
                 setIsRecording(false)
@@ -344,131 +280,81 @@ export function GlobalShortcutRecorder({
               }
             }}
           >
-            {isRecording ? 'Cancelar' : 'Gravar Tecla'}
+            {!isRecording && <span className="at-btn-dot" />}
+            {isRecording ? 'Cancelar' : 'Gravar tecla'}
           </button>
 
-          {/* Botão Editar Texto Manual */}
           <button
             type="button"
-            className="picker-close-btn"
-            style={{ margin: 0, padding: '7px 9px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+            className="at-round"
             title="Digitar nome da tecla manualmente"
+            aria-label="Digitar nome da tecla manualmente"
             onClick={() => {
               setManualText(value !== 'none' ? value : '')
               setIsManualEdit(true)
               setIsRecording(false)
             }}
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16Z" />
             </svg>
           </button>
 
-          {/* Botão Limpar / Desativar */}
           {!isCustomDisabled && (
             <button
               type="button"
-              className="picker-close-btn"
-              style={{ margin: 0, padding: '7px 9px', fontSize: '11px', color: 'var(--text-muted)' }}
+              className="at-round"
               title="Desativar atalho"
+              aria-label="Desativar atalho"
               onClick={() => onChange('none')}
             >
-              ✕
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           )}
         </div>
       ) : (
-        /* Modo de Digitação Manual */
-        <form onSubmit={handleManualSubmit} style={{ display: 'flex', gap: '8px' }}>
+        /* Modo de digitação manual */
+        <form onSubmit={handleManualSubmit} className="at-card-row">
           <input
             type="text"
+            className="at-input"
             value={manualText}
             onChange={(e) => setManualText(e.target.value)}
             placeholder="Ex: Alt+M, Ctrl+Shift+X, Delete, F8..."
             autoFocus
-            style={{
-              flex: 1,
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-secondary)',
-              color: 'var(--text-primary)',
-              fontSize: '12px',
-              fontWeight: 700,
-              outline: 'none'
-            }}
           />
-          <button
-            type="submit"
-            className="picker-close-btn"
-            style={{ margin: 0, padding: '6px 12px', fontSize: '11.5px', background: '#00f2fe', color: '#000', fontWeight: 700, border: 'none' }}
-          >
-            Salvar
-          </button>
-          <button
-            type="button"
-            className="picker-close-btn"
-            style={{ margin: 0, padding: '6px 10px', fontSize: '11px' }}
-            onClick={() => setIsManualEdit(false)}
-          >
-            Cancelar
-          </button>
+          <button type="submit" className="at-btn">Salvar</button>
+          <button type="button" className="at-btn ghost" onClick={() => setIsManualEdit(false)}>Cancelar</button>
         </form>
       )}
 
-      {/* Aviso de feedback amigável para teclados 60% */}
+      {/* Aviso amigável para teclados 60% */}
       {feedbackNotice && (
-        <div style={{ fontSize: '11.5px', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '10px', background: 'rgba(56, 189, 248, 0.25)', padding: '1px 5px', borderRadius: '4px' }}>Dica</span>
+        <div className="at-notice">
+          <span className="at-notice-tag">Dica</span>
           <span>{feedbackNotice}</span>
         </div>
       )}
 
-      {/* Chips de Atalhos Rápidos Recomendados (Incluindo 60%) */}
+      {/* Sugestões rápidas (inclui teclados 60%) */}
       {popularPresets.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sugestões Rápidas:</span>
-          {popularPresets.map(preset => {
-            const isSelected = value === preset
-            return (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => onChange(preset)}
-                style={{
-                  background: isSelected ? 'rgba(0, 242, 254, 0.2)' : 'var(--bg-secondary)',
-                  border: isSelected ? '1px solid #00f2fe' : '1px solid var(--border-color)',
-                  color: isSelected ? '#00f2fe' : 'var(--text-secondary)',
-                  padding: '2px 7px',
-                  borderRadius: '5px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  outline: 'none',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                {preset}
-              </button>
-            )
-          })}
-          {value !== defaultValue && (
+        <div className="at-presets">
+          <span className="at-presets-label">Sugestões rápidas</span>
+          {popularPresets.map(preset => (
             <button
+              key={preset}
               type="button"
-              onClick={() => onChange(defaultValue)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-muted)',
-                padding: '2px 4px',
-                fontSize: '10.5px',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-                marginLeft: 'auto'
-              }}
+              className={`at-chip${value === preset ? ' on' : ''}`}
+              onClick={() => onChange(preset)}
             >
-              Restaurar Padrão ({defaultValue})
+              {preset}
+            </button>
+          ))}
+          {value !== defaultValue && (
+            <button type="button" className="at-reset" onClick={() => onChange(defaultValue)}>
+              Restaurar padrão ({defaultValue})
             </button>
           )}
         </div>

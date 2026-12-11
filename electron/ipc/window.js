@@ -12,6 +12,14 @@ import { POPULAR_GAMES, getWindowProcesses, isGameExecutable } from './gameDetec
 const execFileAsync = promisify(execFile)
 
 export function setupWindowIpc(safeHandle, getMainWindow, setIsQuitting, rootDir, isDevelopment) {
+  // Fora de chamada, a tela pode ser tratada como escondida quando está fora de vista, e o Chromium solta
+  // imagens e camadas (src/hooks/useEchoBackgroundRelease.ts). Só a janela principal decide: o overlay não.
+  safeHandle('set-background-release', (event, allowed) => {
+    const mainWindow = getMainWindow()
+    if (!mainWindow || event.sender !== mainWindow.webContents) return false
+    mainWindow.webContents.setBackgroundThrottling(Boolean(allowed))
+    return true
+  })
   safeHandle('window-minimize', () => {
     const mainWindow = getMainWindow()
     if (mainWindow) mainWindow.minimize()
@@ -290,6 +298,8 @@ export function setupWindowIpc(safeHandle, getMainWindow, setIsQuitting, rootDir
   })
 
   safeHandle('get-autostart-settings', () => {
+    // Na Store o app não controla o início com o Windows: quem liga e desliga é o próprio Windows
+    if (process.windowsStore) return { openAtLogin: false, managedByWindows: true }
     try {
       const autostartConfigFile = path.join(app.getPath('userData'), 'autostart_preference.json')
       const settings = app.getLoginItemSettings()
@@ -305,6 +315,7 @@ export function setupWindowIpc(safeHandle, getMainWindow, setIsQuitting, rootDir
   })
 
   safeHandle('set-autostart-settings', (_event, { openAtLogin, openAsHidden }) => {
+    if (process.windowsStore) return { success: false, error: 'Controlado pelas configurações do Windows' }
     try {
       const willOpen = Boolean(openAtLogin)
       const isHidden = Boolean(openAsHidden)

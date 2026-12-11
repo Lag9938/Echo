@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react'
-import {
-  KeyboardIcon
-} from '../../components/icons'
-import {
-  ColoredPushToTalkIcon,
-  ColoredMicActiveIcon,
-  ColoredHeadphonesIcon,
-  ColoredBrainAiIcon
-} from '../../components/ColoredIcons'
 import { GlobalShortcutRecorder } from './GlobalShortcutRecorder'
+import { normalizePttKey, pttKeyLabel } from '../../lib/pttKey'
+
+const ICON_MIC = (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+)
+const ICON_HEAD = (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4" height="6" rx="2" /><rect x="17" y="14" width="4" height="6" rx="2" /></svg>
+)
+const ICON_SPARK = (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z" /><path d="M19 17v4M17 19h4" /></svg>
+)
 
 export interface KeybindsTabProps {
   pttModeSetting?: boolean
@@ -90,184 +92,76 @@ export function KeybindsTab({
   }
 
   return (
-    <div className="settings-content-pane">
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-          <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '10px',
-            background: 'rgba(0, 242, 254, 0.12)',
-            border: '1px solid rgba(0, 242, 254, 0.25)',
-            display: 'grid',
-            placeItems: 'center',
-            color: '#00f2fe'
-          }}>
-            <KeyboardIcon style={{ width: '20px', height: '20px' }} />
-          </div>
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)' }}>
-            Teclas de Atalho
-          </h2>
-          <span style={{
-            fontSize: '10px',
-            fontWeight: 800,
-            background: 'rgba(0, 242, 254, 0.15)',
-            color: '#00f2fe',
-            padding: '2px 8px',
-            borderRadius: '5px',
-            border: '1px solid rgba(0, 242, 254, 0.3)'
-          }}>
-            GLOBAL & IN-GAME
-          </span>
+    <div className="settings-content-pane at-page">
+      {/* Cabeçalho */}
+      <div className="at-head">
+        <div className="at-head-line">
+          <h2>Teclas de atalho</h2>
+          <span className="at-badge">GLOBAL E NO JOGO</span>
         </div>
-        <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
-          Controle seu áudio, microfone e modos de transmissão em tempo real enquanto joga, sem precisar usar Alt+Tab para sair da partida.
-        </p>
+        <p>Controle seu áudio, microfone e modos de transmissão em tempo real enquanto joga, sem precisar usar Alt+Tab para sair da partida.</p>
       </div>
 
-      {/* Dica de Teclados */}
-      <div style={{
-        background: 'rgba(0, 242, 254, 0.05)',
-        border: '1px solid rgba(0, 242, 254, 0.18)',
-        borderRadius: '10px',
-        padding: '12px 14px',
-        marginBottom: '22px',
-        fontSize: '12px',
-        color: 'var(--text-secondary)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '10px'
-      }}>
-        <div>
-          <strong style={{ color: '#00f2fe' }}>Compatibilidade Total:</strong> Suporta teclados 60%, TKL e 100%. Você pode gravar teclas simples (como <code style={{ background: 'rgba(0,0,0,0.3)', padding: '2px 5px', borderRadius: 4 }}>F8</code>) ou combinações com modificadores (<code style={{ background: 'rgba(0,0,0,0.3)', padding: '2px 5px', borderRadius: 4 }}>Alt+M</code>, <code style={{ background: 'rgba(0,0,0,0.3)', padding: '2px 5px', borderRadius: 4 }}>Ctrl+Shift+M</code>).
+      {/* Dica de teclados */}
+      <div className="at-strip">
+        <div className="at-strip-txt">
+          <strong>Funciona em qualquer teclado</strong> (60%, TKL ou 100%). Você pode gravar teclas simples (como <code>F8</code>) ou combinações com modificadores (<code>Alt+M</code>, <code>Ctrl+Shift+M</code>).
         </div>
-        <button
-          type="button"
-          onClick={handleResetAllToDefaults}
-          style={{
-            background: 'transparent',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            color: 'var(--text-muted)',
-            borderRadius: '6px',
-            padding: '4px 10px',
-            fontSize: '11px',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease'
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = '#fff' }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)' }}
-        >
-          Restaurar Padrões
+        <button type="button" className="at-strip-btn" onClick={handleResetAllToDefaults}>
+          Restaurar padrões
         </button>
       </div>
 
-      {/* Push-to-Talk (Pressione para Falar) Card */}
-      <div style={{
-        background: 'var(--bg-secondary, #111827)',
-        border: '1px solid var(--border-color, rgba(255, 255, 255, 0.1))',
-        borderRadius: '12px',
-        padding: '18px 20px',
-        marginBottom: '20px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <ColoredPushToTalkIcon size={22} />
-            <div>
-              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                Pressione para Falar (Push-to-Talk)
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                Seu microfone só transmite áudio enquanto a tecla escolhida estiver pressionada.
-              </div>
-            </div>
+      {/* Push-to-Talk */}
+      <div className="at-ptt">
+        <div className="at-strip at-ptt-strip">
+          <span className="at-ptt-ic">{ICON_MIC}</span>
+          <div className="at-strip-txt">
+            <strong>Pressione para falar (Push-to-Talk)</strong>
+            <span>Seu microfone só transmite áudio enquanto a tecla escolhida estiver pressionada.</span>
           </div>
-
-          <label className="toggle-switch" style={{ margin: 0 }}>
+          <label className="echo-switch">
             <input
               type="checkbox"
               checked={localPttMode}
               onChange={(e) => handlePttModeToggle(e.target.checked)}
+              aria-label="Ativar Push-to-Talk"
             />
-            <span className="toggle-slider" />
+            <span className="echo-slider" />
           </label>
         </div>
 
         {localPttMode && (
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderRadius: '10px',
-            padding: '14px 16px',
-            marginTop: '12px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  Tecla Ativa de PTT:
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-                  <kbd style={{
-                    display: 'inline-block',
-                    padding: '6px 14px',
-                    fontSize: '13px',
-                    fontWeight: 800,
-                    color: '#00f2fe',
-                    background: 'rgba(0, 242, 254, 0.12)',
-                    border: '1px solid rgba(0, 242, 254, 0.3)',
-                    borderRadius: '6px',
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
-                    letterSpacing: '0.05em'
-                  }}>
-                    {isRecordingPtt ? 'Pressione a tecla...' : localPttKey}
-                  </kbd>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
-                  className={`btn-primary ${isRecordingPtt ? 'recording' : ''}`}
-                  onClick={() => setIsRecordingPtt(true)}
-                  style={{ fontSize: '12px', padding: '6px 14px' }}
-                >
-                  {isRecordingPtt ? 'Aguardando tecla...' : 'Gravar Tecla PTT'}
+          <div className="at-ptt-body">
+            <div className="at-card-row">
+              <span className="at-ptt-label">Tecla ativa de PTT</span>
+              <kbd className="at-kbd big">{isRecordingPtt ? 'Pressione a tecla...' : pttKeyLabel(localPttKey)}</kbd>
+              <button
+                type="button"
+                className="at-btn"
+                onClick={() => setIsRecordingPtt(true)}
+              >
+                {!isRecordingPtt && <span className="at-btn-dot" />}
+                {isRecordingPtt ? 'Aguardando tecla...' : 'Gravar tecla PTT'}
+              </button>
+              {isRecordingPtt && (
+                <button type="button" className="at-btn ghost" onClick={() => setIsRecordingPtt(false)}>
+                  Cancelar
                 </button>
-                {isRecordingPtt && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setIsRecordingPtt(false)}
-                    style={{ fontSize: '12px', padding: '6px 12px' }}
-                  >
-                    Cancelar
-                  </button>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Presets Rápidos para PTT */}
-            <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sugestões:</span>
-              {['V', 'C', 'Caps Lock', 'Alt', 'Mouse 4', 'Mouse 5'].map(k => (
+            {/* Sugestões rápidas para PTT */}
+            <div className="at-presets">
+              <span className="at-presets-label">Sugestões</span>
+              {['KeyV', 'KeyC', 'CapsLock', 'AltLeft', 'Space'].map(k => (
                 <button
                   key={k}
                   type="button"
+                  className={`at-chip${normalizePttKey(localPttKey) === k ? ' on' : ''}`}
                   onClick={() => handlePttKeyRecorded(k)}
-                  style={{
-                    background: localPttKey === k ? 'rgba(0, 242, 254, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                    border: localPttKey === k ? '1px solid #00f2fe' : '1px solid rgba(255, 255, 255, 0.1)',
-                    color: localPttKey === k ? '#00f2fe' : 'var(--text-secondary)',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    cursor: 'pointer'
-                  }}
                 >
-                  {k}
+                  {pttKeyLabel(k)}
                 </button>
               ))}
             </div>
@@ -285,9 +179,8 @@ export function KeybindsTab({
                     setIsRecordingPtt(false)
                     return
                   }
-                  let k = e.key.toUpperCase()
-                  if (e.code.startsWith('Key')) k = e.code.slice(3)
-                  handlePttKeyRecorded(k)
+                  if (!e.code) return
+                  handlePttKeyRecorded(e.code)
                 }}
               />
             )}
@@ -295,87 +188,49 @@ export function KeybindsTab({
         )}
       </div>
 
-      {/* Atalhos Globais In-Game Card */}
-      <div style={{
-        background: 'var(--bg-secondary, #111827)',
-        border: '1px solid var(--border-color, rgba(255, 255, 255, 0.1))',
-        borderRadius: '12px',
-        padding: '20px',
-        marginBottom: '20px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>Atalhos Globais de Voz & Partida</span>
-            </h3>
-            <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-              Silencie o microfone ou amigos instantaneamente com atalhos de hardware.
-            </p>
-          </div>
-          <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 600 }}>
-            ✓ Ativos mesmo em tela cheia
-          </span>
-        </div>
+      {/* Atalhos globais */}
+      <div className="at-section-head">
+        <h3>Atalhos globais</h3>
+        <span className="at-live">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          Ativos mesmo em tela cheia
+        </span>
+      </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Mutar Microfone */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <div style={{ marginTop: 2 }}>
-              <ColoredMicActiveIcon size={20} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <GlobalShortcutRecorder
-                label="Mutar / Desmutar Microfone"
-                description="Alterna o microfone entre mudo e aberto em tempo real"
-                value={localMuteKey}
-                defaultValue="F8"
-                actionKey="toggle-mute"
-                popularPresets={['F8', 'Alt+M', 'Ctrl+Shift+M', 'Insert', 'Pause', 'PageDown']}
-                onChange={handleMuteKeyChange}
-              />
-            </div>
-          </div>
-
-          <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.06)' }} />
-
-          {/* Silenciar Áudio dos Outros (Deafen) */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <div style={{ marginTop: 2 }}>
-              <ColoredHeadphonesIcon size={20} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <GlobalShortcutRecorder
-                label="Silenciar Fone (Deafen)"
-                description="Silencia o som de todos os membros do canal para foco no jogo"
-                value={localDeafenKey}
-                defaultValue="F9"
-                actionKey="toggle-deafen"
-                popularPresets={['F9', 'Alt+D', 'Ctrl+Shift+D', 'Delete', 'End', 'PageUp']}
-                onChange={handleDeafenKeyChange}
-              />
-            </div>
-          </div>
-
-          <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.06)' }} />
-
-          {/* Alternar Supressão de Ruído */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <div style={{ marginTop: 2 }}>
-              <ColoredBrainAiIcon size={20} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <GlobalShortcutRecorder
-                label="Filtro de Ruído IA"
-                description="Alterna o algoritmo RNNoise de inteligência artificial instantaneamente"
-                value={localAiDenoiseKey}
-                defaultValue="F7"
-                actionKey="toggle-ai-denoise"
-                popularPresets={['F7', 'Alt+N', 'Ctrl+Shift+N', 'Home', 'ScrollLock']}
-                onChange={handleAiDenoiseKeyChange}
-              />
-            </div>
-          </div>
-        </div>
+      <div className="at-list">
+        <GlobalShortcutRecorder
+          label="Mutar / Desmutar microfone"
+          description="Alterna o microfone entre mudo e aberto em tempo real."
+          value={localMuteKey}
+          defaultValue="F8"
+          actionKey="toggle-mute"
+          popularPresets={['F8', 'Alt+M', 'Ctrl+Shift+M', 'Insert', 'Pause', 'PageDown']}
+          accent="#ff6b52"
+          icon={ICON_MIC}
+          onChange={handleMuteKeyChange}
+        />
+        <GlobalShortcutRecorder
+          label="Silenciar fone (Deafen)"
+          description="Silencia o som de todos os membros do canal para foco no jogo."
+          value={localDeafenKey}
+          defaultValue="F9"
+          actionKey="toggle-deafen"
+          popularPresets={['F9', 'Alt+D', 'Ctrl+Shift+D', 'Delete', 'End', 'PageUp']}
+          accent="#a78bfa"
+          icon={ICON_HEAD}
+          onChange={handleDeafenKeyChange}
+        />
+        <GlobalShortcutRecorder
+          label="Filtro de ruído IA"
+          description="Liga ou desliga a supressão de ruído por inteligência artificial."
+          value={localAiDenoiseKey}
+          defaultValue="F7"
+          actionKey="toggle-ai-denoise"
+          popularPresets={['F7', 'Alt+N', 'Ctrl+Shift+N', 'Home', 'ScrollLock']}
+          accent="#6fe0d2"
+          icon={ICON_SPARK}
+          onChange={handleAiDenoiseKeyChange}
+        />
       </div>
     </div>
   )

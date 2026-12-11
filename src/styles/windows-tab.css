@@ -1,0 +1,26 @@
+/* Inicialização e Windows, jeito novo: dois cartões coloridos (usa as cores de ajustes.css) */
+html body .echo-app .settings-workspace .wn-page { display: flex; flex-direction: column; gap: 16px; }
+html body .echo-app .settings-workspace .wn-page > h2 { margin: 0; }
+html body .echo-app .settings-workspace .wn-sub { margin: 0 0 4px; font-size: 15px; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .wn-toast { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 99px; background: var(--aj-block); color: #7bd14b; font-size: 14px; font-weight: 800; }
+
+html body .echo-app .settings-workspace .wn-card { --c: #ff6b52; display: flex; flex-direction: column; gap: 18px; padding: 26px; border-radius: 30px; background: var(--c); color: #1b1524; transition: opacity 0.25s ease; }
+html body .echo-app .settings-workspace .wn-card.wn-lilac { --c: #a78bfa; }
+html body .echo-app .settings-workspace .wn-card.locked { opacity: 0.62; }
+html body .echo-app .settings-workspace .wn-card-main { display: flex; align-items: flex-start; gap: 18px; }
+html body .echo-app .settings-workspace .wn-card-ic { width: 54px; height: 54px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #1b1524; color: var(--c); flex: none; }
+html body .echo-app .settings-workspace .wn-card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+html body .echo-app .settings-workspace .wn-card-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .wn-card-title h3 { margin: 0; font-weight: 800; font-size: 20px; color: #1b1524; }
+html body .echo-app .settings-workspace .wn-tag { padding: 4px 11px; border-radius: 99px; background: #1b1524; color: var(--c); font-size: 11px; font-weight: 800; }
+html body .echo-app .settings-workspace .wn-card-txt p { margin: 0; max-width: 620px; font-size: 14px; font-weight: 600; line-height: 1.5; color: #1b1524; opacity: 0.82; }
+html body .echo-app .settings-workspace .wn-card-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .wn-pill { padding: 7px 13px; border-radius: 99px; background: rgba(27, 21, 36, 0.16); font-size: 13px; font-weight: 800; }
+html body .echo-app .settings-workspace .wn-hint { font-size: 13px; font-weight: 700; opacity: 0.85; }
+
+/* Interruptor escuro dentro do cartão colorido */
+html body .echo-app .settings-workspace .wn-card .wn-switch { flex: none; margin-top: 2px; }
+html body .echo-app .settings-workspace .wn-card .echo-switch .echo-slider:not(#rb) { background: #1b1524 !important; box-shadow: none !important; }
+html body .echo-app .settings-workspace .wn-card .echo-switch .echo-slider:not(#rb)::before { background: #fff6ef !important; }
+html body .echo-app .settings-workspace .wn-card .echo-switch input:checked + .echo-slider:not(#rb)::before { background: #7bd14b !important; }
+html body .echo-app .settings-workspace .wn-card .echo-switch input:checked + .echo-slider:not(#rb) { background: #1b1524 !important; }

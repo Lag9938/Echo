@@ -4,6 +4,7 @@ import {
   formatClock,
   getCurrentPositionMs,
   isMusicBotIdentity,
+  isMusicBotIdle,
   MUSIC_BOT_CONTROL_TOPIC,
   parseMusicBotState,
   type MusicBotState
@@ -133,5 +134,19 @@ describe('formatClock', () => {
     expect(formatClock(599_000)).toBe('9:59')
     expect(formatClock(3_725_000)).toBe('1:02:05')
     expect(formatClock(-5)).toBe('0:00')
+  })
+})
+
+describe('isMusicBotIdle', () => {
+  const base: MusicBotState = { v: 1, status: 'idle', volume: 100, liveVolume: true, current: null, queue: [], queueTotal: 0, history: [] }
+  it('sem estado publicado ou parado sem música nem fila: está ocioso', () => {
+    expect(isMusicBotIdle(null)).toBe(true)
+    expect(isMusicBotIdle({ ...base })).toBe(true)
+  })
+  it('tocando, carregando, pausado ou com fila: não está ocioso', () => {
+    const track = { title: 'x', durationSeconds: null, positionMs: 0, source: null }
+    expect(isMusicBotIdle({ ...base, status: 'playing', current: track })).toBe(false)
+    expect(isMusicBotIdle({ ...base, status: 'loading' })).toBe(false)
+    expect(isMusicBotIdle({ ...base, queue: [{ id: 'q1', title: 'a' }], queueTotal: 1 })).toBe(false)
   })
 })

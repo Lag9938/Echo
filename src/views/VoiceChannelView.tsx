@@ -38,7 +38,7 @@ import { nameFontStyle, resolveNameFontId } from '../lib/nameFonts'
 import { useSpacesStore } from '../stores/useSpacesStore'
 import { useVoiceStore } from '../stores/useVoiceStore'
 import { useMusicBotStore } from '../stores/useMusicBotStore'
-import { isMusicBotIdentity } from '../lib/musicBotState'
+import { isMusicBotIdentity, isMusicBotIdle } from '../lib/musicBotState'
 import { isSixtyFpsAllowed } from '../lib/screenShareQuality'
 import { resolveMusicBotAvatarUrl } from '../lib/musicBotAvatars'
 import { MusicBotParticipantCard } from '../components/voice/MusicBotParticipantCard'
@@ -363,6 +363,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
     if (!isViewingStreams && expandedCameraUserId) setExpandedCameraUserId(null)
   }, [isViewingStreams, expandedCameraUserId, setExpandedCameraUserId])
   const myBotAvatar = useMusicBotStore((s) => s.myAvatar)
+  const botIdle = useMusicBotStore((s) => isMusicBotIdle(s.state))
   const [isMusicBotAvatarPickerOpen, setIsMusicBotAvatarPickerOpen] = useState(false)
   const [pendingVoicePastedFile, setPendingVoicePastedFile] = useState<File | null>(null)
   const [pendingVoiceImagePreview, setPendingVoiceImagePreview] = useState<string | null>(null)
@@ -707,7 +708,7 @@ export const VoiceChannelView = memo(function VoiceChannelView(props: VoiceChann
                                   isCameraOn: !!(localCameraStream && localCameraStream.getVideoTracks().length > 0)
                                 })
                               }
-                              const callMembersList = Array.from(callMembersMap.values())
+                              const callMembersList = Array.from(callMembersMap.values()).filter(m => !(botIdle && isMusicBotIdentity(m.userId)))
                               // Câmeras ligadas (para a fileira abaixo da transmissão) e a que está expandida, se houver
                               const streamCameras = callMembersList.filter(p => p.isCameraOn && p.cameraStream && !isMusicBotIdentity(p.userId))
                               const expandedCamera = streamCameras.find(p => p.userId === expandedCameraUserId) ?? null
