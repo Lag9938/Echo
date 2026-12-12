@@ -384,6 +384,30 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
       resolvedAuthorAvatar
     } = item
 
+    if (message.message_type === 'welcome') {
+      const time = msgDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      return (
+        <div data-index={index} className="msg-row">
+          {isDifferentDay && (
+            <div className="chat-date-divider">
+              <div className="chat-date-line" />
+              <span className="chat-date-pill">
+                {formatChatDateDivider(msgDate)}
+              </span>
+              <div className="chat-date-line" />
+            </div>
+          )}
+          <div data-message-id={message.id} className="voice-event welcome-event">
+            <span>
+              <span aria-hidden="true">👋</span>
+              {displayedBody || `${resolvedAuthorName} entrou no espaço!`}
+              <time>{time}</time>
+            </span>
+          </div>
+        </div>
+      )
+    }
+
     return (
       <div
         data-index={index}
@@ -897,7 +921,8 @@ export const MessageList = memo(function MessageList({
       const isSameAuthor = prevMessage && prevMessage.author_id === message.author_id
       const isWithinWindow = prevMessage && (msgDate.getTime() - prevDate!.getTime() < 5 * 60 * 1000)
       const isAudioNote = message.attachment_type === 'audio' || prevMessage?.attachment_type === 'audio'
-      const isConsecutive = Boolean(!isDifferentDay && isSameAuthor && isWithinWindow && !replyQuoteText && !isForwarded && !isAudioNote)
+      const isSystemMsg = message.message_type === 'welcome' || prevMessage?.message_type === 'welcome'
+      const isConsecutive = Boolean(!isDifferentDay && isSameAuthor && isWithinWindow && !replyQuoteText && !isForwarded && !isAudioNote && !isSystemMsg)
 
       const isMentioned = message.author_id !== user.id && message.body.toLowerCase().includes(`@${profileDisplayName.toLowerCase()}`)
       const msgRole = currentSpace ? getUserHighestRole(currentSpace.id, message.author_id) : null
@@ -988,6 +1013,7 @@ export const MessageList = memo(function MessageList({
       const item = feedItems[index]
       if (!item) return 56
       if (item.type === 'voice_event') return 34
+      if (item.message.message_type === 'welcome') return item.isDifferentDay ? 72 : 38
       if (item.isDifferentDay) return 96
       if (item.message.attachment_url) return 240
       if (item.isConsecutive) return 36

@@ -41,7 +41,7 @@ export function useEchoSpaceSettings({
   getProfileDisplayName,
   displayName,
   spaces,
-  setSpaces: _setSpaces,
+  setSpaces,
   spaceChannels,
   setSpaceChannels,
   selectedChannel,
@@ -514,6 +514,53 @@ export function useEchoSpaceSettings({
     await loadSpaces()
   }, [supabase, editingSpace, editingSpaceName, editingSpaceDescription, editingSpaceIconUrl, editingSpaceBannerUrl, editingSpaceBannerTheme, editingSpaceWelcomeChannelId, setError, addAuditLog, showToast, loadSpaces])
 
+  const handleToggleWelcomeChannel = useCallback(async (channelId: string, enabled: boolean) => {
+    if (!supabase || !editingSpace) return
+    const spaceId = editingSpace.id
+    const nextChannelId = enabled ? channelId : null
+    setError('')
+
+    let err: any = null
+    const rpcRes = await supabase.rpc('set_space_welcome_channel', {
+      p_space_id: spaceId,
+      p_channel_id: nextChannelId
+    })
+    err = rpcRes.error
+    if (err && (err.code === 'PGRST202' || /could not find the function/i.test(err.message || ''))) {
+      const fb = await supabase.from('spaces').update({ welcome_channel_id: nextChannelId }).eq('id', spaceId)
+      err = fb.error
+    }
+    if (err) {
+      showToast('Não foi possível salvar', err.message || 'Falha ao atualizar o canal de boas-vindas.', 'info')
+      return
+    }
+
+    try {
+      const localMeta = JSON.parse(localStorage.getItem('echo-spaces-metadata') || '{}')
+      localMeta[spaceId] = { ...localMeta[spaceId], welcome_channel_id: nextChannelId || '' }
+      localStorage.setItem('echo-spaces-metadata', JSON.stringify(localMeta))
+    } catch {}
+
+    setEditingSpaceWelcomeChannelId(nextChannelId || '')
+    setEditingSpace(prev => prev ? { ...prev, welcome_channel_id: nextChannelId } : null)
+    setSpaces(prev => prev.map(s => (s.id === spaceId ? { ...s, welcome_channel_id: nextChannelId } : s)))
+
+    const chName = (spaceChannels[spaceId] ?? []).find(c => c.id === channelId)?.name
+    addAuditLog(
+      spaceId,
+      enabled
+        ? `Definiu #${chName || 'canal'} como canal de boas-vindas`
+        : `Desativou o canal de boas-vindas`
+    )
+    showToast(
+      enabled ? 'Canal de boas-vindas ativado' : 'Boas-vindas desativadas',
+      enabled
+        ? `Novos membros serão recebidos em #${chName || 'canal'}.`
+        : 'O espaço não enviará mais mensagens de boas-vindas.',
+      'info'
+    )
+  }, [supabase, editingSpace, setError, setSpaces, spaceChannels, addAuditLog, showToast])
+
   const renameChannel = useCallback(async (channelId: string, newName: string) => {
     if (!supabase || !newName.trim()) return
     setError('')
@@ -545,10 +592,15 @@ export function useEchoSpaceSettings({
       if (selectedChannel?.id === channelId) {
         setSelectedChannel(null)
       }
+      if (editingSpace.welcome_channel_id === channelId) {
+        setEditingSpaceWelcomeChannelId('')
+        setEditingSpace(prev => prev ? { ...prev, welcome_channel_id: null } : null)
+        setSpaces(prev => prev.map(s => (s.id === editingSpace.id ? { ...s, welcome_channel_id: null } : s)))
+      }
       await loadChannelsForSpace(editingSpace.id)
     }
     setConfirmModalConfig(null)
-  }, [supabase, editingSpace, setError, selectedChannel?.id, setSelectedChannel, loadChannelsForSpace, setConfirmModalConfig])
+  }, [supabase, editingSpace, setError, selectedChannel?.id, setSelectedChannel, setSpaces, loadChannelsForSpace, setConfirmModalConfig])
 
   const deleteChannel = useCallback((channelId: string) => {
     if (!editingSpace) return
@@ -708,6 +760,7 @@ export function useEchoSpaceSettings({
     triggerDesktopNotification,
     openSpaceSettings,
     handleSaveSpaceSettings,
+    handleToggleWelcomeChannel,
     renameChannel,
     executeDeleteChannel,
     deleteChannel,

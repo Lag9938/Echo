@@ -304,6 +304,8 @@ function Echo({ user }: { user: User }) {
     setNewChannelIsPrivate,
     newChannelAllowedRoles,
     setNewChannelAllowedRoles,
+    newChannelIsWelcome,
+    setNewChannelIsWelcome,
     loadSpaces,
     loadChannelsForSpace,
     loadSpaceMembers,
@@ -375,6 +377,7 @@ function Echo({ user }: { user: User }) {
     triggerDesktopNotification,
     openSpaceSettings,
     handleSaveSpaceSettings,
+    handleToggleWelcomeChannel,
     renameChannel,
     deleteChannel,
     handleDeleteSpace,
@@ -2112,6 +2115,8 @@ function Echo({ user }: { user: User }) {
             setNewChannelIsPrivate={setNewChannelIsPrivate}
             newChannelAllowedRoles={newChannelAllowedRoles}
             setNewChannelAllowedRoles={setNewChannelAllowedRoles}
+            newChannelIsWelcome={newChannelIsWelcome}
+            setNewChannelIsWelcome={setNewChannelIsWelcome}
             serverRoles={serverRoles}
             memberRoleMap={memberRoleMap}
             onWatchStream={handleWatchUserStream}
@@ -2681,6 +2686,8 @@ function Echo({ user }: { user: User }) {
         setNewChannelCategory={setNewChannelCategory}
         setNewChannelName={setNewChannelName}
         setNewChannelTopic={setNewChannelTopic}
+        setNewChannelIsWelcome={setNewChannelIsWelcome}
+        handleToggleWelcomeChannel={handleToggleWelcomeChannel}
         handleSpaceIconUpload={handleSpaceIconUpload}
         handleRemoveSpaceIcon={handleRemoveSpaceIcon}
         handleSpaceBannerUpload={handleSpaceBannerUpload}

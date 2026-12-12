@@ -2092,11 +2092,15 @@ export function useVoiceChannel(options?: {
 
       let nativeAudioTrack: MediaStreamTrack | null = null
       const isWindowSource = sourceId && sourceId.startsWith('window:')
+      const hasNativeProcessAudio = typeof (window as any).electronAPI?.startProcessAudioCapture === 'function'
 
       // 1. Captura de áudio nativa por processo (Windows WASAPI loopback por PID para janelas ou Exclusão do Echo para tela inteira)
-      if (typeof (window as any).electronAPI?.startProcessAudioCapture === 'function') {
+      if (hasNativeProcessAudio) {
         try {
           const res = await (window as any).electronAPI.startProcessAudioCapture(sourceId || 'screen:0:0')
+          if (!res?.success) {
+            console.warn('[ScreenShare] Captura nativa de áudio não iniciou (evitando loopback global com voz da chamada):', res?.reason || res?.error || 'desconhecido')
+          }
           if (res && res.success) {
             const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext
             const procCtx = new AudioCtxClass({ sampleRate: 48000 })
@@ -2301,8 +2305,9 @@ export function useVoiceChannel(options?: {
       // 2. Captura de vídeo com fallback resiliente
       let stream: MediaStream | null = null
 
-      // Tentativa 1: com áudio se for tela inteira
-      if (!isWindowSource && !nativeAudioTrack) {
+      // Tentativa 1: com áudio do sistema só quando NÃO estamos no Electron com captura nativa por processo.
+      // No Electron, `chromeMediaSource: 'desktop'` captura o áudio do próprio Echo junto, causando eco da chamada.
+      if (!isWindowSource && !nativeAudioTrack && !hasNativeProcessAudio) {
         try {
           stream = await navigator.mediaDevices.getUserMedia({
             audio: {

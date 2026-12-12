@@ -374,7 +374,8 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
 
             {/* Cargo: dentro do grupo do próprio cargo ele não se repete; fora, só um escudinho na cor do cargo */}
             {isCreator ? (
-              !ctx.inCreatorGroup && (
+              // a moedinha de líder já mostra a coroa: não repetir
+              !ctx.inCreatorGroup && memberBadge !== 'owner' && (
                 <span className="member-role-mark creator" title="Dono do espaço" aria-label="Dono do espaço">
                   <CrownIcon style={{ width: '12px', height: '12px' }} />
                 </span>

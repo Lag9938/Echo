@@ -19,6 +19,8 @@ versão do app que depende delas (veja o aviso ⚠️ no topo de cada arquivo). 
 | `migration_12_fix_group_chat_rls` | `migration_12_fix_group_chat_rls.sql` |
 | `migration_13_privacidade_tempo_real` | `migration_13_privacidade_tempo_real.sql` (aplicada em 01/10/2026; desfazer com `rollback_13_privacidade_tempo_real.sql`) |
 | `migration_14_topicos` | `migration_14_topicos.sql` (aplicada em 04/10/2026; respostas em tópico; desfazer com `rollback_14_topicos.sql`) |
+| `migration_15_avisos_do_banco` | `migration_15_avisos_do_banco.sql` (aplicada em 04/10/2026; desfazer com `rollback_15_avisos_do_banco.sql`) |
+| `migration_16_boas_vindas` | `migration_16_boas_vindas.sql` (aplicada em 12/12/2026, junto com a v0.73.0; canal de boas-vindas; desfazer com `rollback_16_boas_vindas.sql`) |
 
 As migrações 01–03, 05 e 06 e os arquivos avulsos (`schema.sql`, `update_rls.sql`, `fix_chat_and_rls.sql`,
 `server_roles_and_settings.sql`) não aparecem no registro de migrações de produção (provavelmente foram aplicados pelo editor SQL, sem registro).

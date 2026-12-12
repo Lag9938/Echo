@@ -26,6 +26,7 @@
 
 /* 5. Modais Globais & Alertas */
 @import './styles/modals.css';
+@import './styles/criar-canal.css';
 @import './styles/music-bot.css';
 @import './styles/member-audio.css';
 
@@ -101,6 +102,7 @@
 @import './styles/atalhos.css';
 @import './styles/windows-tab.css';
 @import './styles/novidades.css';
+@import './styles/aparencia.css';
 @import './styles/janelas.css';
 @import './styles/album.css';
 @import './styles/estudio.css';

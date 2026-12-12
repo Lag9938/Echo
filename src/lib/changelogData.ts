@@ -25,11 +25,47 @@ export { APP_CURRENT_VERSION } from './version'
 
 export const CHANGELOG_DATA: ReleaseNote[] = [
   {
+    version: '0.73.0',
+    title: 'Echo v0.73.0 - Boas-vindas',
+    date: '12 de Dezembro de 2026',
+    tagline: 'Espaços podem receber quem chega num canal de boas-vindas, o áudio da tela compartilhada ficou sem eco e as insígnias viraram moedinhas.',
+    isLatest: true,
+    highlights: [
+      {
+        icon: '👋',
+        glyph: 'chat',
+        badge: 'NOVO',
+        title: 'Canal de Boas-vindas',
+        description: 'Escolha um canal de texto do espaço para anunciar quando alguém novo entra pelo convite. Dá para ligar ao criar o canal ou no estúdio do espaço.'
+      },
+      {
+        icon: '📺',
+        glyph: 'screen',
+        badge: 'CORREÇÃO',
+        title: 'Áudio da Tela Sem Eco',
+        description: 'O som da tela compartilhada não leva mais a voz da chamada junto, e a captura do áudio do jogo conecta com mais segurança.'
+      },
+      {
+        icon: '⭐',
+        glyph: 'star',
+        badge: 'NOVO',
+        title: 'Insígnias em Moedinha',
+        description: 'As insígnias ao lado do nome agora são as mesmas moedinhas do álbum.'
+      },
+      {
+        icon: '🎨',
+        glyph: 'palette',
+        badge: 'MELHORIA',
+        title: 'Aparência e Novo Canal Repaginados',
+        description: 'A aba Aparência mostra uma miniatura do Echo com o tema e a cor que você escolher, e a janela de criar canal ganhou visual novo.'
+      }
+    ]
+  },
+  {
     version: '0.72.0',
     title: 'Echo v0.72.0 - Sempre em Dia',
     date: '11 de Dezembro de 2026',
     tagline: 'O Echo já abre atualizado, filtra melhor o barulho do microfone, recupera a qualidade da tela mais rápido e gasta menos memória na bandeja.',
-    isLatest: true,
     highlights: [
       {
         icon: '⬆️',

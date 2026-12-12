@@ -139,6 +139,7 @@ export function useEchoSpaces({
   const [newChannelCategory, setNewChannelCategory] = useState('')
   const [newChannelIsPrivate, setNewChannelIsPrivate] = useState(false)
   const [newChannelAllowedRoles, setNewChannelAllowedRoles] = useState<string[]>([])
+  const [newChannelIsWelcome, setNewChannelIsWelcome] = useState(false)
 
   // Keep spaceChannelsRef updated
   useEffect(() => {
@@ -179,7 +180,7 @@ export function useEchoSpaces({
         icon_url: sp.icon_url || localMeta[sp.id]?.icon_url || '',
         banner_url: sp.banner_url || localMeta[sp.id]?.banner_url || '',
         banner_theme: sp.banner_theme || localMeta[sp.id]?.banner_theme || null,
-        welcome_channel_id: sp.welcome_channel_id || localMeta[sp.id]?.welcome_channel_id || ''
+        welcome_channel_id: sp.welcome_channel_id !== undefined ? sp.welcome_channel_id : (localMeta[sp.id]?.welcome_channel_id || null)
       }
     }).filter((space: any): space is Space => Boolean(space))
 
@@ -690,6 +691,33 @@ export function useEchoSpaces({
     await processSpaceInvite(joinSpaceCode.trim())
   }
 
+  async function setSpaceWelcomeChannel(spaceId: string, channelId: string | null): Promise<boolean> {
+    if (!supabase) return false
+    let err: any = null
+    const rpcRes = await supabase.rpc('set_space_welcome_channel', {
+      p_space_id: spaceId,
+      p_channel_id: channelId
+    })
+    err = rpcRes.error
+    if (err && (err.code === 'PGRST202' || /could not find the function/i.test(err.message || ''))) {
+      const fb = await supabase.from('spaces').update({ welcome_channel_id: channelId }).eq('id', spaceId)
+      err = fb.error
+    }
+    if (err) {
+      setError(err.message || 'Não foi possível atualizar o canal de boas-vindas.')
+      return false
+    }
+
+    try {
+      const localMeta = JSON.parse(localStorage.getItem('echo-spaces-metadata') || '{}')
+      localMeta[spaceId] = { ...localMeta[spaceId], welcome_channel_id: channelId || '' }
+      localStorage.setItem('echo-spaces-metadata', JSON.stringify(localMeta))
+    } catch {}
+
+    setSpaces(prev => prev.map(s => (s.id === spaceId ? { ...s, welcome_channel_id: channelId } : s)))
+    return true
+  }
+
   async function createChannel(event: FormEvent, spaceId: string) {
     event.preventDefault(); if (!supabase || !newChannelName.trim()) return
     setError('')
@@ -722,10 +750,19 @@ export function useEchoSpaces({
         allowed_role_ids: newChannelAllowedRoles
       }
       localStorage.setItem('echo-channels-metadata', JSON.stringify(localChannelMeta))
+
+      if (newChannelType === 'text' && newChannelIsWelcome) {
+        await setSpaceWelcomeChannel(spaceId, createdCh.id)
+      }
     }
 
-    addAuditLog?.(spaceId, `Criou o canal "${newChannelName.trim()}" (${newChannelType === 'text' ? 'Texto' : 'Voz'}${newChannelIsPrivate ? ' - Privado' : ''})`)
-    setNewChannelName(''); setNewChannelTopic(''); setNewChannelIsAnnouncement(false); setNewChannelUserLimit(0); setNewChannelSlowmode(0); setNewChannelCategory(''); setNewChannelIsPrivate(false); setNewChannelAllowedRoles([]); setShowNewChannel(null); setNewChannelType('text')
+    const flags = [
+      newChannelType === 'text' ? 'Texto' : 'Voz',
+      newChannelIsPrivate ? 'Privado' : null,
+      newChannelType === 'text' && newChannelIsWelcome ? 'Boas-vindas' : null
+    ].filter(Boolean).join(' - ')
+    addAuditLog?.(spaceId, `Criou o canal "${newChannelName.trim()}" (${flags})`)
+    setNewChannelName(''); setNewChannelTopic(''); setNewChannelIsAnnouncement(false); setNewChannelUserLimit(0); setNewChannelSlowmode(0); setNewChannelCategory(''); setNewChannelIsPrivate(false); setNewChannelAllowedRoles([]); setNewChannelIsWelcome(false); setShowNewChannel(null); setNewChannelType('text')
     await loadChannelsForSpace(spaceId)
   }
 
@@ -776,6 +813,9 @@ export function useEchoSpaces({
     setNewChannelIsPrivate,
     newChannelAllowedRoles,
     setNewChannelAllowedRoles,
+    newChannelIsWelcome,
+    setNewChannelIsWelcome,
+    setSpaceWelcomeChannel,
     loadSpaces,
     loadChannelsForSpace,
     loadSpaceMembers,

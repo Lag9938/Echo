@@ -112,6 +112,31 @@ function VolumeWaveIcon({ size = 13 }: { size?: number }) {
   )
 }
 
+function MicIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  )
+}
+
+function SendIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 12 20 4l-4 16-4-6Z" />
+    </svg>
+  )
+}
+
+function HeartIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 14.5 12 20 12 20Z" />
+    </svg>
+  )
+}
+
 export function AppearanceTab({
   theme,
   selectTheme,
@@ -157,206 +182,71 @@ export function AppearanceTab({
       <div className="echo-appearance-stage-wrapper">
         <div className="echo-stage-header-row">
           <div className="echo-stage-title">
-            <span>Demonstração em Tempo Real</span>
-            <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>
-              (Reflete imediatamente o tema e a cor selecionados)
-            </span>
+            <span>Demonstração ao vivo</span>
+            <span className="md-hint">muda na hora com o tema e a cor</span>
           </div>
-          <span
-            className="echo-stage-badge"
-            style={{
-              background: `${activeAccent}20`,
-              color: activeAccent,
-              border: `1px solid ${activeAccent}40`,
-            }}
-          >
+          <span className="echo-stage-badge md-badge" style={{ background: activeAccent }}>
             {activeTheme.name} &bull; {activeTheme.tag}
           </span>
         </div>
 
-        {/* Janela de Palco Único (Echo em escala real) */}
+        {/* Mini Echo: miniatura do app com o tema e a cor escolhidos */}
         <div
-          className="echo-appearance-stage"
-          style={{
-            background: activeTheme.bgPrimary,
-            borderColor: `${activeAccent}35`,
-          }}
+          className={`md-echo ${activeTheme.id.includes('light') ? 'md-light' : 'md-dark'}`}
+          style={{ '--md-ac': activeAccent } as React.CSSProperties}
+          aria-hidden="true"
         >
-          {/* Topbar da janela */}
-          <div
-            className="echo-stage-window-topbar"
-            style={{ background: activeTheme.bgSecondary }}
-          >
-            <div className="echo-stage-window-dots">
-              <span className="echo-stage-dot" style={{ background: activeAccent }} />
-              <span className="echo-stage-dot" style={{ background: 'rgba(255,255,255,0.25)' }} />
-              <span className="echo-stage-dot" style={{ background: 'rgba(255,255,255,0.12)' }} />
-            </div>
+          <div className="md-rail">
+            <span className="md-space is-cur">T</span>
+            <span className="md-space" style={{ background: '#a78bfa' }}>S</span>
+            <span className="md-space" style={{ background: '#ffd166' }}>C</span>
+          </div>
 
-            <div className="echo-stage-window-channel">
-              <span style={{ color: activeAccent }}><HashIcon size={13} /></span>
-              <span>geral</span>
-              <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-muted)', marginLeft: 4 }}>
-                &bull; Servidor Principal
-              </span>
+          <div className="md-rooms">
+            <span className="md-label">Turma da sexta</span>
+            <span className="md-chan is-cur"><HashIcon size={13} /><span>geral</span></span>
+            <span className="md-chan"><HashIcon size={13} /><span>clipes</span></span>
+            <div className="md-voice">
+              <span className="md-chan"><VolumeWaveIcon size={13} /><span>Sala do squad</span></span>
+              <div className="md-faces">
+                <span className="md-av is-talking" style={{ background: '#6fe0d2' }}>L</span>
+                <span className="md-av" style={{ background: '#ffd166' }}>T</span>
+                <span className="md-av" style={{ background: '#f7a8d8' }}>H</span>
+              </div>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '6px',
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  color: '#10b981',
-                  border: '1px solid rgba(16, 185, 129, 0.25)',
-                }}
-              >
-                Online
-              </span>
+            <div className="md-me">
+              <span className="md-av md-av-ac">V</span>
+              <span className="md-me-text"><strong>Você</strong><em>na área</em></span>
+              <MicIcon />
             </div>
           </div>
 
-          {/* Corpo do Palco com Sidebar + Chat */}
-          <div className="echo-stage-body">
-            {/* Sidebar do Echo */}
-            <div
-              className="echo-stage-sidebar"
-              style={{ background: activeTheme.bgSecondary }}
-            >
-              <div className="echo-stage-channel-list">
-                <span className="echo-stage-category-label">Canais de Texto</span>
-                <div
-                  className="echo-stage-channel-item active"
-                  style={{
-                    background: activeAccent,
-                    color: '#000',
-                  }}
-                >
-                  <HashIcon size={12} />
-                  <span>geral</span>
-                </div>
-                <div className="echo-stage-channel-item">
-                  <HashIcon size={12} />
-                  <span>clipes-e-jogos</span>
-                </div>
-
-                <span className="echo-stage-category-label" style={{ marginTop: 4 }}>Canais de Voz</span>
-                <div
-                  className="echo-stage-channel-item"
-                  style={{
-                    background: 'rgba(16, 185, 129, 0.12)',
-                    color: '#10b981',
-                    border: '1px solid rgba(16, 185, 129, 0.2)',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <VolumeWaveIcon size={12} />
-                    <span>Squad Alpha</span>
-                  </div>
-                  <span style={{ fontSize: '9px', fontWeight: 800, opacity: 0.8 }}>3/5</span>
+          <div className="md-chat">
+            <div className="md-chat-head">
+              <span className="md-hash"><HashIcon size={15} /></span>
+              <strong>geral</strong>
+              <span className="md-live">3 na call</span>
+            </div>
+            <div className="md-msgs">
+              <div className="md-msg">
+                <span className="md-av md-av-lg" style={{ background: '#6fe0d2' }}>L</span>
+                <div>
+                  <span className="md-who"><strong>Lia</strong><time>18:32</time></span>
+                  <p>Bora fechar o squad hoje à noite?</p>
                 </div>
               </div>
-
-              {/* User Bar inferior */}
-              <div className="echo-stage-user-bar">
-                <div
-                  className="echo-stage-user-avatar"
-                  style={{ background: activeAccent }}
-                >
-                  V
-                </div>
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.1 }}>
-                    Você
-                  </span>
-                  <span style={{ fontSize: '9.5px', color: '#10b981', lineHeight: 1.1 }}>
-                    Disponível
-                  </span>
+              <div className="md-msg">
+                <span className="md-av md-av-lg md-av-ac">V</span>
+                <div>
+                  <span className="md-who"><strong className="md-mine">Você</strong><time>18:33</time></span>
+                  <p>Bora! Microfone já calibrado.</p>
+                  <span className="md-react"><HeartIcon /> 2</span>
                 </div>
               </div>
             </div>
-
-            {/* Chat do Echo */}
-            <div
-              className="echo-stage-chat"
-              style={{ background: activeTheme.bgPrimary }}
-            >
-              <div className="echo-stage-messages">
-                {/* Mensagem 1 */}
-                <div className="echo-stage-msg">
-                  <div
-                    style={{
-                      width: '26px',
-                      height: '26px',
-                      borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #a855f7, #6366f1)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#fff',
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      flexShrink: 0,
-                    }}
-                  >
-                    AL
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '12px', color: 'var(--text-primary)' }}>Alexandre</span>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>18:32</span>
-                    </div>
-                    <p style={{ margin: '1px 0 0', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-                      Bora fechar squad pra ranked hoje à noite? O servidor tá pronto.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Mensagem 2 (Você) */}
-                <div className="echo-stage-msg">
-                  <div
-                    style={{
-                      width: '26px',
-                      height: '26px',
-                      borderRadius: '8px',
-                      background: activeAccent,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#000',
-                      fontSize: '10px',
-                      fontWeight: 800,
-                      flexShrink: 0,
-                      transition: 'background-color 0.2s ease',
-                    }}
-                  >
-                    V
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '12px', color: activeAccent, transition: 'color 0.2s ease' }}>
-                        Você
-                      </span>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>18:33</span>
-                    </div>
-                    <p style={{ margin: '1px 0 0', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-                      Com certeza! Já tô logado no Echo e com o microfone calibrado.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Barra de input falsa */}
-              <div className="echo-stage-input-bar">
-                <span>Conversar em #geral...</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: 0.6 }}>
-                  <span>GIF</span>
-                  <span>#</span>
-                </div>
-              </div>
+            <div className="md-input">
+              <span>Conversar em #geral</span>
+              <span className="md-send"><SendIcon /></span>
             </div>
           </div>
         </div>
@@ -452,48 +342,24 @@ export function AppearanceTab({
         </div>
       </div>
 
+      <div className="ap-grid">
       {/* ── 1. Cor de Destaque da Interface ── */}
-      <div style={{ marginTop: '36px', paddingTop: '28px', borderTop: '1px solid var(--border-color)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
-                <PaletteIcon size={18} />
-              </span>
-              Cor de Destaque da Interface
-            </h3>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Personalize botões, destaques e bordas ativas com a cor que preferir.
-            </p>
+      <div className="ap-card ap-accent">
+        <div className="ap-card-head">
+          <span className="ap-ico"><PaletteIcon size={22} /></span>
+          <div className="ap-head-text">
+            <h3>Cor de destaque</h3>
+            <p>Personalize botões, destaques e bordas ativas com a cor que preferir.</p>
           </div>
           {customAccentColor && (
-            <button
-              type="button"
-              onClick={() => onCustomAccentColorChange?.('')}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-secondary)',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
-            >
-              <RefreshIcon size={12} /> Restaurar Padrão do Tema
+            <button type="button" className="ap-restore" onClick={() => onCustomAccentColorChange?.('')}>
+              <RefreshIcon size={13} /> Restaurar padrão do tema
             </button>
           )}
         </div>
 
         {/* Accent Color Presets & Custom Picker */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <div className="ap-swatches">
           {accentPresets.map((preset) => {
             const isCur = (customAccentColor || '').toLowerCase() === preset.hex.toLowerCase()
             return (
@@ -501,167 +367,67 @@ export function AppearanceTab({
                 key={preset.hex}
                 type="button"
                 title={preset.name}
+                aria-label={preset.name}
+                aria-pressed={isCur}
+                className={`ap-swatch ${isCur ? 'is-cur' : ''}`}
+                style={{ background: preset.hex }}
                 onClick={() => onCustomAccentColorChange?.(preset.hex)}
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '10px',
-                  background: preset.hex,
-                  border: isCur ? '2.5px solid #fff' : '2px solid rgba(255,255,255,0.18)',
-                  boxShadow: isCur ? `0 0 14px ${preset.hex}` : 'none',
-                  cursor: 'pointer',
-                  transform: isCur ? 'scale(1.12)' : 'scale(1)',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                }}
               >
-                {isCur && <CheckIcon size={12} />}
+                {isCur && <CheckIcon size={16} />}
               </button>
             )
           })}
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginLeft: '6px',
-              background: 'var(--bg-secondary)',
-              padding: '5px 12px',
-              borderRadius: '10px',
-              border: '1px solid var(--border-color)',
-            }}
-          >
-            <label htmlFor="custom-accent-picker" style={{ fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-              Personalizado:
-            </label>
+          <div className="ap-custom">
+            <label htmlFor="custom-accent-picker">Personalizado</label>
             <input
               id="custom-accent-picker"
               type="color"
               value={customAccentColor || activeTheme.accentColor}
               onChange={(e) => onCustomAccentColorChange?.(e.target.value)}
-              style={{
-                width: '26px',
-                height: '26px',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                background: 'transparent',
-              }}
             />
-            <span style={{ fontSize: '11px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {customAccentColor ? customAccentColor.toUpperCase() : 'PADRÃO'}
-            </span>
+            <span className="ap-custom-hex">{customAccentColor ? customAccentColor.toUpperCase() : 'PADRÃO'}</span>
           </div>
         </div>
       </div>
 
       {/* ── 2. Densidade de Mensagens do Chat ── */}
-      <div style={{ marginTop: '36px', paddingTop: '28px', borderTop: '1px solid var(--border-color)' }}>
-        <div style={{ marginBottom: '16px' }}>
-          <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
-              <DensityRowsIcon size={18} />
-            </span>
-            Densidade do Chat
-          </h3>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Controle o espaçamento vertical entre mensagens nos canais de texto.
-          </p>
+      <div className="ap-card ap-density">
+        <div className="ap-card-head">
+          <span className="ap-ico"><DensityRowsIcon size={22} /></span>
+          <div className="ap-head-text">
+            <h3>Densidade do chat</h3>
+            <p>Controle o espaçamento vertical entre mensagens nos canais de texto.</p>
+          </div>
         </div>
 
-        <div className="chat-density-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+        <div className="chat-density-grid ap-opts">
           <div
-            className={`density-card ${chatDensity === 'cozy' ? 'selected' : ''}`}
+            className={`density-card ap-opt ${chatDensity === 'cozy' ? 'selected' : ''}`}
             onClick={() => onChatDensityChange?.('cozy')}
-            style={{
-              padding: '16px',
-              borderRadius: '12px',
-              background: 'var(--bg-secondary)',
-              border: chatDensity === 'cozy' ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              transition: 'all 0.2s',
-            }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CozyLayoutIcon size={16} />
-                Confortável (Padrão)
-              </span>
-              {chatDensity === 'cozy' && (
-                <span
-                  style={{
-                    background: 'var(--accent-color)',
-                    color: '#000',
-                    borderRadius: '50%',
-                    width: '18px',
-                    height: '18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <CheckIcon size={10} />
-                </span>
-              )}
+            <div className="ap-opt-top">
+              <span><CozyLayoutIcon size={16} />Confortável (Padrão)</span>
+              {chatDensity === 'cozy' && <span className="ap-tick"><CheckIcon size={11} /></span>}
             </div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Espaçamento amplo, avatares destacados e leitura relaxada para conversas diárias.
-            </span>
+            <span className="ap-opt-desc">Espaçamento amplo, avatares destacados e leitura relaxada para conversas diárias.</span>
           </div>
 
           <div
-            className={`density-card ${chatDensity === 'compact' ? 'selected' : ''}`}
+            className={`density-card ap-opt ${chatDensity === 'compact' ? 'selected' : ''}`}
             onClick={() => onChatDensityChange?.('compact')}
-            style={{
-              padding: '16px',
-              borderRadius: '12px',
-              background: 'var(--bg-secondary)',
-              border: chatDensity === 'compact' ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              transition: 'all 0.2s',
-            }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CompactLayoutIcon size={16} />
-                Compacto
-              </span>
-              {chatDensity === 'compact' && (
-                <span
-                  style={{
-                    background: 'var(--accent-color)',
-                    color: '#000',
-                    borderRadius: '50%',
-                    width: '18px',
-                    height: '18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <CheckIcon size={10} />
-                </span>
-              )}
+            <div className="ap-opt-top">
+              <span><CompactLayoutIcon size={16} />Compacto</span>
+              {chatDensity === 'compact' && <span className="ap-tick"><CheckIcon size={11} /></span>}
             </div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Menos margem, avatares reduzidos e máximo de mensagens simultâneas na tela.
-            </span>
+            <span className="ap-opt-desc">Menos margem, avatares reduzidos e máximo de mensagens simultâneas na tela.</span>
           </div>
         </div>
       </div>
 
       {/* ── 3a. Modo Leve: o Echo gasta o mínimo; liga sozinho quando um jogo abre ── */}
-      <div className="echo-motion-card" style={{ marginTop: '36px' }}>
+      <div className="echo-motion-card ap-card ap-lite">
         <div className="echo-motion-card-text">
           <h3 id="echo-lite-title">Modo Leve</h3>
           <p id="echo-lite-desc">
@@ -696,63 +462,21 @@ export function AppearanceTab({
       </div>
 
       {/* ── 3. Modo de Desempenho Visual (FPS Booster) ── */}
-      <div style={{ marginTop: '36px', paddingTop: '28px', borderTop: '1px solid var(--border-color)' }}>
-        <div
-          className="performance-mode-card"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '16px',
-            flexWrap: 'wrap',
-            background: 'var(--bg-secondary)',
-            padding: '18px 20px',
-            borderRadius: '14px',
-            border: '1px solid var(--border-color)',
-          }}
-        >
-          <div style={{ maxWidth: '520px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center' }}>
-                  <GaugeIcon size={18} />
-                </span>
-                Modo Alto Desempenho (Opaco)
-              </h3>
-              <span
-                style={{
-                  background: 'rgba(0, 242, 254, 0.15)',
-                  color: 'var(--accent-color, #00f2fe)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(0, 242, 254, 0.3)',
-                }}
-              >
-                0% GPU BLUR
-              </span>
+      <div className="ap-card ap-perf-wrap">
+        <div className="performance-mode-card ap-perf">
+          <div className="ap-perf-text">
+            <div className="ap-perf-title">
+              <span className="ap-ico"><GaugeIcon size={22} /></span>
+              <h3>Modo Alto Desempenho (Opaco)</h3>
+              <span className="ap-perf-chip">0% GPU BLUR</span>
             </div>
-            <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: '1.45' }}>
-              Desativa transparências e desfoques pesados de GPU (<code style={{ fontSize: '11px' }}>backdrop-filter</code>). Recomendado para manter altas taxas de quadros em jogos competitivos com o Echo em segundo plano.
+            <p>
+              Desativa transparências e desfoques pesados de GPU (<code>backdrop-filter</code>). Recomendado para manter altas taxas de quadros em jogos competitivos com o Echo em segundo plano.
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 700,
-                padding: '4px 10px',
-                borderRadius: '8px',
-                background: performanceMode ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                color: performanceMode ? '#10b981' : 'var(--text-muted)',
-                border: performanceMode ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid var(--border-color)',
-                transition: 'all 0.2s',
-              }}
-            >
-              {performanceMode ? 'Ativado' : 'Desativado'}
-            </span>
+          <div className="ap-perf-ctrl">
+            <span className={`ap-perf-state ${performanceMode ? 'on' : ''}`}>{performanceMode ? 'Ativado' : 'Desativado'}</span>
             <label className="echo-switch">
               <input
                 type="checkbox"
@@ -765,22 +489,8 @@ export function AppearanceTab({
         </div>
 
         {performanceMode && (
-          <div
-            style={{
-              marginTop: '12px',
-              padding: '10px 14px',
-              background: 'rgba(16, 185, 129, 0.08)',
-              borderRadius: '10px',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-              fontSize: '12px',
-              color: '#10b981',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              animation: 'fadeInToast 0.25s ease',
-            }}
-          >
-            <CheckIcon size={13} />
+          <div className="ap-perf-note">
+            <CheckIcon size={14} />
             <span>
               <strong>Modo de Alto Desempenho ativado:</strong> todos os efeitos de desfoque (blur) e transparências translúcidas foram desativados para liberar processamento da sua GPU enquanto joga.
             </span>
@@ -789,7 +499,7 @@ export function AppearanceTab({
       </div>
 
       {/* Reduzir movimento: acessibilidade (e conforto) para quem se incomoda com animações */}
-      <div className="echo-motion-card">
+      <div className="echo-motion-card ap-card ap-motion">
         <div className="echo-motion-card-text">
           <h3 id="echo-motion-title">Movimento e animações</h3>
           <p id="echo-motion-desc">
@@ -812,6 +522,7 @@ export function AppearanceTab({
             </button>
           ))}
         </div>
+      </div>
       </div>
     </div>
   )

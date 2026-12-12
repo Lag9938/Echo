@@ -1,11 +1,5 @@
 import React from 'react'
-import {
-  BadgeCrownIcon,
-  BadgeFounderIcon,
-  BadgeStreamerIcon,
-  BadgeVeteranIcon,
-  BadgeVipIcon
-} from './icons'
+import { BadgeCoin } from './BadgeMedal'
 
 export type CommunityBadgeId = 'owner' | 'vip' | 'early' | 'gamer' | 'podcaster' | 'none' | string
 
@@ -96,41 +90,19 @@ export function CommunityBadge({
   const meta = COMMUNITY_BADGES[badgeId]
   if (!meta) return null
 
-  const renderIcon = () => {
-    const iconStyle = { width: `${size}px`, height: `${size}px`, flexShrink: 0 }
-    switch (badgeId) {
-      case 'owner':
-        return <BadgeCrownIcon style={iconStyle} />
-      case 'vip':
-        return <BadgeVipIcon style={iconStyle} />
-      case 'early':
-        return <BadgeFounderIcon style={iconStyle} />
-      case 'gamer':
-      case 'veteran':
-        return <BadgeVeteranIcon style={iconStyle} />
-      case 'podcaster':
-      case 'streamer':
-        return <BadgeStreamerIcon style={iconStyle} />
-      default:
-        return null
-    }
-  }
-
+  // O registro aceita apelidos antigos (veteran, streamer): meta.id é o nome do desenho no álbum
   return (
     <span
-      className={`echo-community-badge badge-${badgeId} ${showLabel ? 'has-label' : 'icon-only'} ${className}`}
+      className={`echo-community-badge coin-${badgeId} ${showLabel ? 'has-label' : 'icon-only'} ${className}`}
       title={`${meta.label} • ${meta.desc}`}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: showLabel ? '4px' : '0',
-        padding: showLabel ? '2px 7px' : '2px',
-        borderRadius: showLabel ? '6px' : '5px',
-        background: showLabel ? meta.bg : 'transparent',
-        border: showLabel ? `1px solid ${meta.border}` : 'none',
-        color: meta.color,
-        fontSize: '10.5px',
-        fontWeight: 700,
+        gap: showLabel ? '8px' : '0',
+        padding: 0,
+        color: 'var(--text-primary)',
+        fontSize: '13px',
+        fontWeight: 800,
         verticalAlign: 'middle',
         cursor: 'default',
         lineHeight: 1,
@@ -138,7 +110,8 @@ export function CommunityBadge({
         ...style
       }}
     >
-      {renderIcon()}
+      {/* a moedinha precisa de um pouco mais de área que o antigo ícone para o desenho ler bem */}
+      <BadgeCoin id={meta.id} size={Math.round(size * 1.4)} />
       {showLabel && <span>{meta.label}</span>}
     </span>
   )

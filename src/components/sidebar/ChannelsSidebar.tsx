@@ -150,6 +150,8 @@ export interface ChannelsSidebarProps {
   setNewChannelIsPrivate?: (isPrivate: boolean) => void
   newChannelAllowedRoles?: string[]
   setNewChannelAllowedRoles?: React.Dispatch<React.SetStateAction<string[]>>
+  newChannelIsWelcome?: boolean
+  setNewChannelIsWelcome?: (isWelcome: boolean) => void
   serverRoles?: ServerRole[]
   memberRoleMap?: Record<string, string[]>
   onWatchStream?: (channel: Channel, userId: string) => void
@@ -253,6 +255,8 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
     setNewChannelIsPrivate,
     newChannelAllowedRoles,
     setNewChannelAllowedRoles,
+    newChannelIsWelcome,
+    setNewChannelIsWelcome,
     serverRoles,
     canViewChannel,
     onWatchStream,
@@ -1152,17 +1156,17 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
 
                 {/* Echo Channel Studio Modal */}
                 {showNewChannel === activeSpace.id && (
-                  <div className="echo-channel-modal-overlay" onClick={() => { setShowNewChannel(null); setNewChannelName(''); setNewChannelCategory(''); }}>
-                    <div className="echo-channel-modal" onClick={e => e.stopPropagation()}>
+                  <div className="echo-channel-modal-overlay" onClick={() => { setShowNewChannel(null); setNewChannelName(''); setNewChannelCategory(''); setNewChannelIsWelcome?.(false); }}>
+                    <div className="echo-channel-modal ech-a" onClick={e => e.stopPropagation()}>
                       <div className="echo-channel-modal-header">
                         <h3 className="echo-channel-modal-title">
                           <span>Criar Canal</span>
-                          {newChannelCategory && <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>em {newChannelCategory}</span>}
+                          {newChannelCategory && <span className="ech-cat">em {newChannelCategory}</span>}
                         </h3>
                         <button 
                           type="button" 
                           className="echo-channel-modal-close" 
-                          onClick={() => { setShowNewChannel(null); setNewChannelName(''); setNewChannelCategory(''); }}
+                          onClick={() => { setShowNewChannel(null); setNewChannelName(''); setNewChannelCategory(''); setNewChannelIsWelcome?.(false); }}
                         >
                           ✕
                         </button>
@@ -1174,11 +1178,11 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                             <div className="echo-ch-section-label">Tipo de Canal</div>
                             <div className="echo-ch-type-grid">
                               <div 
-                                className={`echo-ch-type-card ${newChannelType === 'text' ? 'active' : ''}`}
+                                className={`echo-ch-type-card ech-text ${newChannelType === 'text' ? 'active' : ''}`}
                                 onClick={() => setNewChannelType('text')}
                               >
                                 <div className="echo-ch-type-card-header">
-                                  <HashtagIcon />
+                                  <span className="ech-ico"><HashtagIcon /></span>
                                   <span>Texto</span>
                                 </div>
                                 <div className="echo-ch-type-card-desc">
@@ -1187,11 +1191,11 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               </div>
 
                               <div 
-                                className={`echo-ch-type-card ${newChannelType === 'voice' ? 'active' : ''}`}
-                                onClick={() => setNewChannelType('voice')}
+                                className={`echo-ch-type-card ech-voice ${newChannelType === 'voice' ? 'active' : ''}`}
+                                onClick={() => { setNewChannelType('voice'); setNewChannelIsWelcome?.(false) }}
                               >
                                 <div className="echo-ch-type-card-header">
-                                  <VolumeIcon />
+                                  <span className="ech-ico"><VolumeIcon /></span>
                                   <span>Voz & Vídeo</span>
                                 </div>
                                 <div className="echo-ch-type-card-desc">
@@ -1233,20 +1237,50 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               ))}
                             </div>
 
+                            {/* Canal de Boas-vindas Switch (apenas texto) */}
+                            {newChannelType === 'text' && (
+                              <div className={`ech-opt ech-welcome ${newChannelIsWelcome ? 'on' : ''}`}>
+                                <div className="ech-opt-row">
+                                  <span className="ech-ico" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2 8-6 8s-5-3-7-7a1.6 1.6 0 0 1 2.7-1.7L7 14" /></svg>
+                                  </span>
+                                  <div className="ech-opt-text">
+                                    <strong>Canal de boas-vindas</strong>
+                                    <span>
+                                      Anunciar automaticamente neste canal quando novos membros entrarem no espaço.
+                                      {activeSpace.welcome_channel_id && (() => {
+                                        const currentWelcome = channels.find(c => c.id === activeSpace.welcome_channel_id)
+                                        return currentWelcome ? ` (Substitui #${currentWelcome.name})` : ''
+                                      })()}
+                                    </span>
+                                  </div>
+                                  <label className="echo-switch">
+                                    <input
+                                      type="checkbox"
+                                      aria-label="Canal de boas-vindas"
+                                      checked={!!newChannelIsWelcome}
+                                      onChange={e => setNewChannelIsWelcome?.(e.target.checked)}
+                                    />
+                                    <span className="echo-switch-slider"></span>
+                                  </label>
+                                </div>
+                              </div>
+                            )}
+
                             {/* Canal Privado Switch */}
-                            <div style={{ marginTop: '16px', padding: '14px', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                                    <span>🔒 Canal Privado</span>
-                                  </div>
-                                  <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                                    Apenas membros e cargos selecionados poderão visualizar este canal.
-                                  </div>
+                            <div className={`ech-opt ech-private ${newChannelIsPrivate ? 'on' : ''}`}>
+                              <div className="ech-opt-row">
+                                <span className="ech-ico" aria-hidden="true">
+                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="3" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                                </span>
+                                <div className="ech-opt-text">
+                                  <strong>Canal privado</strong>
+                                  <span>Apenas membros e cargos selecionados poderão visualizar este canal.</span>
                                 </div>
                                 <label className="echo-switch">
                                   <input
                                     type="checkbox"
+                                    aria-label="Canal privado"
                                     checked={!!newChannelIsPrivate}
                                     onChange={e => setNewChannelIsPrivate?.(e.target.checked)}
                                   />
@@ -1255,44 +1289,29 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               </div>
 
                               {newChannelIsPrivate && (
-                                <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                                  <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                                    Quem pode acessar este canal?
-                                  </div>
+                                <div className="ech-roles">
+                                  <strong>Quem pode acessar este canal?</strong>
                                   {!(serverRoles || []).some(r => !r.isEveryone) ? (
-                                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                      Nenhum cargo disponível. O dono e administradores terão acesso automático.
-                                    </div>
+                                    <span className="ech-roles-empty">Nenhum cargo disponível. O dono e administradores terão acesso automático.</span>
                                   ) : (
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                    <div className="ech-roles-list">
                                       {(serverRoles || []).filter(r => !r.isEveryone).map(role => {
                                         const isSelected = (newChannelAllowedRoles || []).includes(role.id)
                                         return (
                                           <button
                                             key={role.id}
                                             type="button"
+                                            className={`ech-role ${isSelected ? 'on' : ''}`}
+                                            aria-pressed={isSelected}
                                             onClick={() => {
                                               setNewChannelAllowedRoles?.(prev => 
                                                 isSelected ? prev.filter(id => id !== role.id) : [...prev, role.id]
                                               )
                                             }}
-                                            style={{
-                                              background: isSelected ? 'rgba(88, 101, 242, 0.25)' : 'rgba(255,255,255,0.04)',
-                                              border: `1px solid ${isSelected ? 'var(--accent-color)' : 'rgba(255,255,255,0.1)'}`,
-                                              color: isSelected ? '#ffffff' : 'var(--text-secondary)',
-                                              padding: '4px 10px',
-                                              borderRadius: '6px',
-                                              fontSize: '11.5px',
-                                              fontWeight: isSelected ? 600 : 400,
-                                              cursor: 'pointer',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              gap: '5px'
-                                            }}
                                           >
-                                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: role.color || '#99aab5' }} />
+                                            <i style={{ background: role.color || '#a78bfa' }} />
                                             <span>{role.name}</span>
-                                            {isSelected && <span>✓</span>}
+                                            {isSelected && <span aria-hidden="true">✓</span>}
                                           </button>
                                         )
                                       })}
@@ -1314,6 +1333,7 @@ export const ChannelsSidebar = memo(function ChannelsSidebar(props: ChannelsSide
                               setNewChannelCategory('');
                               setNewChannelIsPrivate?.(false);
                               setNewChannelAllowedRoles?.([]);
+                              setNewChannelIsWelcome?.(false);
                             }}
                           >
                             Cancelar

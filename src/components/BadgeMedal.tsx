@@ -43,3 +43,17 @@ export function BadgeMedal({ id, size = 76, color = BADGE_COLORS[id] }: { id: st
     </svg>
   )
 }
+
+/** A mesma insígnia do álbum em miniatura, para ficar ao lado do nome: borda creme, cor cheia e o desenho escuro */
+export function BadgeCoin({ id, size = 20 }: { id: string; size?: number }) {
+  const symbol = SYMBOLS[id]
+  if (!symbol) return null
+  const color = BADGE_COLORS[id]
+  return (
+    <svg className="badge-coin" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <circle cx="50" cy="50" r="50" fill="#FFF6EF" />
+      <circle cx="50" cy="50" r="42" fill={color} />
+      <g fill={INK} transform="translate(13 13.3) scale(0.74)">{symbol(color)}</g>
+    </svg>
+  )
+}

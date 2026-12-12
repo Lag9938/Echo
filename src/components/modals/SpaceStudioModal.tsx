@@ -82,6 +82,8 @@ export interface SpaceStudioModalProps {
   setNewChannelCategory: (cat: string) => void
   setNewChannelName: (name: string) => void
   setNewChannelTopic: (topic: string) => void
+  setNewChannelIsWelcome?: (isWelcome: boolean) => void
+  handleToggleWelcomeChannel?: (channelId: string, enabled: boolean) => void
   handleSpaceIconUpload: (file: File) => void
   handleRemoveSpaceIcon: () => void
   handleSpaceBannerUpload: (file: File) => void
@@ -158,6 +160,8 @@ export function SpaceStudioModal({
   setNewChannelCategory,
   setNewChannelName,
   setNewChannelTopic,
+  setNewChannelIsWelcome,
+  handleToggleWelcomeChannel,
   handleSpaceIconUpload,
   handleRemoveSpaceIcon,
   handleSpaceBannerUpload,
@@ -325,6 +329,9 @@ export function SpaceStudioModal({
               setNewChannelCategory={setNewChannelCategory}
               setNewChannelName={setNewChannelName}
               setNewChannelTopic={setNewChannelTopic}
+              setNewChannelIsWelcome={setNewChannelIsWelcome}
+              welcomeChannelId={editingSpaceWelcomeChannelId || editingSpace.welcome_channel_id || null}
+              onToggleWelcomeChannel={handleToggleWelcomeChannel}
               moveChannel={moveChannel}
               deleteChannel={deleteChannel}
               renameChannel={renameChannel}

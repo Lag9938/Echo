@@ -1,0 +1,147 @@
+/* Aparência, jeito novo: demonstração e temas num cartão, o resto em cartões coloridos */
+html body .echo-app .settings-workspace .settings-content { --ap-ink: #1b1524; --ap-paper: #fff6ef; }
+
+/* cabeçalho */
+html body .echo-app .settings-workspace .echo-appearance-header:not(#rb) { margin: 0 0 22px; }
+html body .echo-app .settings-workspace .echo-appearance-header h2 { margin: 0 0 8px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 36px; letter-spacing: -0.03em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .echo-appearance-header p { margin: 0; max-width: 720px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--aj-soft); }
+
+/* cartão da demonstração + temas */
+html body .echo-app .settings-workspace .echo-appearance-stage-wrapper:not(#rb) {
+  padding: 26px !important; border: 0 !important; border-radius: 32px !important; background: var(--aj-block) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html body .echo-app .settings-workspace .echo-stage-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .echo-stage-badge { border-radius: 999px !important; font-weight: 800 !important; letter-spacing: 0.06em; }
+
+html body .echo-app .settings-workspace .echo-themes-dock { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html body .echo-app .settings-workspace .settings-content .echo-theme-btn:not(#rb) {
+  padding: 14px 18px !important; border: 0 !important; border-radius: 26px !important; background: var(--aj-line) !important; box-shadow: none !important; transform: none !important; color: var(--aj-text);
+}
+html body .echo-app .settings-workspace .settings-content .echo-theme-btn:not(#rb):hover { background: color-mix(in srgb, var(--aj-line) 80%, var(--aj-text)) !important; }
+html body .echo-app .settings-workspace .settings-content .echo-theme-btn.selected:not(#rb) { background: #ff6b52 !important; color: var(--ap-ink); }
+html body .echo-app .settings-workspace .echo-theme-btn.selected .echo-theme-btn-name:not(#rb) { color: var(--ap-ink) !important; }
+html body .echo-app .settings-workspace .echo-theme-btn-name:not(#rb) { color: var(--aj-text) !important; font-size: 15px !important; font-weight: 800 !important; }
+html body .echo-app .settings-workspace .echo-theme-btn .echo-theme-btn-tag:not(#rb) { background: transparent !important; border: 0 !important; padding: 0 !important; color: inherit !important; opacity: 0.7; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+html body .echo-app .settings-workspace .echo-theme-swatch-box { width: 46px !important; height: 46px !important; border-radius: 16px !important; border: 0 !important; }
+html body .echo-app .settings-workspace .echo-theme-btn-check:not(#rb) { background: var(--ap-ink) !important; color: #ff6b52; width: 28px; height: 28px; }
+
+/* grade de cartões */
+html body .echo-app .settings-workspace .ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+html body .echo-app .settings-workspace .settings-content .ap-card.ap-card:not(#rb) {
+  margin: 0 !important; padding: 26px !important; border: 0 !important; border-radius: 32px !important; box-shadow: none !important; display: flex; flex-direction: column; gap: 16px;
+  background: var(--aj-block) !important; color: var(--aj-text);
+}
+html body .echo-app .settings-workspace .ap-accent { grid-column: 1 / -1; order: 1; --c: #a78bfa; }
+html body .echo-app .settings-workspace .ap-density { order: 2; --c: #6fe0d2; }
+html body .echo-app .settings-workspace .ap-motion { order: 3; --c: #ffd166; }
+html body .echo-app .settings-workspace .ap-lite { grid-column: 1 / -1; order: 4; --c: #7bd14b; }
+html body .echo-app .settings-workspace .ap-perf-wrap { grid-column: 1 / -1; order: 5; --c: #7bd14b; }
+html body .echo-app .settings-workspace .settings-content :is(.ap-accent, .ap-density, .ap-motion).ap-card:not(#rb) { background: var(--c) !important; color: var(--ap-ink); }
+
+/* títulos */
+html body .echo-app .settings-workspace .ap-card-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .ap-head-text { flex: 1; min-width: 200px; }
+html body .echo-app .settings-workspace .ap-card h3,
+html body .echo-app .settings-workspace .ap-card .echo-motion-card-text h3 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; line-height: 1.1; color: inherit; }
+html body .echo-app .settings-workspace .ap-card p { margin: 6px 0 0; font-size: 14px; font-weight: 600; line-height: 1.5; color: inherit; opacity: 0.85; }
+html body .echo-app .settings-workspace .ap-ico { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ap-ink); color: var(--c); display: inline-flex; align-items: center; justify-content: center; }
+html body .echo-app .settings-workspace .ap-restore { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 0; border-radius: 999px; background: var(--ap-ink); color: var(--ap-paper); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+html body .echo-app .settings-workspace .ap-restore:hover { filter: brightness(1.25); }
+
+/* cores */
+html body .echo-app .settings-workspace .ap-swatches { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .ap-swatch { width: 48px; height: 48px; border: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; transition: transform .15s; }
+html body .echo-app .settings-workspace .ap-swatch:hover { transform: scale(1.08); }
+html body .echo-app .settings-workspace .ap-swatch.is-cur { outline: 3px solid var(--ap-ink); outline-offset: 3px; }
+html body .echo-app .settings-workspace .ap-custom { display: inline-flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; background: rgba(27, 21, 36, 0.2); font-size: 13.5px; font-weight: 800; }
+html body .echo-app .settings-workspace .ap-custom label { cursor: pointer; }
+html body .echo-app .settings-workspace .ap-custom input[type='color'] { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+html body .echo-app .settings-workspace .ap-custom-hex { padding-right: 10px; font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 12px; }
+
+/* densidade + modo leve + movimento: opções em pílulas grandes */
+html body .echo-app .settings-workspace .ap-opts { display: flex !important; flex-direction: column; gap: 10px !important; }
+html body .echo-app .settings-workspace .settings-content .density-card.ap-opt:not(#rb),
+html body .echo-app .settings-workspace .settings-content .ap-card .echo-motion-option:not(#rb) {
+  padding: 14px 20px !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; background: rgba(27, 21, 36, 0.16) !important; color: var(--ap-ink) !important; text-align: left; gap: 3px !important; transform: none !important;
+}
+html body .echo-app .settings-workspace .settings-content .ap-lite .echo-motion-option:not(#rb) { background: var(--aj-line) !important; color: var(--aj-text) !important; }
+html body .echo-app .settings-workspace .settings-content .density-card.ap-opt.selected:not(#rb),
+html body .echo-app .settings-workspace .settings-content .ap-card .echo-motion-option.is-selected:not(#rb) { background: #ff6b52 !important; color: var(--ap-ink) !important; }
+html body .echo-app .settings-workspace .ap-opt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html body .echo-app .settings-workspace .ap-opt-top > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+html body .echo-app .settings-workspace .ap-opt-desc { font-size: 12.5px; font-weight: 600; opacity: 0.8; line-height: 1.4; }
+html body .echo-app .settings-workspace .ap-tick { width: 24px; height: 24px; border-radius: 50%; background: var(--ap-ink); color: #ff6b52; display: inline-flex; align-items: center; justify-content: center; }
+html body .echo-app .settings-workspace .ap-card .echo-motion-option strong { font-size: 15px; font-weight: 800; }
+html body .echo-app .settings-workspace .ap-card .echo-motion-option span { font-size: 12.5px; font-weight: 600; color: inherit; opacity: 0.8; }
+html body .echo-app .settings-workspace .ap-card .echo-motion-options { display: flex; flex-direction: column; gap: 10px; }
+html body .echo-app .settings-workspace .ap-lite .echo-motion-options { flex-direction: row; }
+html body .echo-app .settings-workspace .ap-lite .echo-motion-option { flex: 1; }
+html body .echo-app .settings-workspace .ap-lite .echo-lite-status { font-size: 13px; font-weight: 700; color: var(--aj-soft) !important; }
+html body .echo-app .settings-workspace .ap-lite .echo-motion-card-text { display: flex; flex-direction: column; }
+
+/* desempenho visual */
+html body .echo-app .settings-workspace .settings-content .ap-perf.performance-mode-card:not(#rb) { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body .echo-app .settings-workspace .ap-perf-text { flex: 1; min-width: 260px; }
+html body .echo-app .settings-workspace .ap-perf-title { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+html body .echo-app .settings-workspace .ap-perf-title .ap-ico { color: #7bd14b; }
+html body .echo-app .settings-workspace .ap-perf-chip { padding: 5px 12px; border-radius: 999px; background: var(--aj-line); font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; color: var(--aj-text); }
+html body .echo-app .settings-workspace .ap-perf-text p code { font-size: 12px; }
+html body .echo-app .settings-workspace .ap-perf-ctrl { display: flex; align-items: center; gap: 14px; }
+html body .echo-app .settings-workspace .ap-perf-state { padding: 6px 14px; border-radius: 999px; background: var(--aj-line); font-size: 12.5px; font-weight: 800; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .ap-perf-state.on { background: #7bd14b; color: var(--ap-ink); }
+html body .echo-app .settings-workspace .ap-perf-note { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 999px; background: color-mix(in srgb, #7bd14b 18%, transparent); color: var(--aj-text); font-size: 13px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  html body .echo-app .settings-workspace .ap-grid { grid-template-columns: 1fr; }
+  html body .echo-app .settings-workspace .echo-themes-dock { grid-template-columns: 1fr; }
+  html body .echo-app .settings-workspace .ap-lite .echo-motion-options { flex-direction: column; }
+}
+
+/* Mini Echo: a demonstração ao vivo */
+html body .echo-app .settings-workspace .md-hint { margin-left: 10px; font-family: Inter, system-ui, sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--aj-soft); }
+html body .echo-app .settings-workspace .echo-stage-badge.md-badge:not(#rb) { border: 0 !important; color: #1b1524 !important; padding: 6px 13px; }
+
+html body .echo-app .settings-workspace .md-echo { --md-page: #17131f; --md-deep: #100d17; --md-chip: #342c42; --md-tx: #fff6ef; --md-soft: #bdb4cb; display: flex; gap: 10px; height: 340px; margin-top: 16px; padding: 10px; border-radius: 28px; background: var(--md-deep); color: var(--md-tx); user-select: none; }
+html body .echo-app .settings-workspace .md-echo.md-light { --md-page: #fffbf7; --md-deep: #e9dbcf; --md-chip: #f3e7dd; --md-tx: #1b1524; --md-soft: #6b6178; }
+html body .echo-app .settings-workspace .md-echo :is(span, strong, em, time, p) { color: inherit; }
+html body .echo-app .settings-workspace .md-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 20px; background: var(--md-page); }
+html body .echo-app .settings-workspace .md-space { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #1b1524 !important; font-weight: 800; }
+html body .echo-app .settings-workspace .md-space.is-cur { border-radius: 15px; background: var(--md-ac); }
+html body .echo-app .settings-workspace .md-rooms { display: flex; flex-direction: column; gap: 6px; width: 200px; flex: none; min-height: 0; padding: 14px 10px 10px; border-radius: 20px; background: var(--md-page); }
+html body .echo-app .settings-workspace .md-label { padding: 0 8px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--md-soft) !important; }
+html body .echo-app .settings-workspace .md-chan { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+html body .echo-app .settings-workspace .md-chan.is-cur { background: var(--md-ac); color: #1b1524; transition: background-color 0.2s ease; }
+html body .echo-app .settings-workspace .md-voice { border-radius: 20px; background: var(--md-chip); }
+html body .echo-app .settings-workspace .md-faces { display: flex; gap: 8px; padding: 0 14px 10px; }
+html body .echo-app .settings-workspace .md-av { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #1b1524 !important; font-size: 11px; font-weight: 800; }
+html body .echo-app .settings-workspace .md-av.is-talking { box-shadow: 0 0 0 3px #7bd14b; }
+html body .echo-app .settings-workspace .md-av-ac { background: var(--md-ac); }
+html body .echo-app .settings-workspace .md-av-lg { width: 36px; height: 36px; font-size: 14px; }
+html body .echo-app .settings-workspace .md-me { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 7px 14px 7px 8px; border-radius: 999px; background: var(--md-chip); }
+html body .echo-app .settings-workspace .md-me .md-av { width: 30px; height: 30px; }
+html body .echo-app .settings-workspace .md-me-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+html body .echo-app .settings-workspace .md-me-text strong { font-size: 12.5px; }
+html body .echo-app .settings-workspace .md-me-text em { font-style: normal; font-size: 11px; font-weight: 700; color: #7bd14b; }
+html body .echo-app .settings-workspace .md-light .md-me-text em { color: #2f7d17; }
+html body .echo-app .settings-workspace .md-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 20px; background: var(--md-page); }
+html body .echo-app .settings-workspace .md-chat-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+html body .echo-app .settings-workspace .md-chat-head strong { flex: 1; font-weight: 800; }
+html body .echo-app .settings-workspace .md-chat-head .md-hash { display: inline-flex; color: var(--md-ac); }
+html body .echo-app .settings-workspace .md-chat-head .md-live { padding: 4px 11px; border-radius: 999px; background: #7bd14b; color: #1b1524; font-size: 11px; font-weight: 800; }
+html body .echo-app .settings-workspace .md-msgs { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
+html body .echo-app .settings-workspace .md-msg { display: flex; gap: 12px; }
+html body .echo-app .settings-workspace .md-who { display: flex; align-items: baseline; gap: 8px; }
+html body .echo-app .settings-workspace .md-who strong { font-size: 13.5px; font-weight: 800; }
+html body .echo-app .settings-workspace .md-who strong.md-mine { color: var(--md-ac); }
+html body .echo-app .settings-workspace .md-who time { font-size: 11px; font-weight: 600; color: var(--md-soft); }
+html body .echo-app .settings-workspace .md-msg p { margin: 3px 0 0; font-size: 13.5px; font-weight: 500; line-height: 1.4; opacity: 1; }
+html body .echo-app .settings-workspace .md-react { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 11px; border-radius: 999px; background: var(--md-chip); font-size: 12px; font-weight: 800; }
+html body .echo-app .settings-workspace .md-react svg { color: var(--md-ac); }
+html body .echo-app .settings-workspace .md-input { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 20px; border-radius: 999px; background: var(--md-chip); font-size: 13px; font-weight: 600; }
+html body .echo-app .settings-workspace .md-input > span:first-child { flex: 1; color: var(--md-soft); }
+html body .echo-app .settings-workspace .md-send { width: 34px; height: 34px; border-radius: 50%; background: var(--md-ac); color: #1b1524 !important; display: inline-flex; align-items: center; justify-content: center; }
+
+@media (max-width: 900px) {
+  html body .echo-app .settings-workspace .md-rooms { width: 160px; }
+  html body .echo-app .settings-workspace .md-rail { display: none; }
+}

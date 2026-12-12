@@ -27,6 +27,9 @@ export interface SpaceChannelsTabProps {
   setNewChannelCategory: (cat: string) => void
   setNewChannelName: (name: string) => void
   setNewChannelTopic: (topic: string) => void
+  setNewChannelIsWelcome?: (isWelcome: boolean) => void
+  welcomeChannelId?: string | null
+  onToggleWelcomeChannel?: (channelId: string, enabled: boolean) => void
   moveChannel: (channelId: string, direction: 'up' | 'down') => void
   deleteChannel: (channelId: string) => void
   renameChannel: (channelId: string, newName: string) => void
@@ -43,6 +46,9 @@ export const SpaceChannelsTab = memo(function SpaceChannelsTab({
   setNewChannelCategory,
   setNewChannelName,
   setNewChannelTopic,
+  setNewChannelIsWelcome,
+  welcomeChannelId,
+  onToggleWelcomeChannel,
   moveChannel,
   deleteChannel,
   renameChannel,
@@ -64,6 +70,7 @@ export const SpaceChannelsTab = memo(function SpaceChannelsTab({
             setNewChannelName('')
             setNewChannelCategory('')
             setNewChannelTopic('')
+            setNewChannelIsWelcome?.(false)
             setShowNewChannel(editingSpace.id)
           }}
         >
@@ -86,6 +93,7 @@ export const SpaceChannelsTab = memo(function SpaceChannelsTab({
                 <strong>{ch.name}</strong>
                 {ch.category && <span className="ea-tag">{ch.category}</span>}
                 {ch.name === 'Geral' && <span className="ea-tag green">Padrão</span>}
+                {welcomeChannelId === ch.id && <span className="ea-tag teal">👋 Boas-vindas</span>}
                 {ch.is_announcement && <span className="ea-tag coral">📢 Anúncios</span>}
                 {ch.is_private && <span className="ea-tag pink">🔒 Privado</span>}
                 {ch.slowmode_seconds ? <span className="ea-tag teal">⏱ {ch.slowmode_seconds}s</span> : null}
@@ -159,6 +167,19 @@ export const SpaceChannelsTab = memo(function SpaceChannelsTab({
                         </div>
                         <Switch checked={!!ch.is_announcement} label="Somente leitura (anúncios)" onChange={v => updateChannelSettings(ch.id, { is_announcement: v })} />
                       </div>
+                      {onToggleWelcomeChannel && (
+                        <div className="ea-option">
+                          <div>
+                            <strong>👋 Canal de boas-vindas</strong>
+                            <span>Anuncia neste canal quando novos membros entrarem no espaço</span>
+                          </div>
+                          <Switch
+                            checked={welcomeChannelId === ch.id}
+                            label="Canal de boas-vindas"
+                            onChange={v => onToggleWelcomeChannel(ch.id, v)}
+                          />
+                        </div>
+                      )}
                     </>
                   )}
 
