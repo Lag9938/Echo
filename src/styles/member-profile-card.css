@@ -486,7 +486,7 @@ html body .mp-note-input:not(#rb) {
   font-family: inherit;
 }
 
-html body .mp-note-input::placeholder:not(#rb) {
+html body .mp-note-input:not(#rb)::placeholder {
   color: rgba(27, 21, 36, 0.5);
 }
 
@@ -527,10 +527,10 @@ body.light-theme .mp-quick-form input:not(#rb) {
   color: #1b1524;
 }
 
-html body .mp-quick-form input::placeholder:not(#rb) {
+html body .mp-quick-form input:not(#rb)::placeholder {
   color: #9e93b3;
 }
-body.light-theme .mp-quick-form input::placeholder:not(#rb) {
+body.light-theme .mp-quick-form input:not(#rb)::placeholder {
   color: #7c6f87;
 }
 

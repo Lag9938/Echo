@@ -176,7 +176,7 @@ html body .saved-search-wrap input:not(#rb) {
   font-weight: 600;
 }
 
-html body .saved-search-wrap input::placeholder:not(#rb) {
+html body .saved-search-wrap input:not(#rb)::placeholder {
   color: var(--sm-mute);
 }
 
