@@ -1,9 +1,9 @@
 import { ownBadge } from '../../lib/profileBadge'
 import React from 'react'
-import { roleInk } from '../../lib/accentContrast'
+import { roleInk, contrastRatio, parseHex } from '../../lib/accentContrast'
 import type { User } from '@supabase/supabase-js'
 import type { Space, Channel, ServerRole } from '../../types'
-import { UserPlusIcon, CrownIcon, VolumeIcon, SearchIcon, ChevronDownIcon, ShieldIcon } from '../icons'
+import { UserPlusIcon, CrownIcon, VolumeIcon, SearchIcon, ShieldIcon } from '../icons'
 import { GameLogo, gameIconOf, getGameBrandColor } from '../GameLogos'
 import { AvatarDecoration } from '../AvatarDecoration'
 import { formatGameDuration } from '../../lib/formatters'
@@ -14,6 +14,7 @@ import { useSpacesStore } from '../../stores/useSpacesStore'
 import { getHoistedRole, sortRoles } from '../../lib/permissions'
 import { SideCallCard, type SideCall } from './SideCallCard'
 import { BatMascot } from '../icons/EchoLogo'
+import { StatusGlyph } from '../StatusGlyph'
 import { avatarColor } from '../../views/friends/avatarColor'
 
 /** Offline: quantos nomes aparecem antes do "Mostrar mais" (com até 2 a mais, mostra todos de uma vez) */
@@ -23,6 +24,26 @@ export const OFFLINE_PREVIEW_COUNT = 6
 export function visibleOfflineMembers<T>(list: T[], expanded: boolean, searching: boolean): T[] {
   if (expanded || searching || list.length <= OFFLINE_PREVIEW_COUNT + 2) return list
   return list.slice(0, OFFLINE_PREVIEW_COUNT)
+}
+
+/** Texto da etiqueta do cargo: tinta escura ou branco, o que ler melhor sobre a cor escolhida */
+function tagInk(color?: string): string {
+  const rgb = color ? parseHex(color) : null
+  if (!rgb) return '#1b1524'
+  return contrastRatio(rgb, [27, 21, 36]) >= contrastRatio(rgb, [255, 255, 255]) ? '#1b1524' : '#ffffff'
+}
+
+/** Cabeçalho de grupo em etiqueta colorida; clicar recolhe (a etiqueta vira contorno) */
+function GroupTag({ label, count, color, collapsed, onToggle, icon }: { label: string; count: number; color: string; collapsed: boolean; onToggle: () => void; icon?: React.ReactNode }) {
+  return (
+    <button type="button" className={`members-group-header calm members-tag-row${collapsed ? ' is-collapsed' : ''}`} onClick={onToggle} aria-expanded={!collapsed}>
+      <span className="members-tag" style={{ '--tag': color, '--tag-ink': tagInk(color) } as React.CSSProperties}>
+        {icon}
+        <span className="members-group-title">{label}</span>
+      </span>
+      <small className="members-tag-count">{count}</small>
+    </button>
+  )
 }
 
 /** Duração do jogo para a linha de atividade: "há 14m" vira "14 min", "há 2h 5m" vira "2h 5min" */
@@ -342,7 +363,15 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
           {memberDeco && memberDeco !== 'none' && (
             <AvatarDecoration decorationId={memberDeco} />
           )}
-          <span className={`member-status-dot ${userPresenceStatus} ${isVoiceUser ? 'voice-active' : ''}`} />
+          {ctx.offline ? (
+            <span className="member-status-dot is-sleeping" aria-hidden="true">
+              <BatMascot size={13} sleeping face="#6E6282" ear="#3D3350" />
+            </span>
+          ) : (
+            <span className={`member-status-dot ${userPresenceStatus} ${isVoiceUser ? 'voice-active' : ''}`}>
+              <StatusGlyph status={userPresenceStatus} size={12} inverted={userPresenceStatus !== 'invisible' && userPresenceStatus !== 'offline'} />
+            </span>
+          )}
         </div>
         <div className="member-info">
           <div className="member-name-row">
@@ -583,18 +612,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
         {/* 1. Creator / Owner Group */}
         {filteredCreator.length > 0 && (
           <div className="members-group-section">
-            <div
-              className="members-group-header calm"
-              onClick={() => toggleSection('creator')}
-            >
-              <div className="members-group-header-left">
-                <ChevronDownIcon className={`members-group-chevron ${collapsedSections['creator'] && !cleanQuery ? 'collapsed' : ''}`} />
-                <span className="members-group-icon" style={{ color: '#f59e0b' }}>
-                  <CrownIcon style={{ width: '11px', height: '11px' }} />
-                </span>
-                <span className="members-group-title">Dono — {filteredCreator.length}</span>
-              </div>
-            </div>
+            <GroupTag label="Dono" count={filteredCreator.length} color="#ffd166" icon={<CrownIcon />} collapsed={Boolean(collapsedSections['creator']) && !cleanQuery} onToggle={() => toggleSection('creator')} />
             {(!collapsedSections['creator'] || cleanQuery) && (
               <div className="members-list">
                 {filteredCreator.map(m => renderCard(m, { inCreatorGroup: true }))}
@@ -608,16 +626,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
           const isCollapsed = collapsedSections[`role-${b.role.id}`] && !cleanQuery
           return (
             <div key={b.role.id} className="members-group-section">
-              <div
-                className="members-group-header calm"
-                onClick={() => toggleSection(`role-${b.role.id}`)}
-              >
-                <div className="members-group-header-left">
-                  <ChevronDownIcon className={`members-group-chevron ${isCollapsed ? 'collapsed' : ''}`} />
-                  <span className="members-group-dot" style={{ background: b.role.color }} aria-hidden="true" />
-                  <span className="members-group-title">{b.role.name} — {b.members.length}</span>
-                </div>
-              </div>
+              <GroupTag label={b.role.name} count={b.members.length} color={b.role.color || '#8fb8ff'} collapsed={Boolean(isCollapsed)} onToggle={() => toggleSection(`role-${b.role.id}`)} />
               {!isCollapsed && (
                 <div className="members-list">
                   {b.members.map(m => renderCard(m, { groupRoleId: b.role.id }))}
@@ -631,15 +640,7 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
         {filteredUnassigned.length > 0 && (
           <div className="members-group-section">
             {hasOnlineGroups && (
-              <div
-                className="members-group-header calm"
-                onClick={() => toggleSection('online')}
-              >
-                <div className="members-group-header-left">
-                  <ChevronDownIcon className={`members-group-chevron ${collapsedSections['online'] && !cleanQuery ? 'collapsed' : ''}`} />
-                  <span className="members-group-title">Disponível — {filteredUnassigned.length}</span>
-                </div>
-              </div>
+              <GroupTag label="Disponível" count={filteredUnassigned.length} color="#7bd14b" collapsed={Boolean(collapsedSections['online']) && !cleanQuery} onToggle={() => toggleSection('online')} />
             )}
             {(!hasOnlineGroups || !collapsedSections['online'] || cleanQuery) && (
               <div className="members-list">
@@ -657,7 +658,6 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
               onClick={() => toggleSection('offline')}
             >
               <div className="members-group-header-left">
-                <ChevronDownIcon className={`members-group-chevron ${collapsedSections['offline'] && !cleanQuery ? 'collapsed' : ''}`} />
                 <BatMascot size={28} sleeping face="#6E6282" ear="#3D3350" />
                 <span className="members-group-title">Dormindo</span>
                 <small>{filteredOffline.length}</small>
@@ -670,8 +670,16 @@ const MembersSidebarInner = React.memo(function MembersSidebarInner({
                 <div className="members-list">
                   {shown.map(m => renderCard(m, { offline: true }))}
                   {hiddenCount > 0 ? (
-                    <button type="button" className="members-show-more" onClick={() => setShowAllOffline(true)}>
-                      Mostrar mais {hiddenCount} offline
+                    <button type="button" className="members-show-more" onClick={() => setShowAllOffline(true)} aria-label={`Mostrar mais ${hiddenCount} offline`}>
+                      <span className="members-more-faces" aria-hidden="true">
+                        {filteredOffline.slice(shown.length, shown.length + 5).map(m => (
+                          <span key={m.user.id} style={{ background: avatarColor(m.user.display_name) }}>
+                            {m.user.avatar_url ? <img src={m.user.avatar_url} alt="" loading="lazy" decoding="async" /> : m.user.display_name.slice(0, 1).toUpperCase()}
+                          </span>
+                        ))}
+                      </span>
+                      <span className="members-more-count">+{hiddenCount}</span>
+                      <span className="members-more-link">ver todos</span>
                     </button>
                   ) : showAllOffline && !cleanQuery && filteredOffline.length > OFFLINE_PREVIEW_COUNT + 2 ? (
                     <button type="button" className="members-show-more" onClick={() => setShowAllOffline(false)}>

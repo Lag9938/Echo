@@ -25,11 +25,47 @@ export { APP_CURRENT_VERSION } from './version'
 
 export const CHANGELOG_DATA: ReleaseNote[] = [
   {
+    version: '0.74.0',
+    title: 'Echo v0.74.0 - Perfil Novo',
+    date: '12 de Dezembro de 2026',
+    tagline: 'O cartão de perfil ganhou duas colunas com volume, nota e mensagem rápida, as mensagens salvas foram repaginadas e o status ficou mais fácil de ver.',
+    isLatest: true,
+    highlights: [
+      {
+        icon: '👀',
+        glyph: 'eye',
+        badge: 'NOVO',
+        title: 'Cartão de Perfil Novo',
+        description: 'Ao abrir o perfil de alguém você vê o que a pessoa está fazendo agora, o volume dela, o que vocês têm em comum, sua nota privada e uma mensagem rápida.'
+      },
+      {
+        icon: '💬',
+        glyph: 'chat',
+        badge: 'MELHORIA',
+        title: 'Mensagens Salvas Repaginadas',
+        description: 'A janela de mensagens salvas ganhou visual novo e busca mais clara.'
+      },
+      {
+        icon: '🎨',
+        glyph: 'palette',
+        badge: 'MELHORIA',
+        title: 'Status Mais Visível',
+        description: 'A bolinha de status no avatar agora tem cor: verde online, amarelo ausente e vermelho não perturbe.'
+      },
+      {
+        icon: '⚡',
+        glyph: 'bolt',
+        badge: 'DESEMPENHO',
+        title: 'Perfil Mais Leve',
+        description: 'Os efeitos de vídeo no perfil saíram, deixando o app mais leve.'
+      }
+    ]
+  },
+  {
     version: '0.73.0',
     title: 'Echo v0.73.0 - Boas-vindas',
     date: '12 de Dezembro de 2026',
     tagline: 'Espaços podem receber quem chega num canal de boas-vindas, o áudio da tela compartilhada ficou sem eco e as insígnias viraram moedinhas.',
-    isLatest: true,
     highlights: [
       {
         icon: '👋',

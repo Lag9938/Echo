@@ -7,7 +7,8 @@ import {
   isPlaylistUrl,
   extractPlaylist,
   fetchYouTubeOEmbed,
-  fetchDurationSeconds
+  fetchDurationSeconds,
+  buildFallbackAttempts
 } from './audioPipeline.js'
 import { postBotMessage } from './supabaseClient.js'
 import { publishState, cancelPublish } from './state.js'
@@ -95,6 +96,12 @@ function stopPrewarmed(session) {
     try { session.initialAudio.proc.stop() } catch {}
     session.initialAudio = null
   }
+}
+
+function stopCurrentTrack(session) {
+  if (!session?.current) return
+  session.current.manuallyStopped = true
+  try { session.current.proc?.stop() } catch {}
 }
 
 // Mapa de channel_id (UUID da sala no LiveKit) -> Session
@@ -478,10 +485,14 @@ async function playNext(session) {
     session.prewarmed = null
     try {
       await prewarm.readyPromise
-      if (prewarm.proc && !prewarm.stopped && prewarm.proc.ffmpeg?.exitCode === null && !prewarm.proc.ffmpeg?.killed) {
+      const ytdlpAlive = prewarm.proc?.ytdlp?.exitCode === null && !prewarm.proc?.ytdlp?.killed
+      const ffmpegAlive = prewarm.proc?.ffmpeg?.exitCode === null && !prewarm.proc?.ffmpeg?.killed
+      if (prewarm.proc && !prewarm.stopped && ytdlpAlive && ffmpegAlive) {
         info = prewarm.info
         proc = prewarm.proc
         console.log(`[Playback] ⚡ Transição instantânea (prewarm adotado com 0ms de espera): "${info.title}"`)
+      } else if (prewarm.proc) {
+        try { prewarm.proc.stop() } catch {}
       }
     } catch {
       // Falha no prewarm: continua no fluxo padrão abaixo
@@ -508,17 +519,26 @@ async function playNext(session) {
   }
 
   const targetUrl = info?.webpageUrl || nextUrl
-  if (!proc) {
-    proc = startAudioProcess(targetUrl)
-  }
+  const attempts = [
+    {
+      label: 'primary',
+      target: targetUrl,
+      source: info.source || 'youtube',
+      options: {},
+      existingProc: proc
+    },
+    ...buildFallbackAttempts(info, nextUrl)
+  ]
 
-  session.current = {
+  const trackState = {
     title: info.title,
-    proc,
+    proc: null,
     url: targetUrl,
     durationSeconds: info.durationSeconds || null,
-    source: info.source || null
+    source: info.source || null,
+    manuallyStopped: false
   }
+  session.current = trackState
   // IMPORTANTE: trackStartedAt fica null e loading=true até o PRIMEIRO quadro de áudio
   // realmente chegar e ser publicado no LiveKit. Isso evita que o timer do app dispare
   // enquanto o áudio ainda está sendo baixado/decodificado.
@@ -526,65 +546,114 @@ async function playNext(session) {
   session.loading = true
   publishState(session)
 
-  // Delay de 10s para buscar a duração em background, sem concorrer com a largada do áudio
-  if (!session.current.durationSeconds) {
-    const trackRef = session.current
-    setTimeout(() => {
-      if (session.current === trackRef && !trackRef.durationSeconds) {
-        fetchDurationSeconds(targetUrl).then(seconds => {
-          if (seconds && session.current === trackRef) {
-            trackRef.durationSeconds = seconds
-            publishState(session)
-          }
-        }).catch(() => {})
+  let gotFirstFrame = false
+  let lastStderr = ''
+
+  for (const attempt of attempts) {
+    if (sessions.get(channelId) !== session || trackState.manuallyStopped) {
+      if (attempt.existingProc) {
+        try { attempt.existingProc.stop() } catch {}
       }
-    }, 10000)
+      continue
+    }
+
+    const attemptProc = attempt.existingProc || startAudioProcess(attempt.target, attempt.options)
+    trackState.proc = attemptProc
+    trackState.source = attempt.source
+    trackState.url = attempt.target
+
+    let firstFrameTimeout = setTimeout(() => {
+      if (!gotFirstFrame && !trackState.manuallyStopped) {
+        console.warn(`[Playback] ⏱️ Tentativa "${attempt.label}" sem áudio após 25s, encerrando para fallback.`)
+        attemptProc.stop()
+      }
+    }, 25000)
+
+    // Watchdog de segurança: corta a faixa se passar do tempo máximo
+    // configurado, pra nenhum processo (travado ou uma live "infinita")
+    // ficar consumindo CPU/banda indefinidamente.
+    const watchdog = setTimeout(() => {
+      console.warn(`[Session ${channelId}] Faixa excedeu MAX_TRACK_SECONDS, cortando.`)
+      attemptProc.stop()
+    }, config.maxTrackSeconds * 1000)
+
+    try {
+      await pumpPcmToSource(attemptProc.ffmpeg.stdout, session.source, {
+        getVolume: () => session.volume,
+        isPaused: () => session.paused,
+        onFirstFrame: () => {
+          if (firstFrameTimeout) {
+            clearTimeout(firstFrameTimeout)
+            firstFrameTimeout = null
+          }
+          gotFirstFrame = true
+          session.trackStartedAt = Date.now()
+          session.loading = false
+          publishState(session)
+          console.log(`[Playback] 🔊 Áudio começou a tocar na chamada (${attempt.label}): "${info.title}"`)
+
+          const badge = attempt.source === 'soundcloud' ? ' (via SoundCloud ☁️)' : ''
+          void postBotMessage(channelId, `🎵 Tocando agora: **${info.title}**${badge}`).catch(() => {})
+
+          // Delay de 10s para buscar a duração em background, sem concorrer com a largada do áudio
+          if (!trackState.durationSeconds) {
+            setTimeout(() => {
+              if (session.current === trackState && !trackState.durationSeconds) {
+                fetchDurationSeconds(attempt.target).then(seconds => {
+                  if (seconds && session.current === trackState) {
+                    trackState.durationSeconds = seconds
+                    publishState(session)
+                  }
+                }).catch(() => {})
+              }
+            }, 10000)
+          }
+
+          // Pré-aquece a faixa seguinte em segundo plano após 5s para não concorrer na largada
+          setTimeout(() => {
+            if (sessions.get(channelId) === session && session.current?.proc === attemptProc) {
+              prewarmNextProcess(session)
+            }
+          }, 5000)
+        }
+      })
+    } catch (err) {
+      console.error(`[Session ${channelId}] Erro durante playback (${attempt.label}):`, err)
+    } finally {
+      if (firstFrameTimeout) {
+        clearTimeout(firstFrameTimeout)
+        firstFrameTimeout = null
+      }
+      clearTimeout(watchdog)
+      attemptProc.stop()
+    }
+
+    if (gotFirstFrame || trackState.manuallyStopped || sessions.get(channelId) !== session) {
+      break
+    }
+
+    const stderrOut = attemptProc.getStderr?.() || ''
+    if (stderrOut) lastStderr = stderrOut
+    console.warn(`[Playback] ⚠️ Tentativa "${attempt.label}" terminou sem áudio (${stderrOut || 'sem detalhe'}). Tentando fallback...`)
   }
 
-  const badge = info.source === 'soundcloud' ? ' (via SoundCloud ☁️)' : ''
-  // Sem await: a mensagem (0,5 a 1s no Supabase) não pode atrasar o começo do áudio nem abrir buraco entre músicas
-  void postBotMessage(channelId, `🎵 Tocando agora: **${info.title}**${badge}`).catch(() => {})
-
-  // Pré-aquece a faixa seguinte em segundo plano após 5s para não concorrer na largada
-  setTimeout(() => {
-    if (sessions.get(channelId) === session && session.current?.proc === proc) {
-      prewarmNextProcess(session)
-    }
-  }, 5000)
-
-  // Watchdog de segurança: corta a faixa se passar do tempo máximo
-  // configurado, pra nenhum processo (travado ou uma live "infinita")
-  // ficar consumindo CPU/banda indefinidamente.
-  const watchdog = setTimeout(() => {
-    console.warn(`[Session ${channelId}] Faixa excedeu MAX_TRACK_SECONDS, cortando.`)
-    proc.stop()
-  }, config.maxTrackSeconds * 1000)
-
-  try {
-    await pumpPcmToSource(proc.ffmpeg.stdout, session.source, {
-      getVolume: () => session.volume,
-      isPaused: () => session.paused,
-      onFirstFrame: () => {
-        session.trackStartedAt = Date.now()
-        session.loading = false
-        publishState(session)
-        console.log(`[Playback] 🔊 Áudio começou a tocar na chamada: "${info.title}"`)
-      }
-    })
-  } catch (err) {
-    console.error(`[Session ${channelId}] Erro durante playback:`, err)
-  } finally {
-    clearTimeout(watchdog)
-    proc.stop()
+  if (gotFirstFrame) {
     rememberInHistory(session, session.current?.title, session.current?.url)
-    session.current = null
-    session.trackStartedAt = null
-    publishState(session)
-    // Só continua a fila se a sessão ainda existe (não foi encerrada via !stop
-    // enquanto essa faixa tocava).
-    if (sessions.get(channelId) === session) {
-      playNext(session)
-    }
+  } else if (!trackState.manuallyStopped && sessions.get(channelId) === session) {
+    await postBotMessage(
+      channelId,
+      describePlayError(new Error(lastStderr || 'Não foi possível reproduzir o áudio desta faixa.'), info.title || nextUrl)
+    ).catch(() => {})
+  }
+
+  session.current = null
+  session.trackStartedAt = null
+  session.loading = false
+  publishState(session)
+  // Só continua a fila se a sessão ainda existe (não foi encerrada via !stop
+  // enquanto essa faixa tocava).
+  if (sessions.get(channelId) === session) {
+    playNext(session)
   }
 }
 
@@ -596,7 +665,7 @@ export async function handleSkip(channelId) {
   }
   await postBotMessage(channelId, '⏭️ Pulando...')
   markResumed(session) // destrava o loop de reprodução caso esteja pausado
-  session.current.proc.stop()
+  stopCurrentTrack(session)
   session.source?.clearQueue() // corta o áudio que já estava na fila de reprodução
 }
 
@@ -609,7 +678,7 @@ export async function handleStop(channelId) {
   session.queue = []
   session.paused = false
   stopPrewarmed(session)
-  if (session.current) session.current.proc.stop()
+  stopCurrentTrack(session)
   await endSession(session, true)
 }
 
@@ -733,7 +802,7 @@ export async function handleNow(channelId, arg) {
   if (session.current) {
     // Cortar a atual faz o loop de reprodução puxar o primeiro da fila, que agora é a escolhida
     markResumed(session)
-    session.current.proc.stop()
+    stopCurrentTrack(session)
     session.source?.clearQueue()
   }
 }
@@ -757,7 +826,7 @@ async function leaveEmptyRoom(session) {
   if (sessions.get(session.channelId) !== session) return
   console.log(`[Session ${session.channelId}] Sala vazia há ${config.emptyRoomSeconds}s, saindo.`)
   stopPrewarmed(session)
-  if (session.current) session.current.proc.stop()
+  stopCurrentTrack(session)
   await endSession(session, false)
   await postBotMessage(session.channelId, '👋 Ninguém ficou na chamada, saí do canal. É só pedir outra música para eu voltar.')
 }
@@ -780,7 +849,7 @@ export async function endAllSessions() {
   const all = [...sessions.values()]
   await Promise.all(all.map(s => {
     stopPrewarmed(s)
-    if (s.current) s.current.proc.stop()
+    stopCurrentTrack(s)
     return endSession(s, false)
   }))
 }

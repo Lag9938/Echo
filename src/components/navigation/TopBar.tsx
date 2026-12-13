@@ -234,27 +234,27 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               </div>
             )
           })}
-
-          {/* Botao de Criar / Explorar Espaco */}
-          <button
-            type="button"
-            className="topbar-server-add-btn"
-            onClick={() => {
-              setAddSpaceModalTab('options')
-              setShowAddSpaceModal(true)
-              setHoveredSpaceCard(null)
-              setAddBtnRect(null)
-            }}
-            onMouseEnter={(e) => {
-              showTopbar()
-              setAddBtnRect(e.currentTarget.getBoundingClientRect())
-            }}
-            onMouseLeave={() => setAddBtnRect(null)}
-            aria-label="Criar ou Entrar em um Espaço"
-          >
-            <PlusIcon style={{ width: '15px', height: '15px' }} />
-          </button>
         </div>
+
+        {/* Botao de Criar / Explorar Espaco (fora da trilha rolavel para nunca cortar) */}
+        <button
+          type="button"
+          className="topbar-server-add-btn"
+          onClick={() => {
+            setAddSpaceModalTab('options')
+            setShowAddSpaceModal(true)
+            setHoveredSpaceCard(null)
+            setAddBtnRect(null)
+          }}
+          onMouseEnter={(e) => {
+            showTopbar()
+            setAddBtnRect(e.currentTarget.getBoundingClientRect())
+          }}
+          onMouseLeave={() => setAddBtnRect(null)}
+          aria-label="Criar ou Entrar em um Espaço"
+        >
+          <PlusIcon style={{ width: '15px', height: '15px' }} />
+        </button>
       </div>
 
       {/* Server Mini Card Flutuante (Renderizado fora com portal fixo para nunca ser cortado pelo overflow) */}

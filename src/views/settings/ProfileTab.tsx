@@ -2,7 +2,6 @@ import { useState, useRef, useEffect, memo } from 'react'
 import { supabase } from '../../lib/supabase'
 import { ANIMAL_AVATARS, animalAvatarFile } from '../../lib/animalAvatars'
 import { AvatarDecoration } from '../../components/AvatarDecoration'
-import { ProfileEffect } from '../../components/ProfileEffect'
 import { PhotoAdjustModal } from '../../components/modals/PhotoAdjustModal'
 import { gifUploadProblem, prepareImageUpload } from '../../lib/imageUpload'
 import { StatusGlyph } from '../../components/StatusGlyph'
@@ -54,7 +53,6 @@ export const ProfileTab = memo(function ProfileTab({
   currentAvatarUrl,
   customStatus,
   avatarDecoration,
-  profileEffect,
   cardFinish: _cardFinish = 'none',
   nameEffect: _nameEffect = 'resonance_cyan',
   onEquipDecoration: _onEquipDecoration,
@@ -615,7 +613,6 @@ export const ProfileTab = memo(function ProfileTab({
           Assim a galera te vê
         </p>
         <div className={`cracha-card finish-${localCardFinish}`}>
-          <ProfileEffect effectId={profileEffect} />
           <button
             type="button"
             className={`cracha-cover ${!localBannerCustom ? `texture-${localBannerPreset}` : ''}`}

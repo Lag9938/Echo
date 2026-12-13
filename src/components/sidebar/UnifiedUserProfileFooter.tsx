@@ -138,7 +138,9 @@ export function UnifiedUserProfileFooter({
               {avatarDecoration && avatarDecoration !== 'none' && (
                 <AvatarDecoration decorationId={avatarDecoration} />
               )}
-              <span className={`profile-status-indicator ${presenceStatus}`} />
+              <span className={`profile-status-indicator ${presenceStatus}`}>
+                <StatusGlyph status={presenceStatus} size={12} inverted={presenceStatus !== 'invisible' && presenceStatus !== 'offline'} />
+              </span>
             </div>
             <div className="profile-footer-names">
               <span className="profile-footer-display-name">{displayName}</span>
@@ -202,23 +204,24 @@ function ProfileStatusRow({
   return (
     <div className="profile-call-status" role="radiogroup" aria-label="Status de presença">
       <div className="profile-call-status-options">
-        {STATUS_OPTIONS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={presenceStatus === value}
-            className={`profile-call-status-btn ${value}${presenceStatus === value ? ' selected' : ''}`}
-            title={label}
-            onClick={() => onChangeStatus(value)}
-          >
-            <StatusGlyph status={value} size={15} />
-          </button>
-        ))}
+        {STATUS_OPTIONS.map(([value, label]) => {
+          const isSelected = presenceStatus === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              className={`profile-call-status-btn ${value}${isSelected ? ' selected' : ''}`}
+              title={isSelected ? undefined : label}
+              onClick={() => onChangeStatus(value)}
+            >
+              <StatusGlyph status={value} size={14} inverted={isSelected} />
+              <span className="profile-call-status-btn-label">{label}</span>
+            </button>
+          )
+        })}
       </div>
-      <span className="profile-call-status-current">
-        {STATUS_OPTIONS.find(([value]) => value === presenceStatus)?.[1] ?? 'Online'}
-      </span>
     </div>
   )
 }

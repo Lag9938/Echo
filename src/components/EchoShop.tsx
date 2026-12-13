@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import {
   AVATAR_DECORATIONS,
-  PROFILE_EFFECTS,
   CARD_FINISHES,
   NAME_EFFECTS,
   getUserInventory,
@@ -12,7 +11,6 @@ import {
 import { NAME_FONTS, NAME_FONT_CATEGORIES, nameFontStyle, getNameFont } from '../lib/nameFonts'
 import { ShopLookPanel, type ShopLookSlot } from './shop/ShopLookPanel'
 import { Album, AlbumSelection, Sticker } from './shop/Album'
-import { ProfileEffect } from './ProfileEffect'
 import { DecoratedAvatar } from './DecoratedAvatar'
 import { CollectionButton, ShowSegment, SortMenu, type ShowFilter } from './shop/AlbumControls'
 
@@ -32,25 +30,23 @@ interface EchoShopProps {
   onEquipCardFinish?: (finishId: string) => void
   onEquipNameEffect?: (nameEffectId: string) => void
   onEquipNameFont?: (fontId: string) => void
-  initialTab?: ShopTab
+  initialTab?: ShopTab | 'profile_effects'
   onOpenInventory?: () => void
   onClose?: () => void
 }
 
-type ShopTab = 'decorations' | 'profile_effects' | 'finishes' | 'name_effects' | 'name_fonts'
+type ShopTab = 'decorations' | 'finishes' | 'name_effects' | 'name_fonts'
 
 export function EchoShop({
   userId,
   displayName,
   avatarUrl,
   currentDecoration,
-  currentProfileEffect = '',
   currentCardFinish = 'none',
   currentNameEffect = 'resonance_cyan',
   currentNameFont = '',
   isPremiumUser = false,
   onEquipDecoration,
-  onEquipProfileEffect,
   onEquipCardFinish,
   onEquipNameEffect,
   onEquipNameFont,
@@ -58,26 +54,25 @@ export function EchoShop({
   onOpenInventory,
   onClose
 }: EchoShopProps) {
-  const [shopSection, setShopSection] = useState<ShopTab>(initialTab || 'decorations')
+  const safeInitialTab: ShopTab = initialTab && initialTab !== 'profile_effects' ? initialTab : 'decorations'
+  const [shopSection, setShopSection] = useState<ShopTab>(safeInitialTab)
   const [, setUserInventory] = useState<UserInventory>(() => getUserInventory(userId))
 
   // Sync section if initialTab changes
   useState(() => {
-    if (initialTab && initialTab !== shopSection) {
-      setShopSection(initialTab)
+    if (safeInitialTab !== shopSection) {
+      setShopSection(safeInitialTab)
     }
   })
 
   // Preview States
   const [selectedDecoPreview, setSelectedDecoPreview] = useState<string>(currentDecoration || AVATAR_DECORATIONS[0]?.id || '')
-  const [selectedEffectPreview, setSelectedEffectPreview] = useState<string>(currentProfileEffect || 'echo_resonance')
   const [selectedFinishPreview, setSelectedFinishPreview] = useState<string>(currentCardFinish || 'holographic')
   const [selectedNamePreview, setSelectedNamePreview] = useState<string>(currentNameEffect || 'resonance_cyan')
   const [selectedFontPreview, setSelectedFontPreview] = useState<string>(currentNameFont || NAME_FONTS[0]?.id || '')
 
   // Categories Filter
   const [activeDecoCategory, setActiveDecoCategory] = useState<string>('Todos')
-  const [activeEffectCategory, setActiveEffectCategory] = useState<string>('Todos')
   const [activeNameCategory, setActiveNameCategory] = useState<string>('Todos')
   const [activeFontCategory, setActiveFontCategory] = useState<string>('Todos')
 
@@ -91,9 +86,8 @@ export function EchoShop({
 
   const decoCategories = ['Todos', 'Aura', 'Fantasia', 'Animais', 'Sazonal']
   const nameCategories = ['Todos', 'Ressonância', 'Energia', 'Cyber', 'Cósmico', 'Prestígio']
-  const effectCategories = ['Todos', 'Áudio & Som', 'Fogo & Energia', 'Natureza', 'Sci-Fi', 'Místico', 'Prestígio']
 
-  const shopFilter = <T extends { id: string; name: string; category?: string }>(category: 'decorations' | 'effects' | 'finishes' | 'name_effects' | 'name_fonts', items: T[]): T[] => {
+  const shopFilter = <T extends { id: string; name: string; category?: string }>(category: 'decorations' | 'finishes' | 'name_effects' | 'name_fonts', items: T[]): T[] => {
     const q = shopQuery.trim().toLowerCase()
     const list = items.filter(item =>
       (!q || `${item.name} ${item.category ?? ''}`.toLowerCase().includes(q)) &&
@@ -105,10 +99,6 @@ export function EchoShop({
   const filteredDecos = shopFilter('decorations', activeDecoCategory === 'Todos'
     ? AVATAR_DECORATIONS
     : AVATAR_DECORATIONS.filter(item => item.category === activeDecoCategory))
-
-  const filteredEffects = shopFilter('effects', activeEffectCategory === 'Todos'
-    ? PROFILE_EFFECTS
-    : PROFILE_EFFECTS.filter(item => item.category === activeEffectCategory))
 
   const filteredNameEffects = shopFilter('name_effects', activeNameCategory === 'Todos'
     ? NAME_EFFECTS
@@ -126,7 +116,7 @@ export function EchoShop({
   }
 
   // Acquisition Handlers
-  const handleAcquireItem = (category: 'decorations' | 'effects' | 'finishes' | 'name_effects' | 'name_fonts', itemId: string, itemName: string) => {
+  const handleAcquireItem = (category: 'decorations' | 'finishes' | 'name_effects' | 'name_fonts', itemId: string, itemName: string) => {
     const updated = acquireCosmetic(userId, category, itemId)
     setUserInventory({ ...updated })
     showToast(`Parabéns! "${itemName}" foi adicionado ao seu Inventário.`)
@@ -139,18 +129,6 @@ export function EchoShop({
       await onEquipDecoration(decoId)
       setSelectedDecoPreview(decoId)
       showToast(decoId === 'none' ? 'Decoração de avatar removida.' : 'Decoração equipada com sucesso!')
-    } finally {
-      setIsEquipping(false)
-    }
-  }
-
-  const handleEquipEffect = async (effId: string) => {
-    if (!onEquipProfileEffect) return
-    setIsEquipping(true)
-    try {
-      await onEquipProfileEffect(effId)
-      setSelectedEffectPreview(effId)
-      showToast(effId === 'none' ? 'Efeito de perfil removido.' : 'Efeito de perfil ativado com sucesso!')
     } finally {
       setIsEquipping(false)
     }
@@ -181,12 +159,11 @@ export function EchoShop({
   const lookDeco = shopSection === 'decorations' ? selectedDecoPreview : currentDecoration
   const lookFont = shopSection === 'name_fonts' ? selectedFontPreview : currentNameFont
   const lookEffect = shopSection === 'name_effects' ? selectedNamePreview : currentNameEffect
-  const lookProfileEffect = shopSection === 'profile_effects' ? selectedEffectPreview : currentProfileEffect
   const lookFinish = shopSection === 'finishes' ? selectedFinishPreview : currentCardFinish
 
   type Entry = { id: string; name: string; description?: string; category?: string; badge?: string; vip?: boolean }
   const sections: Record<ShopTab, {
-    category: 'decorations' | 'effects' | 'finishes' | 'name_effects' | 'name_fonts'
+    category: 'decorations' | 'finishes' | 'name_effects' | 'name_fonts'
     all: readonly Entry[]
     list: readonly Entry[]
     selected: string
@@ -211,11 +188,6 @@ export function EchoShop({
       select: setSelectedNamePreview, equip: handleEquipName, undo: () => setSelectedNamePreview(currentNameEffect || 'resonance_cyan'),
       art: (item) => <span className={`alb-name-art name-effect-${item.id}`}>{displayName}</span>
     },
-    profile_effects: {
-      category: 'effects', all: PROFILE_EFFECTS, list: filteredEffects, selected: selectedEffectPreview, equipped: currentProfileEffect,
-      select: setSelectedEffectPreview, equip: (id) => { void handleEquipEffect(id) }, undo: () => setSelectedEffectPreview(currentProfileEffect || PROFILE_EFFECTS[0].id),
-      art: (item) => <span className="alb-mini-card"><ProfileEffect effectId={item.id} /></span>
-    },
     finishes: {
       category: 'finishes', all: CARD_FINISHES, list: filteredFinishes, selected: selectedFinishPreview, equipped: currentCardFinish,
       select: setSelectedFinishPreview, equip: handleEquipFinish, undo: () => setSelectedFinishPreview(currentCardFinish || CARD_FINISHES[0].id),
@@ -231,7 +203,6 @@ export function EchoShop({
     ['decorations', 'Molduras'],
     ['name_fonts', 'Fontes'],
     ['name_effects', 'Cores de nome'],
-    ['profile_effects', 'Efeitos'],
     ['finishes', 'Cartão']
   ]
   const tabs = tabOrder.map(([id, label]) => ({
@@ -245,8 +216,7 @@ export function EchoShop({
   const categoryFilter: Partial<Record<ShopTab, [readonly string[], string, (category: string) => void]>> = {
     decorations: [decoCategories, activeDecoCategory, setActiveDecoCategory],
     name_fonts: [NAME_FONT_CATEGORIES, activeFontCategory, setActiveFontCategory],
-    name_effects: [nameCategories, activeNameCategory, setActiveNameCategory],
-    profile_effects: [effectCategories, activeEffectCategory, setActiveEffectCategory]
+    name_effects: [nameCategories, activeNameCategory, setActiveNameCategory]
   }
   const categories = categoryFilter[shopSection]
 
@@ -271,7 +241,6 @@ export function EchoShop({
     slot('decoration', 'decorations', currentDecoration, () => { void handleEquipDeco('none') }),
     slot('font', 'name_fonts', currentNameFont, onEquipNameFont && (() => handleEquipFont('none'))),
     slot('color', 'name_effects', currentNameEffect, onEquipNameEffect && (() => handleEquipName('none'))),
-    slot('effect', 'profile_effects', currentProfileEffect, onEquipProfileEffect && (() => { void handleEquipEffect('none') })),
     slot('finish', 'finishes', currentCardFinish)
   ]
 
@@ -297,7 +266,6 @@ export function EchoShop({
           decorationId={lookDeco}
           nameEffectId={lookEffect}
           nameFontId={lookFont}
-          profileEffectId={lookProfileEffect}
           cardFinishId={lookFinish}
           slots={lookSlots}
           selection={selected && (

@@ -67,9 +67,6 @@
 /* Perfil de membro redesenhado em vidro Aurora */
 @import './styles/member-profile.css';
 
-/* Efeito de perfil em vídeo (mix-blend-mode: screen sobre o cartão) */
-@import './styles/profile-video-effect.css';
-
 /* Sala de voz, transmissão e grade de participantes redesenhadas */
 @import './styles/voice-aurora.css';
 
@@ -119,3 +116,5 @@
 @import './styles/topo.css';
 @import './styles/espaco.css';
 @import './styles/notificacoes.css';
+@import './styles/saved-messages.css';
+@import './styles/member-profile-card.css';

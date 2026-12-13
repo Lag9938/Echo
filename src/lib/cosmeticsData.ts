@@ -1,5 +1,4 @@
 import { AVATAR_DECORATIONS, type DecorationMetadata } from '../components/AvatarDecoration'
-import { PROFILE_EFFECTS, type ProfileEffectMetadata } from '../components/ProfileEffect'
 
 export interface CardFinishMetadata {
   id: 'none' | 'holographic' | 'glass' | 'carbon'
@@ -203,5 +202,5 @@ export function acquireCosmetic(
   return inv
 }
 
-export { AVATAR_DECORATIONS, PROFILE_EFFECTS }
-export type { DecorationMetadata, ProfileEffectMetadata }
+export { AVATAR_DECORATIONS }
+export type { DecorationMetadata }

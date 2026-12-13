@@ -111,19 +111,26 @@ export function DecoratedAvatar({
             position: 'absolute',
             bottom: '-2px',
             right: '-2px',
-            width: `${Math.max(14, Math.round(size * 0.32))}px`,
-            height: `${Math.max(14, Math.round(size * 0.32))}px`,
+            width: `${Math.max(16, Math.round(size * 0.34))}px`,
+            height: `${Math.max(16, Math.round(size * 0.34))}px`,
             borderRadius: '50%',
-            backgroundColor: '#111214',
-            border: '2px solid #111214',
+            backgroundColor:
+              status === 'online' ? '#7bd14b' :
+              status === 'idle' ? '#ffd166' :
+              status === 'dnd' ? '#ff5d6c' : '#231c30',
+            border: '2px solid #17131f',
             zIndex: 3,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.5)'
+            boxShadow: status === 'online' ? '0 0 8px rgba(123, 209, 75, 0.42)' : '0 2px 6px rgba(0, 0, 0, 0.45)'
           }}
         >
-          <StatusGlyph status={status} size={Math.max(10, Math.round(size * 0.26))} />
+          <StatusGlyph
+            status={status}
+            size={Math.max(11, Math.round(size * 0.24))}
+            inverted={status !== 'offline'}
+          />
         </span>
       )}
     </div>

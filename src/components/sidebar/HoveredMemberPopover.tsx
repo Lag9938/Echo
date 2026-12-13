@@ -1,11 +1,11 @@
 import { ownBadge } from '../../lib/profileBadge'
 import React from 'react'
 import { roleInk } from '../../lib/accentContrast'
-import { ProfileEffect } from '../ProfileEffect'
 import { AvatarDecoration } from '../AvatarDecoration'
 import { GameLogo } from '../GameLogos'
 import { VolumeIcon, CrownIcon, MessageSquareIcon, UserIcon, BanIcon } from '../icons'
 import { CommunityBadge } from '../CommunityBadge'
+import { StatusGlyph } from '../StatusGlyph'
 import { formatGameDuration } from '../../lib/formatters'
 
 export interface HoveredMemberPopoverData {
@@ -61,7 +61,6 @@ export function HoveredMemberPopover({
   setInspectedMember,
   hoverTimeoutRef,
   currentUserId,
-  currentUserProfileEffect,
   currentUserAvatarDecoration,
   presenceData,
   onOpenDM,
@@ -73,10 +72,6 @@ export function HoveredMemberPopover({
 
   const targetUserId = hoveredMemberPopover.user.id
   const isCurrentUser = targetUserId === currentUserId
-
-  const hoveredEffect = isCurrentUser
-    ? (currentUserProfileEffect || hoveredMemberPopover.profileEffect || (hoveredMemberPopover.user as any)?.profile_effect || localStorage.getItem(`echo-profile-effect-${currentUserId}`) || localStorage.getItem('echo-profile-effect') || null)
-    : (hoveredMemberPopover.profileEffect || presenceData[targetUserId]?.profile_effect || (hoveredMemberPopover.user as any)?.profile_effect || localStorage.getItem(`echo-profile-effect-${targetUserId}`) || null)
 
   const deco = isCurrentUser
     ? (currentUserAvatarDecoration || (hoveredMemberPopover.user as any)?.avatar_decoration || hoveredMemberPopover.avatarDecoration || localStorage.getItem(`echo-avatar-decoration-${currentUserId}`) || localStorage.getItem('echo-avatar-decoration') || null)
@@ -143,7 +138,6 @@ export function HoveredMemberPopover({
       }}
       onClick={handleInspectFullProfile}
     >
-      <ProfileEffect effectId={hoveredEffect} />
       <div 
         className={`hover-popover-banner ${bannerCustom ? 'has-custom-banner' : `texture-${bannerPreset || 'synthwave'}`}`} 
         style={
@@ -171,7 +165,9 @@ export function HoveredMemberPopover({
               )}
             </div>
             {deco && deco !== 'none' ? <AvatarDecoration decorationId={deco} /> : null}
-            <span className={`member-status-dot ${hoveredMemberPopover.isVoiceUser ? 'voice-active' : status}`} />
+            <span className={`member-status-dot ${status} ${hoveredMemberPopover.isVoiceUser ? 'voice-active' : ''}`}>
+              <StatusGlyph status={status} size={14} inverted={status !== 'invisible' && status !== 'offline'} />
+            </span>
           </div>
 
           <div className="hover-popover-badges">
@@ -198,7 +194,7 @@ export function HoveredMemberPopover({
             ) : null}
 
             <span className={`hover-popover-status-pill ${status}`}>
-              <span className={`status-mini-bullet ${status}`} />
+              <StatusGlyph status={status} size={13} />
               {statusLabel}
             </span>
           </div>

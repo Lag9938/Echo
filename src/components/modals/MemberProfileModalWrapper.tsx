@@ -113,6 +113,7 @@ export function MemberProfileModalWrapper({
       voicePeer={voicePeer}
       showToast={showToast}
       friendships={friendships}
+      spaces={spaces}
       onAddFriend={onAddFriend}
       onAcceptFriend={onAcceptFriend}
       onOpenDM={(targetId) => {

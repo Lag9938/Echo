@@ -1,0 +1,10 @@
+[Unit]
+Description=Executa atualizacao diaria do yt-dlp para o Echo Music Bot
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

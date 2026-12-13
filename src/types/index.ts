@@ -214,6 +214,7 @@ export interface MemberProfileModalProps {
   voicePeer?: VoiceParticipant
   showToast: (title: string, message: string, type?: 'info' | 'message' | 'friend') => void
   friendships?: FriendshipRequest[]
+  spaces?: Space[]
   onAddFriend?: (targetUserId: string, targetName: string) => Promise<void>
   onAcceptFriend?: (friendshipId: string) => Promise<void>
   onBlockUser?: (targetId: string, targetName: string) => Promise<void>

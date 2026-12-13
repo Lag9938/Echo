@@ -139,198 +139,178 @@ body .status-picker-popover .status-picker-check {
 }
 
 /* ==========================================================================
-   SELO DE STATUS NO AVATAR (lista de membros, cartão do membro, rodapé do perfil e cartões de amigos)
-   Mesma linguagem do seletor: ponto cheio, meia-lua, ponto com traço e só o contorno,
-   com um anel de recorte na cor do painel. O online emite um "eco" suave.
-   No rodapé ele ficava escondido atrás da decoração do avatar; agora fica por cima.
+   SELO DE STATUS NO AVATAR — Morceguinhos do Echo
+   Container circular com recorte na cor do painel abrigando o <StatusGlyph /> do morcego.
    ========================================================================== */
-/* classe repetida: o effects.css (.x.idle com !important) tem especificidade 0,2,0 e vencia o tamanho e o arredondamento daqui */
 body .member-status-dot.member-status-dot,
 body .profile-status-indicator.profile-status-indicator,
 body .online-indicator.online-indicator {
-  --sc: #94a3b8;
-  --ring: var(--bg-secondary, #fff);
-  background: var(--sc) !important;
-  border: 2.5px solid var(--ring) !important;
+  --sc: #b8aed0;
+  --ring: var(--cm-deep, var(--bg-secondary, #17131f));
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: var(--ring) !important;
+  border: 2px solid var(--ring) !important;
   border-radius: 50% !important;
   box-sizing: border-box !important;
   overflow: visible !important;
-  animation: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  animation: none !important;
 }
-body .member-status-dot.online,
-body .profile-status-indicator.online,
-body .online-indicator.online { --sc: #22c55e; }
-body .member-status-dot.idle,
-body .profile-status-indicator.idle,
-body .online-indicator.idle { --sc: #f59e0b; }
-body .member-status-dot.dnd,
-body .profile-status-indicator.dnd,
-body .online-indicator.dnd { --sc: #ef4444; }
-body .member-status-dot.offline,
-body .online-indicator.offline,
-body .member-status-dot.invisible,
-body .profile-status-indicator.invisible,
-body .online-indicator.invisible { --sc: #94a3b8; }
+body.light-theme .member-status-dot.member-status-dot,
+body.light-theme .profile-status-indicator.profile-status-indicator,
+body.light-theme .online-indicator.online-indicator {
+  --ring: var(--cm-card, #fffbf7);
+  box-shadow: 0 2px 6px rgba(27, 21, 36, 0.16) !important;
+}
+html body .member-status-dot.online,
+html body .profile-status-indicator.online,
+html body .online-indicator.online {
+  --sc: #7bd14b;
+  background: var(--sc) !important;
+  box-shadow: 0 0 8px rgba(123, 209, 75, 0.42) !important;
+}
+html body .member-status-dot.idle,
+html body .profile-status-indicator.idle,
+html body .online-indicator.idle {
+  --sc: #ffd166;
+  background: var(--sc) !important;
+}
+html body .member-status-dot.dnd,
+html body .profile-status-indicator.dnd,
+html body .online-indicator.dnd {
+  --sc: #ff5d6c;
+  background: var(--sc) !important;
+}
+html body .member-status-dot.offline,
+html body .online-indicator.offline,
+html body .member-status-dot.invisible,
+html body .profile-status-indicator.invisible,
+html body .online-indicator.invisible {
+  --sc: #b8aed0;
+  background: var(--cm-card, #231c30) !important;
+}
+html body.light-theme .member-status-dot.offline,
+html body.light-theme .online-indicator.offline,
+html body.light-theme .member-status-dot.invisible,
+html body.light-theme .profile-status-indicator.invisible,
+html body.light-theme .online-indicator.invisible {
+  background: var(--cm-deep, #f3e7dd) !important;
+}
 
-/* Tamanho e posição (o cartão do membro tem as suas próprias medidas) */
+/* Tamanho e posição no canto do avatar */
 body .member-status-dot.member-status-dot:not(.hover-popover-avatar-wrap *),
 body .profile-status-indicator.profile-status-indicator,
 body .online-indicator.online-indicator {
-  /* O "Não perturbe" tinha position: relative no CSS antigo: o selo caía no fluxo do avatar e era
-     espremido até sumir. Sempre absoluto, preso ao canto do avatar. */
   position: absolute !important;
-  width: 15px !important;
-  height: 15px !important;
+  width: 18px !important;
+  height: 18px !important;
+  right: -4px !important;
+  bottom: -4px !important;
+  z-index: 40 !important;
+}
+body .hover-popover-avatar-wrap .member-status-dot.member-status-dot {
+  position: absolute !important;
+  width: 22px !important;
+  height: 22px !important;
   right: -3px !important;
   bottom: -3px !important;
   z-index: 40 !important;
 }
 
-/* Online: ponto cheio com um eco que se abre e some */
-body .member-status-dot.online,
-body .profile-status-indicator.online,
-body .online-indicator.online {
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--sc) 60%, transparent) !important;
-  animation: statusBadgeEcho 2.6s ease-out infinite;
-}
-@keyframes statusBadgeEcho {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sc) 55%, transparent); }
-  70%  { box-shadow: 0 0 0 6px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-/* Em chamada de voz o anel de fala do app continua mandando */
-body .member-status-dot.voice-active {
-  animation: none;
-  box-shadow: 0 0 0 1.5px var(--speaking-color, #22c55e) !important;
-}
-
-/* Ausente: meia-lua */
-body .member-status-dot.idle,
-body .profile-status-indicator.idle,
-body .online-indicator.idle {
-  background: radial-gradient(circle at 72% 28%, var(--ring) 0 34%, var(--sc) 36%) !important;
-  box-shadow: none !important;
-  animation: none;
-}
-body .member-status-dot.idle::before,
-body .member-status-dot.idle::after,
-body .profile-status-indicator.idle::before,
-body .online-indicator.idle::before,
-body .profile-status-indicator.idle::after,
-body .online-indicator.idle::after {
+/* Remove qualquer pseudo-elemento antigo de meia-lua/traço */
+body .member-status-dot::before,
+body .member-status-dot::after,
+body .profile-status-indicator::before,
+body .profile-status-indicator::after,
+body .online-indicator::before,
+body .online-indicator::after {
   content: none !important;
   display: none !important;
 }
 
-/* Não perturbe: ponto vermelho com um traço branco */
-body .member-status-dot.dnd,
-body .profile-status-indicator.dnd,
-body .online-indicator.dnd {
-  box-shadow: none !important;
-}
-body .member-status-dot.dnd::after,
-body .profile-status-indicator.dnd::after,
-body .online-indicator.dnd::after {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 2px;
-  border-radius: 1px;
-  background: #fff !important;
-  transform: translate(-50%, -50%) !important;
-}
-
-/* Invisível / offline: só o contorno */
-body .member-status-dot.offline,
-body .online-indicator.offline,
-body .member-status-dot.invisible,
-body .profile-status-indicator.invisible,
-body .online-indicator.invisible {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 2.5px solid var(--ring) !important;
-  box-shadow: inset 0 0 0 2px var(--sc) !important;
-}
-body .member-status-dot.offline,
-body .online-indicator.offline::after,
-body .member-status-dot.invisible::after,
-body .profile-status-indicator.invisible::after,
-body .online-indicator.invisible::after {
-  content: none !important;
-  display: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body .member-status-dot.online,
-  body .profile-status-indicator.online,
-body .online-indicator.online {
-    animation: none;
-  }
+/* O indicador de voz já aparece ao lado do nome na lista de membros; o selo mantém só a cor do próprio status */
+body .member-status-dot.voice-active:not(.online) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
 }
 
 /* ==========================================================================
-   STATUS DENTRO DO PAINEL DA CHAMADA
-   Na chamada o rodapé mostra "Na chamada · sala" no lugar do status. Esta linha deixa trocar o status
-   sem sair da sala: quatro botões redondos com o selo de cada status e o nome do atual ao lado.
+   STATUS DENTRO DO PAINEL DA CHAMADA E POPOVER DO RODAPÉ
+   Pílula expansível com os morceguinhos do Echo: o status selecionado expande
+   em preenchimento sólido com o nome em tinta escura #1b1524.
    ========================================================================== */
 .profile-call-status {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 15px;
-  background: #22202a;
+  padding: 3px;
+  border-radius: 999px;
+  background: #17131f;
 }
 body.light-theme .profile-call-status {
-  background: #ede5e4;
-}
-.profile-call-status-label {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  background: #f3e7dd;
 }
 .profile-call-status-options {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 .profile-call-status-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid transparent;
+  --st-bg: #b8aed0;
+  height: 28px;
+  width: 25px;
+  min-width: 25px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex: 0 0 auto;
+  border: 0;
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition:
+    flex-grow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease,
+    transform 0.15s ease;
 }
-.profile-call-status-btn:hover {
-  background: #2a2834;
-  transform: scale(1.06);
+.profile-call-status-btn.online { --st-bg: #7bd14b; }
+.profile-call-status-btn.idle { --st-bg: #ffd166; }
+.profile-call-status-btn.dnd { --st-bg: #ff5d6c; }
+.profile-call-status-btn.invisible { --st-bg: #b8aed0; }
+.profile-call-status-btn:hover:not(.selected) {
+  background: rgba(255, 246, 239, 0.08);
+  transform: scale(1.07);
 }
-body.light-theme .profile-call-status-btn:hover {
-  background: #e4d9d8;
+body.light-theme .profile-call-status-btn:hover:not(.selected) {
+  background: rgba(27, 21, 36, 0.07);
+}
+.profile-call-status-btn-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1b1524;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 .profile-call-status-btn.selected {
-  border-color: #94a3b8;
-  background: rgba(148, 163, 184, 0.15);
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0 9px;
+  gap: 5px;
+  background: var(--st-bg);
+  color: #1b1524;
 }
-.profile-call-status-btn.online.selected { border-color: #22c55e; background: rgba(34, 197, 94, 0.15); }
-.profile-call-status-btn.idle.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
-.profile-call-status-btn.dnd.selected { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
-.profile-call-status-current {
-  margin-left: auto;
-  padding-right: 2px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-secondary);
+.profile-call-status-btn.selected .profile-call-status-btn-label {
+  max-width: 180px;
+  opacity: 1;
 }
 
 /* ── Painel da chamada e rodapé (superfície fosca suave, sem reflexo de vidro) ── */
@@ -415,17 +395,12 @@ body.light-theme .profile-call-toggle.is-off {
   color: #a23d2c;
 }
 body .profile-call-status {
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-radius: 15px;
-  background: #22202a;
+  padding: 4px;
+  border-radius: 999px;
+  background: #17131f;
 }
 body.light-theme .profile-call-status {
-  background: #ede5e4;
-}
-body .profile-call-status-btn {
-  width: 26px;
-  height: 26px;
+  background: #f3e7dd;
 }
 body .profile-call-leave {
   height: 36px;

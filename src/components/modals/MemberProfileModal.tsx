@@ -1,31 +1,29 @@
-import { ownBadge } from '../../lib/profileBadge'
-import { useState } from 'react'
-import { roleInk } from '../../lib/accentContrast'
-import { ProfileEffect, PROFILE_EFFECTS } from '../ProfileEffect'
-import { AvatarDecoration, AVATAR_DECORATIONS } from '../AvatarDecoration'
-import { GameLogo, getGameBrandColor } from '../GameLogos'
-import { playSoundboardEffect } from '../../lib/soundEffects'
+import { useState, type FormEvent } from 'react'
+import { AvatarDecoration } from '../AvatarDecoration'
+import { GameLogo } from '../GameLogos'
 import { copyToClipboard } from '../../lib/clipboard'
 import { formatGameDuration } from '../../lib/formatters'
-import {
-  CrownIcon,
-  MicIcon,
-  UserPlusIcon,
-  UserCheckIcon,
-  ZapIcon,
-  CopyIcon,
-  MessageSquareIcon,
-  VolumeIcon,
-  LockIcon,
-  ClockIcon,
-  BanIcon
-} from '../icons'
-import { CommunityBadge } from '../CommunityBadge'
+import { supabase } from '../../lib/supabase'
 import { useUIStore } from '../../stores/useUIStore'
+import { useVoiceStore } from '../../stores/useVoiceStore'
 import { useNameFontStore } from '../../stores/useNameFontStore'
 import { nameFontStyle, readStoredNameFont } from '../../lib/nameFonts'
-import { BatMascot } from '../icons/EchoLogo'
 import type { MemberProfileModalProps } from '../../types'
+
+const QUICK_REPLIES = ['Oi!', 'Bora jogar?', 'Entra na call'] as const
+const BADGE_PALETTE = ['#ff6b52', '#a78bfa', '#ffd166', '#f7a8d8', '#6fe0d2', '#8fb8ff']
+
+function readStoredPeerVolume(memberId: string): number {
+  try {
+    const raw = localStorage.getItem('echo-user-volumes')
+    if (!raw) return 100
+    const parsed = JSON.parse(raw)
+    const val = Number(parsed?.[memberId])
+    return Number.isFinite(val) ? Math.max(0, Math.min(200, val)) : 100
+  } catch {
+    return 100
+  }
+}
 
 export function MemberProfileModal({
   inspectedMember,
@@ -34,21 +32,19 @@ export function MemberProfileModal({
   isOnline,
   userPresenceStatus,
   validCustomStatus,
-  memberClanTag,
-  memberClanTagColor,
   activeGame,
   activeGameStartedAt,
   isVoiceUser,
   voiceChannelName,
   isServerOwner,
   avatarDecoration,
-  profileEffect,
   bannerCustom,
   onOpenDM,
   onAdjustVolume,
   voicePeer,
   showToast,
   friendships = [],
+  spaces = [],
   onAddFriend,
   onAcceptFriend,
   onBlockUser,
@@ -56,39 +52,79 @@ export function MemberProfileModal({
   blockedUserIds,
   setPage
 }: MemberProfileModalProps) {
-  const [pokeCount, setPokeCount] = useState(0)
-  const [isPoking, setIsPoking] = useState(false)
-  const [copiedHandle, setCopiedHandle] = useState(false)
   const myNameFont = useNameFontStore((s) => s.fontId)
-
   const memberId = inspectedMember.user.id
   const isMe = currentUser?.id === memberId
+  const displayName = inspectedMember.user.display_name || 'Membro'
+  const firstName = displayName.split(' ')[0] || displayName
+  const handleName = displayName.toLowerCase().replace(/\s+/g, '')
+  const pronouns = (inspectedMember.user as any)?.pronouns || null
+  const bio = (inspectedMember.user as any)?.bio || null
+
   const friendship = friendships.find(f => f.user.id === memberId)
+  const acceptedFriends = friendships.filter(f => f.status === 'accepted')
+
   const noteStorageKey = `echo-member-note-${memberId}`
-  const [personalNote, setPersonalNote] = useState<string>(() => {
-    return localStorage.getItem(noteStorageKey) || ''
-  })
-  const [isNoteOpen, setIsNoteOpen] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem(noteStorageKey)?.trim())
-  })
-
-  const gameBrandColor = activeGame ? getGameBrandColor(activeGame) : '#4ade80'
-
-  const memberBadge = isMe
-    ? ownBadge(currentUser?.id || '', localStorage, isServerOwner)
-    : ((inspectedMember as any).badge || (inspectedMember.user as any)?.badge || localStorage.getItem(`echo-badge-${memberId}`) || (isServerOwner ? 'owner' : null))
-
-  const activeEffectMeta = profileEffect && profileEffect !== 'none'
-    ? PROFILE_EFFECTS.find(e => e.id === profileEffect)
-    : null
-
-  const activeDecorationMeta = avatarDecoration && avatarDecoration !== 'none'
-    ? AVATAR_DECORATIONS.find(d => d.id === avatarDecoration)
-    : null
+  const [personalNote, setPersonalNote] = useState<string>(() => localStorage.getItem(noteStorageKey) || '')
+  const [peerVolume, setPeerVolume] = useState<number>(() => readStoredPeerVolume(memberId))
+  const [quickMessage, setQuickMessage] = useState('')
+  const [sendingQuick, setSendingQuick] = useState(false)
+  const [copiedHandle, setCopiedHandle] = useState(false)
 
   const handleNoteChange = (val: string) => {
     setPersonalNote(val)
     localStorage.setItem(noteStorageKey, val)
+  }
+
+  const handleVolumeChange = (nextVol: number) => {
+    setPeerVolume(nextVol)
+    try {
+      const raw = localStorage.getItem('echo-user-volumes')
+      const map = raw ? JSON.parse(raw) : {}
+      map[memberId] = nextVol
+      localStorage.setItem('echo-user-volumes', JSON.stringify(map))
+    } catch {
+      // ignore storage errors
+    }
+    useVoiceStore.getState().changePeerVolume(memberId, nextVol / 100)
+  }
+
+  const handleCopyHandle = () => {
+    const handle = `@${handleName}`
+    copyToClipboard(handle)
+    setCopiedHandle(true)
+    showToast('Nome copiado!', `${handle} copiado para a área de transferência.`, 'info')
+    setTimeout(() => setCopiedHandle(false), 1800)
+  }
+
+  const sendQuickDM = async (textToSend: string) => {
+    const body = textToSend.trim()
+    if (!body || isMe || sendingQuick) return
+    if (!supabase || !currentUser) {
+      onOpenDM(memberId)
+      onClose()
+      return
+    }
+    setSendingQuick(true)
+    try {
+      const { error } = await supabase.from('direct_messages').insert({
+        sender_id: currentUser.id,
+        receiver_id: memberId,
+        body
+      })
+      if (error) throw error
+      setQuickMessage('')
+      showToast('Mensagem enviada!', `Enviado para ${displayName}.`, 'message')
+    } catch {
+      showToast('Erro ao enviar', 'Não foi possível enviar a mensagem agora.', 'info')
+    } finally {
+      setSendingQuick(false)
+    }
+  }
+
+  const handleQuickSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    void sendQuickDM(quickMessage)
   }
 
   const handleOpenEchoShop = () => {
@@ -103,299 +139,344 @@ export function MemberProfileModal({
     onClose()
   }
 
-  const handlePoke = () => {
-    const nextCount = pokeCount + 1
-    setPokeCount(nextCount)
-    setIsPoking(true)
-    setTimeout(() => setIsPoking(false), 450)
+  const statusKey =
+    userPresenceStatus === 'online' || userPresenceStatus === 'idle' || userPresenceStatus === 'dnd'
+      ? userPresenceStatus
+      : isOnline
+        ? 'online'
+        : 'offline'
 
-    try {
-      if (nextCount >= 5) {
-        playSoundboardEffect('levelup', 0.5)
-      } else {
-        playSoundboardEffect('ping', 0.5)
-      }
-    } catch {
-      // AudioContext fallback
-    }
-
-    const name = inspectedMember.user.display_name
-    if (nextCount === 1) {
-      showToast('⚡ Cutucada enviada!', `Você cutucou ${name}!`, 'info')
-    } else if (nextCount === 2) {
-      showToast('⚡ Cutucou de novo!', `${name} recebeu o aviso!`, 'info')
-    } else if (nextCount === 3) {
-      showToast('💥 Combo Triplo!', `${name} recebeu 3 cutucadas seguidas!`, 'friend')
-    } else if (nextCount >= 5) {
-      showToast(`🔥 Super Combo (x${nextCount})!`, `Deixe ${name} respirar um pouco! 😂`, 'message')
-    }
-  }
-
-  const handleCopyHandle = () => {
-    const handle = `@${inspectedMember.user.display_name.toLowerCase().replace(/\s+/g, '')}`
-    copyToClipboard(handle)
-    setCopiedHandle(true)
-    showToast('Nome Copiado!', `${handle} copiado para a área de transferência.`, 'info')
-    setTimeout(() => setCopiedHandle(false), 2000)
-  }
-
-  const handleName = inspectedMember.user.display_name.toLowerCase().replace(/\s+/g, '')
-
-  const presenceLabel =
-    userPresenceStatus === 'online'
-      ? 'Online agora'
-      : userPresenceStatus === 'idle'
+  const statusLabel =
+    statusKey === 'online'
+      ? 'Online'
+      : statusKey === 'idle'
         ? 'Ausente'
-        : userPresenceStatus === 'dnd'
+        : statusKey === 'dnd'
           ? 'Não perturbe'
-          : isOnline
-            ? 'Online'
-            : 'Offline'
+          : 'Offline'
+
+  const primaryRoleName =
+    inspectedMember.roles && inspectedMember.roles.length > 0
+      ? (inspectedMember.roles[0].name.replace(/^[\p{Emoji}\s]+/gu, '').trim() || inspectedMember.roles[0].name)
+      : isServerOwner
+        ? 'Dono'
+        : (inspectedMember.roleName?.replace(/^[\p{Emoji}\s]+/gu, '').trim() || 'Membro')
 
   const isBlocked = Boolean(!isMe && blockedUserIds?.has(memberId))
+  const quoteText = validCustomStatus || bio || null
 
-  const bannerPill = activeEffectMeta
-    ? `✨ ${isMe ? 'Efeito' : 'Usa'}: ${activeEffectMeta.name}`
-    : activeDecorationMeta
-      ? `✨ ${isMe ? 'Moldura' : 'Usa'}: ${activeDecorationMeta.name}`
-      : isMe
-        ? '✨ Personalizar Cartão'
-        : null
+  const nowElapsed = activeGameStartedAt ? `há ${formatGameDuration(activeGameStartedAt)}` : (isVoiceUser ? 'ao vivo' : '')
+  const nowTitle = activeGame
+    ? `Jogando ${activeGame}`
+    : isVoiceUser
+      ? `Em ${voiceChannelName || 'chamada de voz'}`
+      : isOnline
+        ? `${firstName} está ${statusLabel.toLowerCase()}`
+        : `${firstName} está offline`
+  const nowSub = activeGame && isVoiceUser
+    ? `na ${voiceChannelName || 'sala de voz'}`
+    : isVoiceUser
+      ? 'Conectado na sala de voz'
+      : activeGame
+        ? 'Em partida agora'
+        : quoteText || 'Pronto para conversar no Echo'
+
+  const volumeFillPct = Math.round((peerVolume / 200) * 100)
 
   return (
-    <div className="dj-overlay top" onClick={onClose}>
-      <div className={`dj-window dj-card ${activeEffectMeta ? 'has-effect' : ''}`} onClick={(e) => e.stopPropagation()}>
-        <ProfileEffect effectId={profileEffect} />
+    <div className="mp-overlay" onClick={onClose}>
+      <div className="mp-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Perfil de ${displayName}`}>
+        <button type="button" className="mp-close-btn" onClick={onClose} title="Fechar perfil" aria-label="Fechar perfil">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
 
-        {/* Banner próprio quando existe; sem ele, a faixa coral com o morcego */}
-        <div
-          className={`dj-cover ${bannerCustom ? 'has-custom-banner' : ''}`}
-          style={bannerCustom ? { backgroundImage: `url(${bannerCustom})` } : undefined}
-        >
-          {!bannerCustom && <span className="dj-band-mascot"><BatMascot size={72} ear="#FFF6EF" /></span>}
-          {bannerPill && (
-            <button type="button" className="dj-cover-pill" onClick={handleOpenEchoShop} title="Abrir a EchoShop">
-              {bannerPill}
-            </button>
-          )}
-          <button type="button" className="dj-close" onClick={onClose} title="Fechar perfil" aria-label="Fechar perfil">×</button>
-        </div>
+        {/* COLUNA ESQUERDA: Banner + Identidade + Ações */}
+        <aside className="mp-left">
+          <div
+            className={`mp-banner${bannerCustom ? ' has-image' : ''}`}
+            style={bannerCustom ? { backgroundImage: `url(${bannerCustom})` } : undefined}
+          />
 
-        <div className="dj-card-body">
-          <div className="dj-card-top">
-            <div className={`dj-photo ${isPoking ? 'poke' : ''}`}>
-              {inspectedMember.user.avatar_url ? (
-                <img src={inspectedMember.user.avatar_url} alt={inspectedMember.user.display_name} />
-              ) : (
-                inspectedMember.user.display_name.slice(0, 1).toUpperCase()
-              )}
+          <div className="mp-left-body">
+            <div className="mp-avatar-wrap">
+              <div className="mp-avatar">
+                {inspectedMember.user.avatar_url ? (
+                  <img src={inspectedMember.user.avatar_url} alt={displayName} />
+                ) : (
+                  <span>{displayName.slice(0, 1).toUpperCase()}</span>
+                )}
+              </div>
               {avatarDecoration && avatarDecoration !== 'none' && (
                 <AvatarDecoration decorationId={avatarDecoration} />
               )}
-              <span className={`dj-status ${userPresenceStatus}`} />
             </div>
 
-            <div className="dj-actions">
+            <h3
+              className="mp-name"
+              style={nameFontStyle(isMe ? myNameFont : readStoredNameFont(memberId))}
+            >
+              {displayName}
+            </h3>
+
+            <button
+              type="button"
+              className="mp-handle-btn"
+              onClick={handleCopyHandle}
+              title="Clique para copiar @"
+            >
+              {copiedHandle ? '✓ @ copiado' : `@${handleName}${pronouns ? ` · ${pronouns}` : ''}`}
+            </button>
+
+            <div className="mp-pills">
+              <span className={`mp-pill-status is-${statusKey}`}>{statusLabel}</span>
+              <span className="mp-pill-role">{primaryRoleName}</span>
+            </div>
+
+            {quoteText && (
+              <p className="mp-quote">“{quoteText}”</p>
+            )}
+
+            <div className="mp-left-actions">
               {isMe ? (
-                <button type="button" className="dj-btn small" onClick={handleOpenProfileSettings} title="Editar perfil, avatar e status">
-                  Editar Perfil
-                </button>
+                <>
+                  <button type="button" className="mp-btn mp-btn-dark" onClick={handleOpenProfileSettings}>
+                    Editar perfil
+                  </button>
+                  <button type="button" className="mp-btn mp-btn-cream" onClick={handleOpenEchoShop}>
+                    EchoShop
+                  </button>
+                  <button type="button" className="mp-btn mp-btn-outline" onClick={onClose}>
+                    Fechar
+                  </button>
+                </>
               ) : (
                 <>
                   <button
                     type="button"
-                    className="dj-btn dj-icon"
-                    onClick={handlePoke}
-                    aria-label="Cutucar"
-                    title={pokeCount > 0 ? `Cutucar novamente (x${pokeCount})` : 'Cutucar com efeito sonoro ⚡'}
+                    className="mp-btn mp-btn-dark"
+                    onClick={() => {
+                      onOpenDM(memberId)
+                      onClose()
+                    }}
                   >
-                    <ZapIcon style={{ width: '16px', height: '16px' }} />
-                    {pokeCount > 0 && <span className="dj-count">x{pokeCount}</span>}
+                    Abrir conversa
                   </button>
-                  {onAddFriend && !friendship && (
-                    <button type="button" className="dj-btn dj-icon" onClick={() => onAddFriend(inspectedMember.user.id, inspectedMember.user.display_name)} aria-label="Adicionar aos amigos" title="Adicionar aos amigos">
-                      <UserPlusIcon style={{ width: '16px', height: '16px' }} />
+
+                  {friendship?.status === 'pending' && friendship.initiatorId !== currentUser?.id && onAcceptFriend ? (
+                    <button
+                      type="button"
+                      className="mp-btn mp-btn-cream"
+                      onClick={() => onAcceptFriend(friendship.id)}
+                    >
+                      Aceitar amizade
+                    </button>
+                  ) : !friendship && onAddFriend ? (
+                    <button
+                      type="button"
+                      className="mp-btn mp-btn-cream"
+                      onClick={() => onAddFriend(memberId, displayName)}
+                    >
+                      Adicionar amigo
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mp-btn mp-btn-cream"
+                      onClick={() => {
+                        onOpenDM(memberId)
+                        onClose()
+                      }}
+                    >
+                      Chamar pra call
                     </button>
                   )}
-                  {friendship?.status === 'pending' && friendship.initiatorId === currentUser?.id && (
-                    <button type="button" className="dj-btn dj-icon" disabled aria-label="Solicitação de amizade enviada" title="Solicitação de amizade enviada">
-                      <ClockIcon style={{ width: '16px', height: '16px' }} />
-                    </button>
-                  )}
-                  {friendship?.status === 'pending' && friendship.initiatorId !== currentUser?.id && onAcceptFriend && (
-                    <button type="button" className="dj-btn dj-icon green" onClick={() => onAcceptFriend(friendship.id)} aria-label="Aceitar pedido de amizade" title="Aceitar pedido de amizade">
-                      <UserCheckIcon style={{ width: '16px', height: '16px' }} />
-                    </button>
-                  )}
-                  {friendship?.status === 'accepted' && (
-                    <button type="button" className="dj-btn dj-icon" disabled aria-label="Vocês são amigos no Echo" title="Vocês são amigos no Echo">
-                      <UserCheckIcon style={{ width: '16px', height: '16px' }} />
-                    </button>
-                  )}
-                  {voicePeer && onAdjustVolume && (
-                    <button type="button" className="dj-btn dj-icon" onClick={() => onAdjustVolume(voicePeer)} aria-label="Ajustar volume individual" title="Ajustar volume individual na chamada">
-                      <VolumeIcon style={{ width: '16px', height: '16px' }} />
+
+                  {onBlockUser && onUnblockUser && (
+                    <button
+                      type="button"
+                      className="mp-btn mp-btn-outline"
+                      onClick={() =>
+                        isBlocked
+                          ? onUnblockUser(memberId, displayName)
+                          : onBlockUser(memberId, displayName)
+                      }
+                    >
+                      {isBlocked ? 'Desbloquear' : 'Bloquear'}
                     </button>
                   )}
                 </>
               )}
             </div>
           </div>
+        </aside>
 
-          <div className="dj-name-line">
-            <h3 className="dj-name" style={nameFontStyle(isMe ? myNameFont : readStoredNameFont(memberId))}>{inspectedMember.user.display_name}</h3>
-            {memberClanTag && (
-              <span className="dj-clan" style={{ color: roleInk(memberClanTagColor), borderColor: `${memberClanTagColor}88` }}>
-                [{memberClanTag}]
-              </span>
-            )}
-            {(memberBadge && memberBadge !== 'none') || activeEffectMeta || activeDecorationMeta ? (
-              <div className="dj-badges" title="Insígnias e Coleção">
-                {memberBadge && memberBadge !== 'none' && <CommunityBadge badgeId={memberBadge} size={18} showLabel={false} />}
-                {activeEffectMeta && <span className="dj-mini" title={`Efeito: ${activeEffectMeta.name}`}>🌸</span>}
-                {activeDecorationMeta && <span className="dj-mini" title={`Moldura: ${activeDecorationMeta.name}`}>💎</span>}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="dj-handle">
-            <button type="button" onClick={handleCopyHandle} title="Clique para copiar menção @">
-              <span>@{handleName}</span>
-              {copiedHandle ? <span>✓ Copiado</span> : <><CopyIcon style={{ width: '12px', height: '12px' }} /><span>Copiar</span></>}
-            </button>
-            <span className="dj-presence">● {presenceLabel}</span>
-          </div>
-
-          {validCustomStatus && (
-            <div
-              className="dj-bubble"
-              onClick={isMe ? handleOpenProfileSettings : undefined}
-              style={{ cursor: isMe ? 'pointer' : 'default' }}
-              title={isMe ? 'Clique para alterar seu status personalizado' : undefined}
-            >
-              {validCustomStatus}
+        {/* COLUNA DIREITA: Agora + Volume + Em comum + Nota + Mensagem rápida */}
+        <section className="mp-right">
+          {/* Bloco AGORA (menta) */}
+          <div className="mp-now-card">
+            <div className="mp-now-top">
+              <span className="mp-now-kicker">AGORA</span>
+              {nowElapsed && <span className="mp-now-time">{nowElapsed}</span>}
             </div>
-          )}
 
-          {activeGame ? (
-            <div className="dj-activity">
-              <span className="dj-activity-icon"><GameLogo gameName={activeGame} size={24} /></span>
-              <div className="dj-activity-text">
-                Jogando agora
-                <strong style={{ color: '#1b1524' }}>{activeGame}</strong>
-                {activeGameStartedAt ? formatGameDuration(activeGameStartedAt) : 'Em partida'}
+            <div className="mp-now-main">
+              <div className="mp-now-icon">
+                {activeGame ? (
+                  <GameLogo gameName={activeGame} size={20} />
+                ) : (
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="6" width="20" height="12" rx="6" />
+                    <path d="M6 12h4M8 10v4" />
+                    <circle cx="15.5" cy="11" r="1" fill="currentColor" />
+                    <circle cx="17.5" cy="13" r="1" fill="currentColor" />
+                  </svg>
+                )}
               </div>
-              <span className="dj-live" style={{ boxShadow: `0 0 0 2px ${gameBrandColor}` }}>AO VIVO</span>
-            </div>
-          ) : isVoiceUser ? (
-            <div className="dj-activity voice">
-              <span className="dj-activity-icon"><MicIcon style={{ width: '18px', height: '18px' }} /></span>
-              <div className="dj-activity-text">
-                Em canal de voz
-                <strong style={{ color: '#1b1524' }}>{voiceChannelName || 'Sala de Áudio'}</strong>
+              <div className="mp-now-copy">
+                <strong>{nowTitle}</strong>
+                <span>{nowSub}</span>
               </div>
             </div>
-          ) : null}
 
-          {isMe && (
-            <div className="dj-section">
-              <div className="dj-row">
-                <span className="dj-label">Cosméticos equipados</span>
-                <span className="dj-spacer" />
-                <button type="button" className="dj-link" onClick={handleOpenEchoShop}>Abrir EchoShop →</button>
-              </div>
-              <div className="dj-row" style={{ flexWrap: 'nowrap' }}>
-                <button type="button" className="dj-loadout" onClick={handleOpenEchoShop} title="Trocar Efeito de Perfil na EchoShop">
-                  Efeito de Perfil
-                  <strong>{activeEffectMeta ? activeEffectMeta.name : 'Escolher na Loja'}</strong>
-                </button>
-                <button type="button" className="dj-loadout" onClick={handleOpenEchoShop} title="Trocar Moldura de Avatar na EchoShop">
-                  Moldura
-                  <strong>{activeDecorationMeta ? activeDecorationMeta.name : 'Escolher na Loja'}</strong>
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="dj-section">
-            <span className="dj-label">Cargos no espaço</span>
-            <div className="dj-row">
-              {inspectedMember.roles && inspectedMember.roles.length > 0 ? (
-                inspectedMember.roles.map(r => {
-                  const isOwnerRole = r.name.toLowerCase().includes('dono') || isServerOwner
-                  const cleanRoleName = r.name.replace(/^[\p{Emoji}\s]+/gu, '').trim() || r.name
-                  return (
-                    <span key={r.id} className="dj-role" style={{ color: roleInk(r.color) }}>
-                      <i style={{ background: r.color }} />
-                      {isOwnerRole && <CrownIcon style={{ width: '11px', height: '11px' }} />}
-                      <span>{cleanRoleName}</span>
-                    </span>
-                  )
-                })
-              ) : (
-                <span className="dj-role">
-                  <i style={{ background: '#8a8296' }} />
-                  {isServerOwner && <CrownIcon style={{ width: '11px', height: '11px' }} />}
-                  <span>{inspectedMember.roleName?.replace(/^[\p{Emoji}\s]+/gu, '').trim() || 'Membro'}</span>
-                </span>
-              )}
-            </div>
-          </div>
-
-          {!isMe && (
-            !isNoteOpen && !personalNote.trim() ? (
-              <div className="dj-note">
-                <LockIcon style={{ width: '12px', height: '12px' }} />
-                <span>Nota privada sobre @{handleName}</span>
-                <span className="dj-spacer" />
-                <button type="button" className="dj-link" onClick={() => setIsNoteOpen(true)}>+ Adicionar</button>
-              </div>
-            ) : (
-              <div className="dj-section">
-                <label className="dj-label" htmlFor="dj-note">
-                  <LockIcon style={{ width: '12px', height: '12px' }} /> Nota pessoal (só você vê)
-                </label>
-                <textarea
-                  id="dj-note"
-                  className="dj-note-input"
-                  rows={2}
-                  value={personalNote}
-                  onChange={(e) => handleNoteChange(e.target.value)}
-                  onBlur={() => { if (!personalNote.trim()) setIsNoteOpen(false) }}
-                  placeholder="Adicione uma anotação privada sobre este membro..."
-                />
-              </div>
-            )
-          )}
-
-          {isMe ? (
-            <button type="button" className="dj-btn coral wide" onClick={handleOpenEchoShop}>
-              Personalizar Cartão na EchoShop
-            </button>
-          ) : (
-            <button type="button" className="dj-btn coral wide" onClick={() => onOpenDM(inspectedMember.user.id)}>
-              <MessageSquareIcon />
-              <span>Conversar no Privado</span>
-            </button>
-          )}
-
-          {!isMe && onBlockUser && onUnblockUser && (
-            <div className="dj-row">
-              <span className="dj-spacer" />
+            {!isMe && (
               <button
                 type="button"
-                className="dj-link"
-                onClick={() =>
-                  isBlocked
-                    ? onUnblockUser(memberId, inspectedMember.user.display_name)
-                    : onBlockUser(memberId, inspectedMember.user.display_name)
-                }
+                className="mp-now-cta"
+                onClick={() => {
+                  if (voicePeer && onAdjustVolume) {
+                    onAdjustVolume(voicePeer)
+                  } else {
+                    onOpenDM(memberId)
+                    onClose()
+                  }
+                }}
               >
-                <BanIcon style={{ width: '11px', height: '11px' }} /> {isBlocked ? 'Desbloquear' : 'Bloquear'}
+                {isVoiceUser ? 'Entrar na call' : 'Chamar pra call'}
               </button>
+            )}
+          </div>
+
+          {/* Volume individual */}
+          {!isMe && (
+            <div className="mp-volume-block">
+              <div className="mp-volume-head">
+                <span>VOLUME DE {firstName.toUpperCase()} PARA VOCÊ</span>
+                <strong>{peerVolume}%</strong>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={200}
+                step={5}
+                value={peerVolume}
+                onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                className="mp-volume-slider"
+                style={{ '--mp-vol': `${volumeFillPct}%` } as React.CSSProperties}
+                aria-label={`Volume de ${displayName} para você`}
+              />
             </div>
           )}
-        </div>
+
+          {/* Em comum */}
+          <div className="mp-common-block">
+            <span className="mp-section-kicker">EM COMUM</span>
+            <div className="mp-common-row">
+              <div className="mp-common-group">
+                <span className="mp-mini-stack" aria-hidden="true">
+                  {(spaces.length > 0 ? spaces.slice(0, 2) : [{ id: 's1', name: 'E' }]).map((sp, i) => (
+                    <span
+                      key={sp.id}
+                      className="mp-mini-dot"
+                      style={{ background: BADGE_PALETTE[i % BADGE_PALETTE.length] }}
+                    >
+                      {sp.name.slice(0, 1).toUpperCase()}
+                    </span>
+                  ))}
+                </span>
+                <span className="mp-common-label">
+                  {spaces.length} {spaces.length === 1 ? 'espaço' : 'espaços'}
+                </span>
+              </div>
+
+              <div className="mp-common-group">
+                <span className="mp-mini-stack is-overlap" aria-hidden="true">
+                  {(acceptedFriends.length > 0 ? acceptedFriends.slice(0, 2) : [{ id: 'f1', user: { display_name: 'A' } }]).map((fr, i) => (
+                    <span
+                      key={fr.id}
+                      className="mp-mini-dot"
+                      style={{ background: BADGE_PALETTE[(i + 2) % BADGE_PALETTE.length] }}
+                    >
+                      {(fr.user?.display_name || 'A').slice(0, 1).toUpperCase()}
+                    </span>
+                  ))}
+                </span>
+                <span className="mp-common-label">
+                  {acceptedFriends.length} {acceptedFriends.length === 1 ? 'amigo' : 'amigos'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Nota privada amarela */}
+          {!isMe && (
+            <div className="mp-note-card">
+              <label className="mp-note-kicker" htmlFor="mp-note-textarea">
+                SUA NOTA · SÓ VOCÊ VÊ
+              </label>
+              <textarea
+                id="mp-note-textarea"
+                className="mp-note-input"
+                rows={2}
+                value={personalNote}
+                onChange={(e) => handleNoteChange(e.target.value)}
+                placeholder={`Anote algo privado sobre ${firstName}...`}
+              />
+            </div>
+          )}
+
+          {/* Mensagem rápida + chips */}
+          {!isMe && (
+            <div className="mp-quick-block">
+              <form className="mp-quick-form" onSubmit={handleQuickSubmit}>
+                <input
+                  type="text"
+                  value={quickMessage}
+                  onChange={(e) => setQuickMessage(e.target.value)}
+                  placeholder={`Mensagem para ${firstName}`}
+                  disabled={sendingQuick}
+                />
+                <button
+                  type="submit"
+                  className="mp-quick-send"
+                  disabled={!quickMessage.trim() || sendingQuick}
+                  aria-label={`Enviar mensagem para ${displayName}`}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </form>
+
+              <div className="mp-quick-chips">
+                {QUICK_REPLIES.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="mp-quick-chip"
+                    disabled={sendingQuick}
+                    onClick={() => void sendQuickDM(chip)}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )

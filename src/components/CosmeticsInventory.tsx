@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, type ReactNode } from 'react'
 import {
   AVATAR_DECORATIONS,
-  PROFILE_EFFECTS,
   CARD_FINISHES,
   NAME_EFFECTS,
   getUserInventory,
@@ -11,7 +10,6 @@ import {
 import { NAME_FONTS, getNameFont, nameFontStyle } from '../lib/nameFonts'
 import { useNameFontStore } from '../stores/useNameFontStore'
 import { DecoratedAvatar } from './DecoratedAvatar'
-import { ProfileEffect } from './ProfileEffect'
 import { ShopLookPanel, type ShopLookSlot } from './shop/ShopLookPanel'
 import { ShowSegment, type ShowFilter } from './shop/AlbumControls'
 import { Album, AlbumSelection, Sticker } from './shop/Album'
@@ -37,14 +35,13 @@ export interface CosmeticsInventoryProps {
   onOpenShop: (initialTab?: 'decorations' | 'profile_effects' | 'finishes' | 'name_effects' | 'name_fonts') => void
 }
 
-type InventoryTab = 'decorations' | 'effects' | 'finishes' | 'name_effects' | 'name_fonts'
+type InventoryTab = 'decorations' | 'finishes' | 'name_effects' | 'name_fonts'
 
 export function CosmeticsInventory({
   userId,
   displayName,
   avatarUrl,
   currentDecoration,
-  currentProfileEffect,
   currentCardFinish,
   currentNameEffect = 'none',
   clanTag,
@@ -52,7 +49,6 @@ export function CosmeticsInventory({
   bio = '🎮 Jogador ativo no Echo • Pronto para squad e clutch.',
   bannerCustom,
   onEquipDecoration,
-  onEquipProfileEffect,
   onEquipCardFinish,
   onEquipNameEffect,
   onEquipNameFont,
@@ -67,7 +63,6 @@ export function CosmeticsInventory({
 
   // Live Stage Preview States
   const [previewDeco, setPreviewDeco] = useState<string>(currentDecoration || 'none')
-  const [previewEffect, setPreviewEffect] = useState<string>(currentProfileEffect || 'none')
   const [previewFinish, setPreviewFinish] = useState<string>(currentCardFinish || 'none')
   const [previewNameEffect, setPreviewNameEffect] = useState<string>(currentNameEffect || 'none')
   const [previewNameFont, setPreviewNameFont] = useState<string>(currentNameFont || 'none')
@@ -76,10 +71,6 @@ export function CosmeticsInventory({
   useEffect(() => {
     setPreviewDeco(currentDecoration || 'none')
   }, [currentDecoration])
-
-  useEffect(() => {
-    setPreviewEffect(currentProfileEffect || 'none')
-  }, [currentProfileEffect])
 
   useEffect(() => {
     setPreviewFinish(currentCardFinish || 'none')
@@ -109,7 +100,6 @@ export function CosmeticsInventory({
   const ownedCounts = useMemo(() => {
     return {
       decorations: AVATAR_DECORATIONS.filter(d => inventory.decorations.includes(d.id)).length,
-      effects: PROFILE_EFFECTS.filter(e => inventory.effects.includes(e.id)).length,
       finishes: CARD_FINISHES.filter(f => inventory.finishes.includes(f.id)).length,
       name_effects: NAME_EFFECTS.filter(n => (inventory.name_effects || []).includes(n.id)).length,
       name_fonts: NAME_FONTS.filter(f => (inventory.name_fonts || []).includes(f.id)).length
@@ -123,10 +113,6 @@ export function CosmeticsInventory({
         setPreviewDeco(itemId)
         await onEquipDecoration(itemId)
         showToast(itemId === 'none' ? 'Decoração desequipada.' : 'Decoração de Avatar equipada!')
-      } else if (category === 'effects') {
-        setPreviewEffect(itemId)
-        await onEquipProfileEffect(itemId)
-        showToast(itemId === 'none' ? 'Efeito de perfil desequipado.' : 'Efeito de Perfil equipado!')
       } else if (category === 'finishes') {
         setPreviewFinish(itemId)
         onEquipCardFinish(itemId)
@@ -149,8 +135,6 @@ export function CosmeticsInventory({
   const handleUnequipItem = async (category: InventoryTab) => {
     if (category === 'decorations') {
       await handleEquipItem('decorations', 'none')
-    } else if (category === 'effects') {
-      await handleEquipItem('effects', 'none')
     } else if (category === 'finishes') {
       await handleEquipItem('finishes', 'none')
     } else if (category === 'name_effects') {
@@ -161,7 +145,7 @@ export function CosmeticsInventory({
   }
 
   const handleOpenStore = () => {
-    onOpenShop(activeTab === 'effects' ? 'profile_effects' : activeTab)
+    onOpenShop(activeTab)
   }
 
   type Entry = { id: string; name: string; description?: string; category?: string; badge?: string }
@@ -188,11 +172,6 @@ export function CosmeticsInventory({
       label: 'Cores de nome', list: NAME_EFFECTS, preview: previewNameEffect, equipped: currentNameEffect || 'none', select: setPreviewNameEffect,
       art: (item) => <span className={`alb-name-art name-effect-${item.id}`}>{displayName || 'Jogador'}</span>
     },
-    effects: {
-      label: 'Efeitos', list: PROFILE_EFFECTS, preview: previewEffect, equipped: currentProfileEffect || 'none', select: setPreviewEffect,
-      none: { name: 'Sem efeito de fundo', description: 'Perfil limpo, sem partículas nem animações.' },
-      art: (item) => <span className="alb-mini-card">{item.id !== 'none' && <ProfileEffect effectId={item.id} />}</span>
-    },
     finishes: {
       label: 'Cartão', list: CARD_FINISHES, preview: previewFinish, equipped: currentCardFinish || 'none', select: setPreviewFinish,
       art: (item) => (
@@ -204,7 +183,7 @@ export function CosmeticsInventory({
   }
 
   const isOwned = (tab: InventoryTab, id: string) => hasUserAcquired(userId, tab, id) || (inventory[tab] || []).includes(id)
-  const tabIds: InventoryTab[] = ['decorations', 'name_fonts', 'name_effects', 'effects', 'finishes']
+  const tabIds: InventoryTab[] = ['decorations', 'name_fonts', 'name_effects', 'finishes']
   const tabs = tabIds.map(id => ({ id, label: sections[id].label, owned: ownedCounts[id], total: sections[id].list.length }))
   const section = sections[activeTab]
 
@@ -226,7 +205,6 @@ export function CosmeticsInventory({
   const trying = section.preview !== section.equipped
   const restore = () => {
     setPreviewDeco(currentDecoration || 'none')
-    setPreviewEffect(currentProfileEffect || 'none')
     setPreviewNameEffect(currentNameEffect || 'none')
     setPreviewNameFont(currentNameFont || 'none')
     setPreviewFinish(currentCardFinish || 'none')
@@ -259,7 +237,6 @@ export function CosmeticsInventory({
           decorationId={previewDeco}
           nameEffectId={previewNameEffect}
           nameFontId={previewNameFont}
-          profileEffectId={previewEffect}
           cardFinishId={previewFinish}
           clanTag={clanTag}
           clanTagColor={clanTagColor}
@@ -269,7 +246,6 @@ export function CosmeticsInventory({
             slot('decoration', 'decorations', currentDecoration),
             slot('font', 'name_fonts', currentNameFont),
             slot('color', 'name_effects', currentNameEffect),
-            slot('effect', 'effects', currentProfileEffect),
             slot('finish', 'finishes', currentCardFinish)
           ]}
           selection={selected && (

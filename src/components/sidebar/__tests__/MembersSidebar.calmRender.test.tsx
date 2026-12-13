@@ -48,7 +48,9 @@ const cardOf = (c: HTMLElement, name: string) =>
 describe('lista de membros (visual calmo)', () => {
   it('dentro do grupo do cargo não repete o cargo; fora dele vira o escudinho', () => {
     const { container } = renderList()
-    expect(container.textContent).toContain('Moderador — 2')
+    const tag = container.querySelector('.members-tag-row') as HTMLButtonElement
+    expect(tag.textContent).toBe('Moderador2')
+    expect(tag.getAttribute('aria-expanded')).toBe('true')
     expect(cardOf(container, 'FININ').querySelector('.member-role-mark')).toBeNull()
     expect(container.querySelector('.member-badge')).toBeNull()
     // castiel é moderador mas está offline: aparece com o escudinho
@@ -69,7 +71,8 @@ describe('lista de membros (visual calmo)', () => {
     const offlineCards = () => container.querySelectorAll('.member-card.is-offline').length
     expect(offlineCards()).toBe(6)
     const more = container.querySelector('.members-show-more') as HTMLButtonElement
-    expect(more.textContent).toBe('Mostrar mais 7 offline')
+    expect(more.getAttribute('aria-label')).toBe('Mostrar mais 7 offline')
+    expect(more.textContent).toContain('+7')
     fireEvent.click(more)
     expect(offlineCards()).toBe(13)
     fireEvent.click(container.querySelector('.members-show-more')!)

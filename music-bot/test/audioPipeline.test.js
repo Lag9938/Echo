@@ -9,7 +9,14 @@ process.env.SUPABASE_URL = 'https://example.invalid'
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'k'
 process.env.BOT_AUTHOR_ID = '00000000-0000-4000-8000-000000000000'
 
-const { describePlayError, ytdlpBaseArgs, FAST_YOUTUBE_ARGS } = await import('../src/audioPipeline.js')
+const {
+  describePlayError,
+  ytdlpBaseArgs,
+  FAST_YOUTUBE_ARGS,
+  FALLBACK_YOUTUBE_ARGS,
+  cleanTarget,
+  buildFallbackAttempts
+} = await import('../src/audioPipeline.js')
 const { config } = await import('../src/config.js')
 
 const BOT_CHECK = new Error(
@@ -63,4 +70,76 @@ test('modo rápido do YouTube pula o anúncio (sem a espera de 3 a 6 s) e os arg
   assert.equal(args[6], FAST_YOUTUBE_ARGS)
   assert.match(FAST_YOUTUBE_ARGS, /use_ad_playback_context=true/)
   assert.deepEqual(args.slice(7), ['--extractor-args', 'youtube:player_client=tv'])
+})
+
+test('describePlayError também reconhece cookies expirados/rotacionados', () => {
+  const rotated = new Error('ERROR: The provided YouTube account cookies are no longer valid. They have likely been rotated in the browser')
+  const msg = describePlayError(rotated, 'https://youtu.be/xyz')
+  assert.match(msg, /YouTube bloqueou/)
+  assert.match(msg, /PO Token/)
+})
+
+test('cleanTarget preserva scsearch1: e ytsearch1: sem duplicar prefixo', () => {
+  assert.equal(cleanTarget('scsearch1:daft punk'), 'scsearch1:daft punk')
+  assert.equal(cleanTarget('ytsearch1:lofi'), 'ytsearch1:lofi')
+  assert.equal(cleanTarget('bohemian rhapsody'), 'ytsearch1:bohemian rhapsody')
+})
+
+test('ytdlpBaseArgs aceita opções para pular cookies expirados e usar cliente alternativo', () => {
+  config.ytdlpFastYoutube = true
+  config.ytdlpCookiesFile = '/opt/echo/cookies.txt'
+  config.ytdlpExtraArgs = ['--extractor-args', 'youtube:player_client=tv']
+
+  const args = ytdlpBaseArgs({
+    skipCookies: true,
+    skipFastYoutube: true,
+    skipExtraArgs: true,
+    extractorArgs: FALLBACK_YOUTUBE_ARGS
+  })
+  assert.deepEqual(args, ['--no-playlist', '--playlist-items', '1', '--extractor-args', FALLBACK_YOUTUBE_ARGS])
+})
+
+test('buildFallbackAttempts gera cliente alternativo do YouTube e fallback SoundCloud com título + autor', () => {
+  const attempts = buildFallbackAttempts(
+    {
+      title: 'Instant Crush',
+      author: 'Daft Punk',
+      webpageUrl: 'https://www.youtube.com/watch?v=a5uQMwRMHcs',
+      source: 'youtube'
+    },
+    'https://www.youtube.com/watch?v=a5uQMwRMHcs'
+  )
+
+  assert.equal(attempts.length, 2)
+  assert.equal(attempts[0].label, 'youtube-alt')
+  assert.equal(attempts[0].source, 'youtube')
+  assert.equal(attempts[0].options.skipCookies, true)
+  assert.equal(attempts[0].options.extractorArgs, FALLBACK_YOUTUBE_ARGS)
+
+  assert.equal(attempts[1].label, 'soundcloud')
+  assert.equal(attempts[1].source, 'soundcloud')
+  assert.equal(attempts[1].target, 'scsearch1:Instant Crush Daft Punk')
+})
+
+test('buildFallbackAttempts não duplica autor quando já está no título e ignora quando já é SoundCloud', () => {
+  const yt = buildFallbackAttempts(
+    {
+      title: 'Daft Punk - Instant Crush',
+      author: 'Daft Punk',
+      webpageUrl: 'https://youtu.be/a5uQMwRMHcs',
+      source: 'youtube'
+    },
+    'https://youtu.be/a5uQMwRMHcs'
+  )
+  assert.equal(yt[1].target, 'scsearch1:Daft Punk - Instant Crush')
+
+  const sc = buildFallbackAttempts(
+    {
+      title: 'Instant Crush',
+      webpageUrl: 'https://soundcloud.com/daftpunk/instant-crush',
+      source: 'soundcloud'
+    },
+    'https://soundcloud.com/daftpunk/instant-crush'
+  )
+  assert.deepEqual(sc, [])
 })

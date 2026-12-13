@@ -66,8 +66,28 @@ html body .topbar-server-card .topbar-server-card-chip:not(#rb) { padding: 5px 1
 html body .topbar-server-card .topbar-server-card-footer:not(#rb) { margin: 0; padding: 0; border: 0; }
 html body .topbar-server-card .topbar-server-card-hint:not(#rb) { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; border-radius: 999px; background: var(--cm-text); color: var(--cm-card) !important; font-size: 12.5px; font-weight: 900; }
 
-/* Os ícones redondos são mais largos: a trilha de espaços encolhe (e rola) antes de passar por baixo deles */
-html body .topbar .topbar-center-dock:not(#rb) { max-width: min(580px, max(180px, calc(100vw - 820px))); }
+/* A trilha de espaços ocupa o espaço real disponível entre a esquerda e a direita, sem cortar o botão + */
+html body .topbar .topbar-center-dock:not(#rb) {
+  position: static !important;
+  left: auto !important;
+  transform: none !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 12px;
+  justify-content: center;
+  gap: 9px;
+  -webkit-app-region: drag !important;
+}
+html body .topbar .topbar-servers-track:not(#rb) {
+  flex: 0 1 auto;
+  min-width: 0;
+  -webkit-app-region: drag !important;
+}
+html body .topbar .topbar-server-item-wrap:not(#rb),
+html body .topbar .topbar-server-add-btn:not(#rb) {
+  -webkit-app-region: no-drag !important;
+}
 html body .topbar .topbar-actions-group:not(#rb) { gap: 6px; }
 
 /* Com banner: a imagem aparece inteira e o nome vai logo abaixo, sem nada por cima */

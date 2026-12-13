@@ -70,13 +70,79 @@ html body .profile-call-toggle.is-off:is(button):not(#rb) { color: var(--cm-text
 html body .profile-call-toggle.is-off:is(button):not(#rb) svg { background: #ff5d6c; color: #1b1524; transform: rotate(-6deg); }
 html body .profile-call-toggle.is-active:is(button):not(#rb) { color: var(--cm-text) !important; }
 html body .profile-call-toggle.is-active:is(button):not(#rb) svg { background: #6fe0d2; color: #1b1524; transform: rotate(-6deg); }
-html body .profile-call-status:not(#rb) { padding: 0 2px; border-radius: 0; background: transparent !important; }
-html body .profile-call-status-current:not(#rb) {
-  padding: 6px 11px;
+html body .profile-call-status:not(#rb) {
+  padding: 3px;
   border-radius: 999px;
-  background: var(--cm-deep);
-  color: var(--cm-text) !important;
-  font-weight: 900;
+  background: var(--cm-deep) !important;
+}
+html body .profile-call-status-options:not(#rb) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+html body .profile-call-status-btn:is(button):not(#rb) {
+  --st-bg: #b8aed0;
+  height: 28px;
+  width: 25px;
+  min-width: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cm-mute);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition:
+    flex-grow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease,
+    transform 0.15s ease,
+    box-shadow 0.18s ease;
+}
+html body .profile-call-status-btn.online:is(button):not(#rb) { --st-bg: #7bd14b; }
+html body .profile-call-status-btn.idle:is(button):not(#rb) { --st-bg: #ffd166; }
+html body .profile-call-status-btn.dnd:is(button):not(#rb) { --st-bg: #ff5d6c; }
+html body .profile-call-status-btn.invisible:is(button):not(#rb) { --st-bg: #b8aed0; }
+html body.light-theme .profile-call-status-btn.online:is(button):not(#rb) { --st-bg: #52b73b; }
+html body.light-theme .profile-call-status-btn.idle:is(button):not(#rb) { --st-bg: #f0b429; }
+html body.light-theme .profile-call-status-btn.dnd:is(button):not(#rb) { --st-bg: #ff5d6c; }
+html body.light-theme .profile-call-status-btn.invisible:is(button):not(#rb) { --st-bg: #a395b8; }
+html body .profile-call-status-btn:is(button):not(.selected):not(#rb):hover {
+  background: rgba(255, 246, 239, 0.08);
+  transform: scale(1.07);
+}
+html body.light-theme .profile-call-status-btn:is(button):not(.selected):not(#rb):hover {
+  background: rgba(27, 21, 36, 0.07);
+}
+html body .profile-call-status-btn-label:not(#rb) {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #1b1524;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+html body .profile-call-status-btn.selected:is(button):not(#rb) {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0 9px;
+  gap: 5px;
+  background: var(--st-bg) !important;
+  color: #1b1524 !important;
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--st-bg) 65%, transparent);
+}
+html body .profile-call-status-btn.selected .profile-call-status-btn-label:not(#rb) {
+  max-width: 180px;
+  opacity: 1;
 }
 html body .profile-call-leave:is(button):not(#rb) {
   flex-shrink: 0;

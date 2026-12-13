@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { DecoratedAvatar } from '../DecoratedAvatar'
-import { ProfileEffect } from '../ProfileEffect'
 import { nameFontStyle } from '../../lib/nameFonts'
 
 export interface ShopLookSlot {
-  kind: 'decoration' | 'font' | 'color' | 'effect' | 'finish'
+  kind: 'decoration' | 'font' | 'color' | 'finish'
   /** Id do que está em uso; sem `name` o espaço fica vazio */
   id: string
   name?: string
@@ -13,7 +12,7 @@ export interface ShopLookSlot {
   onRemove?: () => void
 }
 
-const SLOT_LABEL: Record<ShopLookSlot['kind'], string> = { decoration: 'Moldura', font: 'Fonte', color: 'Cor', effect: 'Efeito', finish: 'Cartão' }
+const SLOT_LABEL: Record<ShopLookSlot['kind'], string> = { decoration: 'Moldura', font: 'Fonte', color: 'Cor', finish: 'Cartão' }
 
 interface ShopLookPanelProps {
   displayName: string
@@ -42,7 +41,6 @@ export function ShopLookPanel({
   decorationId,
   nameEffectId,
   nameFontId,
-  profileEffectId,
   cardFinishId,
   clanTag,
   clanTagColor,
@@ -57,16 +55,12 @@ export function ShopLookPanel({
     if (slot.kind === 'decoration') return <DecoratedAvatar avatarUrl={avatarUrl} displayName={displayName} decorationId={slot.id} size={44} />
     if (slot.kind === 'font') return <span className="alb-slot-text" style={nameFontStyle(slot.id)}>{displayName}</span>
     if (slot.kind === 'color') return <span className={`alb-slot-text name-effect-${slot.id}`}>{displayName}</span>
-    if (slot.kind === 'effect') return <span className="alb-mini-card"><ProfileEffect effectId={slot.id} /></span>
     return <span className={`alb-slot-finish preview-${slot.id}`} />
   }
   return (
     <aside className="alb-look" aria-label="Seu visual">
       <div className="alb-polaroid">
         <div className={`alb-stage ${finishClass}`}>
-          {profileEffectId && profileEffectId !== 'none' && (
-            <ProfileEffect effectId={profileEffectId} />
-          )}
           {bannerCustom && <div className="alb-stage-banner" style={{ backgroundImage: `url(${bannerCustom})` }} />}
           <div className="alb-stage-avatar">
             <DecoratedAvatar avatarUrl={avatarUrl} displayName={displayName} decorationId={decorationId} size={84} status="online" />

@@ -87,24 +87,43 @@ o limite completamente.
 
 ## O bot entra na call e sai logo em seguida / "Sign in to confirm you're not a bot"
 
-Se no chat aparecer **"O YouTube bloqueou o servidor do bot"** (ou nos logs
-`Sign in to confirm you're not a bot`), o YouTube está bloqueando o IP da VM.
-Não é defeito do bot: acontece com a maioria dos IPs de datacenter. O que
-tentar, na ordem:
+O bot agora possui uma **cadeia automática de contingência (0-frame fallback)**:
+1. Tenta tocar o link do YouTube com a configuração padrão (cookies + `web_music,mweb`).
+2. Se nenhum áudio começar (por bloqueio anti-robô, cookies expirados ou cliente quebrado), tenta automaticamente outro cliente do YouTube (`tv_embedded,android_vr,ios`) **sem usar cookies antigos**.
+3. Se o YouTube ainda bloquear, usa o título/autor obtido via `oEmbed` e toca automaticamente a mesma faixa via **SoundCloud**, sem sair da call.
 
-1. **Atualizar o yt-dlp** no servidor (o YouTube muda com frequência):
-   `sudo yt-dlp -U` (ou baixe o binário novo).
-2. **Cookies**: exporte os cookies do youtube.com de uma conta Google
-   **secundária** (extensão "Get cookies.txt LOCALLY", formato Netscape),
-   salve em `/opt/echo/music-bot/cookies.txt` e configure no `.env`:
-   `YTDLP_COOKIES_FILE=/opt/echo/music-bot/cookies.txt`, depois
-   `sudo systemctl restart echo-music-bot`. Os cookies podem expirar.
-3. **Argumentos extras**, por exemplo outro cliente do YouTube:
-   `YTDLP_EXTRA_ARGS=--extractor-args youtube:player_client=tv`.
-4. Como alternativa, links do **SoundCloud** costumam funcionar sem cookies.
+Para evitar que o YouTube quebre o extrator ou exija troca manual de `cookies.txt` toda semana no servidor Oracle:
 
-O bot agora verifica se consegue carregar a música **antes** de entrar na
-sala, então em caso de bloqueio ele responde no chat em vez de entrar e sair.
+### 1. Atualização diária automática do `yt-dlp` (systemd timer)
+
+```bash
+# Confira o caminho do binário com `which yt-dlp` (por padrão /usr/local/bin/yt-dlp)
+sudo cp /opt/echo/music-bot/systemd/echo-ytdlp-update.service /etc/systemd/system/
+sudo cp /opt/echo/music-bot/systemd/echo-ytdlp-update.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now echo-ytdlp-update.timer
+sudo systemctl list-timers echo-ytdlp-update.timer
+```
+
+### 2. Gerador automático de PO Token (`bgutil-ytdlp-pot-provider`) — fim do `cookies.txt` expirado
+
+Rodar o provedor oficial de PO Token junto do bot permite que o `yt-dlp` gere tokens válidos automaticamente na própria VM, sem depender de cookies exportados manualmente do navegador:
+
+```bash
+# Exemplo via Docker na mesma VM (ou instale o plugin pip + servidor Node):
+docker run --name bgutil-provider -d --restart unless-stopped -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
+
+# Instale o plugin correspondente do yt-dlp no mesmo ambiente que roda o bot:
+pip3 install -U bgutil-ytdlp-pot-provider
+```
+
+Com o servidor rodando em `127.0.0.1:4416` e o plugin instalado, o `yt-dlp` passa a buscar o PO Token automaticamente em toda execução.
+
+### 3. Alternativas manuais
+
+- **Cookies**: exporte os cookies do youtube.com de uma conta Google **secundária** (extensão "Get cookies.txt LOCALLY", formato Netscape), salve em `/opt/echo/music-bot/cookies.txt` e configure no `.env`: `YTDLP_COOKIES_FILE=/opt/echo/music-bot/cookies.txt`, depois `sudo systemctl restart echo-music-bot`.
+- **Argumentos extras**: por exemplo `YTDLP_EXTRA_ARGS=--extractor-args youtube:player_client=tv`.
+- **SoundCloud**: links diretos do SoundCloud costumam funcionar sem cookies.
 
 Para rodar os testes: `npm test` dentro de `music-bot/`.
 

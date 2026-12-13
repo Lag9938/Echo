@@ -1,0 +1,11 @@
+[Unit]
+Description=Atualiza o binario yt-dlp usado pelo Echo Music Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Ajuste o caminho se `which yt-dlp` apontar para outro local (ex: /usr/bin/yt-dlp)
+ExecStart=/usr/local/bin/yt-dlp -U
+# yt-dlp retorna 0 quando atualiza ou ja esta na ultima versao; 1 se nao houver permissao ou rede
+SuccessExitStatus=0 1
